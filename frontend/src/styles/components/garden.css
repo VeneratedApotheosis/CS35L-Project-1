@@ -127,6 +127,32 @@
   outline-offset: var(--focus-offset);
 }
 
+/*
+ * A finished plant's level (#252): the medal icon (MedalIcon) stuck on the top right corner of its
+ * pot, like a badge. A habit that ended with no badge gets the empty dashed medal. The rim's top
+ * right corner is at (148, 144) of the plant picture's 200 by 205 frame, which starts at y 30
+ * (pots/shape.ts and PLANT_VIEW). The medal's disc is 39% of the way down the icon, so that point
+ * is placed a little in and down from the corner, with the ribbon hanging over the pot.
+ * Two classes, so it wins over .medal-icon's own size in badges.css, which loads later.
+ */
+.garden-plant .garden-plant__level {
+  position: absolute;
+  left: 68%;
+  top: 60%;
+  width: 22%;
+  height: auto;
+  aspect-ratio: 1;
+  translate: -50% -39%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  pointer-events: none;
+  transition: transform 0.18s ease-out;
+}
+.garden-plant .garden-plant__level[data-tier="none"] { filter: none; }
+.garden-plant[data-hot="true"] .garden-plant__level {
+  transform: translateY(-3px);
+}
+
 /* The ring behind the plant: faint on hover, and filling round while the pointer is held. */
 @property --garden-hold {
   syntax: "<percentage>";
@@ -362,8 +388,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .garden-plant__art, .garden-plant__ring { transition: none; }
-  .garden-plant[data-hot="true"] .garden-plant__art { transform: none; }
+  .garden-plant__art, .garden-plant__ring, .garden-plant__level { transition: none; }
+  .garden-plant[data-hot="true"] .garden-plant__art,
+  .garden-plant[data-hot="true"] .garden-plant__level { transform: none; }
   .garden-plant[data-holding="true"] .garden-plant__ring { animation: none; --garden-hold: 100%; }
   .garden-card__surface, .garden-card { animation: none; }
 }
@@ -417,4 +444,11 @@
   .garden-list, .garden-shelves, .garden-finished, .garden-section, .garden-section__body { gap: var(--phone-block-gap); }
   .garden-section { padding-top: var(--phone-section-gap); }
   .garden-card__side { gap: var(--phone-card-gap); }
+}
+
+/* A finished habit's card: its level pill, then "Finished". */
+.garden-card__sub--level {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }

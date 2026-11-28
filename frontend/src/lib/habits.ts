@@ -97,6 +97,8 @@ export function createHabit(input: CreateHabitInput): Promise<CreatedHabit> {
 /** Read-model stats supplied by GET /habits and GET /habits/:id. */
 export interface HabitStats {
   state: "not_started" | "active" | "expired"
+  /** The level a finished habit reached (rule 8.9): null until it has expired. The API always sends it. */
+  badge?: "gold" | "silver" | "bronze" | "none" | null
   current_period: { number: number; total: number | null; start: string; end: string; count: number; target: number }
   overall_progress: number | null
   stage: 1 | 2 | 3 | 4
