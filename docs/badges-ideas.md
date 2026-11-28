@@ -187,7 +187,7 @@ Not visible anywhere until earned: they are not listed as locked or in progress,
 | **Nice** | Log your 69th activity | Bronze |
 | **Blaze It** | Log your 420th activity | Bronze |
 | **Over 9000** | Log 9,001 activities in total | Platinum |
-| **Sunday Best** | Finish a habit on a Sunday | Bronze |
+| **Sunday Best** | Finish a habit with a Gold on a Sunday | Silver |
 | **Friday the 13th** | Log an activity on a Friday the 13th | Silver |
 | **Overgrown** | Have 12 active habits at once | Gold |
 | **Zen Master** | Open the app and do nothing: log nothing for a full month, then log again | Silver |

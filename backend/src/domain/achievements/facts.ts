@@ -83,6 +83,19 @@ export function localDate(timestamp: string, zone: string | null): string {
   return date.toISODate() as string;
 }
 
+// The local clock time of a timestamp in the profile timezone (UTC when
+// unset), such as { hour: 5, minute: 30 } for 5:30 AM.
+export function localTime(
+  timestamp: string,
+  zone: string | null,
+): { hour: number; minute: number } {
+  const local = DateTime.fromISO(timestamp).setZone(zone ?? "utc");
+  const time = local.isValid
+    ? local
+    : DateTime.fromISO(timestamp).setZone("utc");
+  return { hour: time.hour, minute: time.minute };
+}
+
 // 1 is Monday, 7 is Sunday.
 export function weekday(date: string): number {
   return DateTime.fromISO(date, { zone: "utc" }).weekday;

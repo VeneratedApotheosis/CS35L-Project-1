@@ -64,8 +64,9 @@ const chapters: BadgeChapter[] = [
   {
     id: "secret", title: "Secret badges",
     badges: [
-      badge(["early-bird", "Early Bird", "Log an activity before 6 AM, your local time.", "bronze"], { earned: on("18") }, true),
+      badge(["early-bird", "Early Bird", "Log an activity between 4 and 6 AM, your local time.", "bronze"], { earned: on("18") }, true),
       badge(["night-owl", "Night Owl", "Log an activity between midnight and 4 AM.", "bronze"], { earned: on("20") }, true),
+      badge(["lucky-seven", "Lucky Seven", "Log 7 activities in one day.", "silver"], { earned: on("22") }, true),
     ],
   },
 ]

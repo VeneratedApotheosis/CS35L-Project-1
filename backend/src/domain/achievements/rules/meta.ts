@@ -4,11 +4,15 @@ import { countTo, type Badge, type BadgeFacts } from "../facts.js";
 // `facts.earned`, which the engine updates during a check, so earning Ten Taps
 // can earn Trophy Case in the same check. Built from the rest of the catalog,
 // so only ids that exist are counted.
+//
+// 100% (section 9) is a secret badge, so it shows in the Secret chapter, but
+// it counts badges, so it runs here with the others.
 
 export function metaBadges(others: readonly Badge[]): Badge[] {
-  const secretIds = new Set(
-    others.filter((badge) => badge.secret).map((badge) => badge.id),
-  );
+  const secretIds = new Set([
+    ...others.filter((badge) => badge.secret).map((badge) => badge.id),
+    "hundred-percent",
+  ]);
   const base = { chapter: "meta", secret: false, meta: true } as const;
 
   const ids = new Set(others.map((badge) => badge.id));
@@ -19,6 +23,7 @@ export function metaBadges(others: readonly Badge[]): Badge[] {
     "secret-keeper",
     "truffle-pig",
     "completionist",
+    "hundred-percent",
   ];
   for (const id of metaIds) ids.add(id);
 
@@ -26,6 +31,9 @@ export function metaBadges(others: readonly Badge[]): Badge[] {
     [...facts.earned].filter((id) => ids.has(id)).length;
   const secretCount = (facts: BadgeFacts) =>
     [...facts.earned].filter((id) => secretIds.has(id)).length;
+
+  // Every badge except 100% itself, secret ones included.
+  const everyOtherId = [...ids].filter((id) => id !== "hundred-percent");
 
   // Every non-secret badge except Completionist itself.
   const completionIds = [...ids].filter(
@@ -83,6 +91,20 @@ export function metaBadges(others: readonly Badge[]): Badge[] {
         countTo(
           completionIds.filter((id) => facts.earned.has(id)).length,
           completionIds.length,
+        ),
+    },
+    {
+      ...base,
+      chapter: "secret",
+      secret: true,
+      id: "hundred-percent",
+      name: "100%",
+      description: "Earn every badge, secret ones too.",
+      tier: "platinum",
+      evaluate: (facts) =>
+        countTo(
+          everyOtherId.filter((id) => facts.earned.has(id)).length,
+          everyOtherId.length,
         ),
     },
   ];

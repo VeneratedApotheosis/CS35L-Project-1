@@ -113,6 +113,22 @@ describe("GET /me/badges", () => {
     expect(res.body.visible_count).toBe(76);
   });
 
+  it("shows only the secret badges the user earned", async () => {
+    given({ stored: [earned("night-owl")] });
+
+    const res = await request(app).get("/me/badges").set("Authorization", auth);
+
+    const secret = res.body.chapters.find(
+      (chapter: { id: string }) => chapter.id === "secret",
+    );
+    expect(secret.badges.map((badge: { id: string }) => badge.id)).toEqual([
+      "night-owl",
+    ]);
+    expect(secret.badges[0]).toMatchObject({ secret: true, state: "earned" });
+    expect(res.body.visible_count).toBe(77);
+    expect(JSON.stringify(res.body)).not.toContain("early-bird");
+  });
+
   it("stores newly earned badges and reports them as unseen", async () => {
     given({
       habits: [gym],

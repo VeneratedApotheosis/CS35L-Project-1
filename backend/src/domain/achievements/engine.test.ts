@@ -383,8 +383,8 @@ describe("meta badges and the engine", () => {
     expect(check({ earned }).earned.has("trophy-case")).toBe(false);
   });
 
-  it("has a rule for every non-secret badge", () => {
-    const missing = BADGES.filter((badge) => !badge.secret && !badge.evaluate);
+  it("has a rule for every badge", () => {
+    const missing = BADGES.filter((badge) => !badge.evaluate);
     expect(missing.map((badge) => badge.id)).toEqual([]);
   });
 
