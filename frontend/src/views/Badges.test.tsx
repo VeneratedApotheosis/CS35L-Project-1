@@ -90,7 +90,7 @@ describe("Badges page", () => {
     await show()
     const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)
     expect(titles[1]).toBe("Getting started5/8")
-    expect(titles.at(-1)).toBe("Secret badges2")
+    expect(titles.at(-1)).toBe("Secret badges3")
   })
 
   it("puts only the badge in a slot and says everything else in its name", async () => {

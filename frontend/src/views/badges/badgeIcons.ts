@@ -1,8 +1,9 @@
 import type { LucideIcon } from "lucide-react"
 import {
-  Award, Bird, BookOpen, Calendar, CalendarCheck, Clock, Clover, Compass, Crown, Droplets, Flame, Flower, Flower2, Footprints, Gem,
-  Hand, Heart, HeartPulse, Hourglass, Infinity as InfinityIcon, Layers, Leaf, Library, ListChecks, Medal, Moon, Mountain, PartyPopper, Repeat,
-  Rocket, Shield, ShieldCheck, Snowflake, Sparkles, Sprout, Star, Sun, Sunrise, Swords, Target, Timer, TreeDeciduous, Trophy, Umbrella, Warehouse, Wind, Zap,
+  Armchair, Award, Bird, BookOpen, Calendar, CalendarCheck, CalendarDays, Cat, Clock, Clock12, Clover, Compass, Crown, Dice5, Droplets, Feather,
+  Flame, Flower, Flower2, Footprints, Gauge, Gem, Hand, Heart, HeartPulse, Hourglass, Infinity as InfinityIcon, Layers, Leaf, Library, ListChecks,
+  Medal, Moon, Mountain, PartyPopper, Percent, Repeat, Rocket, Shield, ShieldCheck, Shirt, Snowflake, Sparkles, Sprout, Star, Sun, Sunrise, Swords,
+  Target, ThumbsUp, Timer, TreeDeciduous, TreePalm, Trophy, Umbrella, Warehouse, Wind, Zap,
 } from "lucide-react"
 
 /**
@@ -37,7 +38,9 @@ export const badgeIcons: Record<string, LucideIcon> = {
   "everything-everywhere": Layers, grandmaster: Crown, "four-seasons": Snowflake, "year-in-bloom": Flower2,
   untouchable: ShieldCheck, "triple-crown": Trophy,
   // Secret (shown only once earned)
-  "early-bird": Sunrise, "night-owl": Moon, "leap-of-faith": Sparkles,
+  "early-bird": Sunrise, "night-owl": Moon, "midnight-gardener": Clock12, "new-year-new-me": PartyPopper, "leap-of-faith": Sparkles,
+  "lucky-seven": Dice5, procrastinator: Armchair, nice: ThumbsUp, "blaze-it": Flame, "over-9000": Gauge, "sunday-best": Shirt,
+  "friday-the-13th": Cat, overgrown: TreePalm, "zen-master": Feather, "the-long-wait": CalendarDays, "hundred-percent": Percent,
   // Badge collector
   "trophy-case": Medal, "shelf-of-honours": Award, "hall-of-plants": Trophy, "secret-keeper": Sparkles, "truffle-pig": Gem,
   completionist: Crown,

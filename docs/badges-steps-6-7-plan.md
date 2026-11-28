@@ -28,7 +28,7 @@ Steps 6 and 7 of [badges-plan.md](badges-plan.md) section 11. Step 6 builds the 
 
 So step 6 needs one new piece of machinery, the timeline. Step 7 is mostly rules plus icons.
 
-**Status (Nov 24).** Step 6 is built. 6a (#403): `rules/comebacks.ts` and `rules/challenges.ts` replace `rules/later.ts`, and the test builders moved to `src/test/badgeHabits.ts`. 6b: `timeline.ts` with `timeline.test.ts`, and the 9 replay badges with `replay.test.ts`. Next: 7 (secret badges).
+**Status (Nov 28).** Steps 6 and 7 are built. 6a (#403): `rules/comebacks.ts` and `rules/challenges.ts` replace `rules/later.ts`, and the test builders moved to `src/test/badgeHabits.ts`. 6b: `timeline.ts` with `timeline.test.ts`, and the 9 replay badges with `replay.test.ts` (#404). 7: `rules/secret.ts` with `secret.test.ts`, `localTime` in `facts.ts`, 100% in `rules/meta.ts` (shown in the Secret chapter), and icons for every secret. Next: the docs PR in section 6.
 
 ## 2. The timeline (replay)
 
@@ -133,7 +133,7 @@ New file `rules/secret.ts`. Each badge has `chapter: "secret", secret: true`. A 
 | Nice | `totalLogs ≥ 69` |
 | Blaze It | `totalLogs ≥ 420` |
 | Over 9000 | `totalLogs ≥ 9001` |
-| Sunday Best | A finished habit whose last day is a Sunday |
+| Sunday Best | A Gold habit whose last day is a Sunday. Silver tier. Any finish was too common: a weekly habit that starts on a Monday ends on a Sunday |
 | Friday the 13th | A log with `occurred_on` on a Friday the 13th |
 | Overgrown | `mostActiveAtOnce ≥ 12` |
 | Zen Master | Two log days 30 or more days apart with nothing between (badges-plan section 9) |
