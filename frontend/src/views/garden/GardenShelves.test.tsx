@@ -111,6 +111,30 @@ describe("the shelves", () => {
     show([read])
     expect(screen.queryByRole("heading", { name: "Completed garden" })).toBeNull()
   })
+
+  it("marks each finished plant with the level it reached, and running plants with none", () => {
+    const levels = (["gold", "silver", "bronze", "none"] as const).map((badge, index) =>
+      habit(`done-${index}`, `Done ${badge}`, { stats: { ...read.stats, state: "expired", badge } }))
+    show([read, ...levels])
+    expect(plant("Done gold, finished, Gold")).toBeTruthy()
+    expect(plant("Done silver, finished, Silver")).toBeTruthy()
+    expect(plant("Done bronze, finished, Bronze")).toBeTruthy()
+    expect(plant("Done none, finished, No badge")).toBeTruthy()
+    const markers = [...document.querySelectorAll(".garden-plant__level")].map((marker) => marker.getAttribute("data-tier"))
+    expect(markers).toEqual(["gold", "silver", "bronze", "none"])
+    const running = plant("Read, 2 of 3 this period, healthy").closest(".garden-plant")!
+    expect(running.querySelector(".garden-plant__level")).toBeNull()
+  })
+
+  it("shows the level before Finished on a finished plant's card", () => {
+    show([habit("gg", "Swim", { stats: { ...read.stats, state: "expired", badge: "gold" } })])
+    fireEvent.pointerEnter(plant(/^Swim,/), { pointerType: "mouse" })
+    const card = document.querySelector<HTMLElement>(".garden-card")!
+    expect(card.textContent).toContain("Finished")
+    const sub = card.querySelector(".garden-card__sub")!
+    expect(sub.textContent).toBe("GoldFinished")
+    expect(sub.querySelector(".history-level")?.textContent).toBe("Gold")
+  })
 })
 
 describe("hover", () => {

@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { BOARD, PLANT_VIEW, POT_SINK, plantFrame } from "@/components/shelf/geometry"
+import { MedalIcon } from "@/components/MedalIcon"
 import { useHoldToLog } from "@/components/useHoldToLog"
 import { formatDate } from "@/lib/goal"
+import { levelLabels } from "@/views/history/format"
 import { getHabit, habitKeys, type HabitWithStats } from "@/lib/habits"
 import { habitSeed } from "@/pottedPlant/habitSeed"
 import { plantTypeById } from "@/pottedPlant/plants/plantTypes"
@@ -36,6 +38,19 @@ const CARD_ABOVE_BOARD = 300
 const CARD_BELOW_BOARD = 92
 
 const healthWords = { healthy: "healthy", slightly_wilted: "slightly wilted", wilted: "wilted" } as const
+
+/** The level a finished habit reached, or null for a habit still running. */
+export function finishedLevel(habit: HabitWithStats) {
+  return habit.stats.state === "expired" ? (habit.stats.badge ?? null) : null
+}
+
+/** The plant button's name: the whole story, since at rest only the plant shows. */
+export function plantLabel(habit: HabitWithStats): string {
+  const { current_period: period, health } = habit.stats
+  const level = finishedLevel(habit)
+  if (level) return `${habit.name}, finished, ${levelLabels[level]}`
+  return `${habit.name}, ${period.count} of ${period.target} this period, ${healthWords[health]}`
+}
 
 /** The short text with the progress: where this period stands, or the state of a habit that is not running. */
 export function progressLine(habit: HabitWithStats, today: string): string {
@@ -140,10 +155,11 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   // The pot stands lower, with its base about the middle of the board's height, and its shadow stays on the board.
   const pot = { ...potLookFromSeed(seed), shadowLift: (POT_SINK * PLANT_VIEW.width) / size }
   const frame = plantFrame(x * scale, (shelfY + POT_SINK) * scale, size * scale)
-  const { stage, health, current_period: period } = habit.stats
+  const { stage, health } = habit.stats
   const top = frame.height * HIT_TOP[stage]
   const hitWidth = frame.width * HIT_WIDTH
-  const label = `${habit.name}, ${period.count} of ${period.target} this period, ${healthWords[health]}`
+  const label = plantLabel(habit)
+  const level = finishedLevel(habit)
   const streak = detail.data?.stats?.streak
   // The card: behind the plant, from over its tallest leaf to under the front of the board.
   const boardTop = (shelfY + BOARD.rest) * scale
@@ -178,6 +194,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
         <div className="garden-plant__art" data-health={health} aria-hidden="true">
           <Preview seed={seed} stage={stage} wilt={wiltForHealth(health)} pot={pot} />
         </div>
+        {level && <MedalIcon tier={level} className="garden-plant__level" />}
         <button
           type="button"
           className="garden-plant__hit"

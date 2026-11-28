@@ -2,6 +2,7 @@ import { Flame, Users } from "lucide-react"
 import { ProgressBar } from "@/components/ProgressBar"
 import { formatDate } from "@/lib/goal"
 import type { HabitWithStats } from "@/lib/habits"
+import { LevelPill } from "@/views/history/HistoryRow"
 
 /** Whole calendar days from one YYYY-MM-DD date to another. UTC avoids 23 and 25 hour days. */
 export function daysBetween(from: string, to: string): number {
@@ -63,12 +64,18 @@ export interface HabitCardProps {
 export function HabitCard({ habit, today, streak, members }: HabitCardProps) {
   const { count, target } = habit.stats.current_period
   const remaining = remainingLine(habit, today)
+  const level = habit.stats.state === "expired" ? (habit.stats.badge ?? null) : null
   return (
     <div className="garden-card__content">
       <div className="garden-card__header">
         <div className="garden-card__title">
           <h3 className="garden-card__name" title={habit.name}>{habit.name}</h3>
-          {remaining && <p className="garden-card__sub">{remaining}</p>}
+          {remaining && (
+            <p className={level ? "garden-card__sub garden-card__sub--level" : "garden-card__sub"}>
+              {level && <LevelPill level={level} />}
+              {remaining}
+            </p>
+          )}
         </div>
         {members !== undefined && (
           <span className="garden-card__streak">
@@ -76,7 +83,7 @@ export function HabitCard({ habit, today, streak, members }: HabitCardProps) {
             {members} {members === 1 ? "member" : "members"}
           </span>
         )}
-        {members === undefined && streak !== undefined && streak > 0 && (
+        {members === undefined && !level && streak !== undefined && streak > 0 && (
           <span className="garden-card__streak">
             <Flame size={16} aria-hidden="true" />
             {streak} {unitWord(habit)} streak

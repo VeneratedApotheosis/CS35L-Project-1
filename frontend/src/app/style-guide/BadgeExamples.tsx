@@ -7,6 +7,7 @@ import {
 import { BadgeMedal, tierLabels, type BadgeArt, type BadgeState, type BadgeTier } from "@/components/AchievementBadge"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
+import { MedalIcon, type MedalIconSize } from "@/components/MedalIcon"
 import { Modal } from "@/components/Modal"
 import { Toast } from "@/components/Toast"
 import { BadgeCollection } from "@/views/badges/BadgeCollection"
@@ -18,6 +19,13 @@ const states: { state: BadgeState; label: string }[] = [
   { state: "earned", label: "Earned" },
   { state: "in_progress", label: "In progress" },
   { state: "locked", label: "Locked" },
+]
+const medalSizes: { size: MedalIconSize; label: string }[] = [
+  { size: "xs", label: "XS · 16px" },
+  { size: "sm", label: "S · 24px" },
+  { size: "md", label: "M · 40px" },
+  { size: "lg", label: "L · 64px" },
+  { size: "xl", label: "XL · 96px" },
 ]
 const tierIcons: Record<BadgeTier, BadgeArt> = {
   bronze: { icon: Sprout }, silver: { icon: Medal }, gold: { icon: Crown }, platinum: { icon: Trophy },
@@ -63,6 +71,38 @@ export function BadgeMedalExamples() {
             <BadgeMedal tier="gold" size="lg" art={{ icon: Crown }} />
             <figcaption className="text-caption">Large</figcaption>
           </figure>
+        </div>
+      </Card>
+      <Card className="stack-lg">
+        <div className="stack-sm">
+          <p className="text-eyebrow text-muted">Medal icon</p>
+          <p className="text-body-sm text-secondary">
+            A medal with ribbon tails for small places, such as beside a level or on a finished plant. The same flat fills
+            and tier colours as the badges: a wide starburst fringe around a small round face, with a shine.
+          </p>
+          <div className="badge-lineup">
+            {tiers.map((tier) => (
+              <figure key={tier}>
+                <MedalIcon tier={tier} size="lg" />
+                <figcaption className="text-caption">{tierLabels[tier]}</figcaption>
+              </figure>
+            ))}
+            <figure>
+              <MedalIcon tier="none" size="lg" />
+              <figcaption className="text-caption">No badge</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div className="stack-sm">
+          <p className="text-eyebrow text-muted">Medal icon sizes</p>
+          <div className="badge-lineup">
+            {medalSizes.map(({ size, label }) => (
+              <figure key={size}>
+                <MedalIcon tier="gold" size={size} />
+                <figcaption className="text-caption">{label}</figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </Card>
     </div>

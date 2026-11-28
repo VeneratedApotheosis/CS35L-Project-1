@@ -65,6 +65,43 @@
   color: var(--color-text-secondary);
 }
 
+/* ---- Medal icon ----------------------------------------------------------- */
+/* A medal with ribbon tails (MedalIcon), in the badge medals' flat style and tier colours. */
+.medal-icon {
+  --medal-tier: var(--color-border-strong);
+  --medal-face: var(--color-surface-secondary);
+  --medal-icon-size: 2.5rem;
+  flex: 0 0 auto;
+  width: var(--medal-icon-size);
+  height: var(--medal-icon-size);
+}
+.medal-icon[data-size="xs"] { --medal-icon-size: 1rem; }
+.medal-icon[data-size="sm"] { --medal-icon-size: 1.5rem; }
+.medal-icon[data-size="lg"] { --medal-icon-size: 4rem; }
+.medal-icon[data-size="xl"] { --medal-icon-size: 6rem; }
+
+.medal-icon[data-tier="bronze"] { --medal-tier: var(--badge-bronze); --medal-face: var(--badge-bronze-face); }
+.medal-icon[data-tier="silver"] { --medal-tier: var(--badge-silver); --medal-face: var(--badge-silver-face); }
+.medal-icon[data-tier="gold"] { --medal-tier: var(--badge-gold); --medal-face: var(--badge-gold-face); }
+.medal-icon[data-tier="platinum"] { --medal-tier: var(--badge-platinum); --medal-face: var(--badge-platinum-face); }
+
+.medal-icon__ribbon { fill: var(--medal-tier); }
+/* The far band in shade: the tier colour mixed toward ink, so it stays flat. */
+.medal-icon__ribbon--shade { fill: color-mix(in srgb, var(--medal-tier) 72%, var(--ink)); }
+.medal-icon__edge { fill: var(--medal-tier); }
+.medal-icon__face { fill: var(--medal-face); }
+.medal-icon__shine { fill: var(--badge-shine); opacity: 0.55; }
+/* No badge: the medal as an empty dashed outline, like the History "No badge" pill. */
+.medal-icon[data-tier="none"] :is(.medal-icon__ribbon, .medal-icon__edge) {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: var(--line-thin);
+  stroke-dasharray: 2 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.medal-icon[data-tier="none"] .medal-icon__face { fill: none; }
+.medal-icon[data-tier="none"] .medal-icon__shine { display: none; }
+
 /* ---- Pills ---------------------------------------------------------------- */
 .badge-pill {
   --pill-dot: var(--color-border-strong);
