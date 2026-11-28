@@ -16,6 +16,7 @@ Read this file to set up, redeploy or debug the Render test deploy of the backen
 - [4. Checking it](#4-checking-it)
 - [5. Problems](#5-problems)
 - [6. Frontend on GitHub Pages](#6-frontend-on-github-pages)
+- [7. End-to-end check](#7-end-to-end-check)
 
 ---
 
@@ -143,3 +144,38 @@ The build passing and `out/habit/index.html` existing is the check. Delete `fron
 | Browser console shows a CORS error | `FRONTEND_ORIGIN` on Render lacks `https://<owner>.github.io` (step 5) |
 | API calls hang for a while at first | Render's free plan was asleep. Wait and retry |
 | Workflow fails at the deploy step | Pages source is not set to **GitHub Actions** (step 1) |
+
+---
+
+## 7. End-to-end check
+
+Run this on the real addresses before a demo or a submission (#353). Use two throwaway Google accounts, **A** and **B**, approved as test users, in two browser profiles. Never use a teammate's account. Write each failure up as a bug issue.
+
+| # | Step | Expected |
+|---|---|---|
+| 1 | Open `https://<backend>/health` after 15 minutes idle | `{"status":"ok"}`, possibly after up to a minute (cold start) |
+| 2 | `/me` with no token | 401 |
+| 3 | The CORS commands in [section 4](#4-checking-it), with the Pages origin and a bad origin | The Pages origin is echoed back; the bad one gets no header |
+| 4 | Signed out, open `/habit?id=<any>`, `/shared-habit?id=<any>`, `/dashboard`, then hard refresh | Each loads, then goes to `/login` (no 404) |
+| 5 | Signed out, open `/join?code=<32 hex characters>` | "Sign in to see your friend's invite" |
+| 6 | A: sign in with Google | Lands on the Garden at the Pages address, not localhost |
+| 7 | A: Settings shows the browser's timezone | Saved on first sign-in |
+| 8 | A: create a habit, log today, open it, hard refresh `/habit?id=…` | Plant on the shelf, stats show 1 log, refresh keeps the page |
+| 9 | A: open the Dashboard and Badges | Numbers match; Seed Money is earned |
+| 10 | A: create a shared habit with a future start and copy the invite | A `/join?code=…` link at the Pages address |
+| 11 | B: open the link signed out, sign in | Returns to the same invite, then joins |
+| 12 | A and B: hard refresh `/shared-habit?id=…` | Both see the group and each other's names only |
+| 13 | B, then A: Settings > Delete account | Signed out; signing in again starts a new empty account |
+
+### Results
+
+**2026-11-28**, main at `3869311` (Pages deployed it the same day):
+
+| # | Result |
+|---|---|
+| 1 | Pass. Answered in 0.17 s; the service was already awake, so the cold start was not measured |
+| 2 | Pass |
+| 3 | Pass. The Pages origin and `http://localhost:5173` are allowed, a bad origin gets nothing, and the `DELETE` preflight with `authorization` passes |
+| 4 | Pass. Every static route (`/`, `/habit/`, `/shared-habit/`, `/join/`, `/dashboard/`, `/badges/`, `/history/`, `/settings/`, `/create/`) returns 200, an unknown one 404. Signed out, the habit pages go to `/login` with no console errors |
+| 5 | Pass. A malformed code says the invite isn't available without a request |
+| 6–13 | Not run yet: they need two Google test accounts. Whoever runs them adds a dated row here |

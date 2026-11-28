@@ -88,6 +88,7 @@ one under Issues in the PR. Everything else follows the steps above.
 | [UNDOING.md](UNDOING.md) | How to undo things in git: unstage, amend, revert, reflog |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Merge conflicts, a committed secret, Windows/PowerShell notes, fixing process mistakes |
 | [DEPLOY.md](DEPLOY.md) | The Render test deploy of the backend |
+| [TEST_CASES.md](TEST_CASES.md) | Test cases for each feature and where each is covered |
 | `project/github_ticketing_system.md` | How we use GitHub: hierarchy, labels, milestones, the project board, repo rules, Actions |
 | `project/plan.md` | Project design, feature list, timeline |
 

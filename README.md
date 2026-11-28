@@ -11,6 +11,7 @@ Authentication is managed by Supabase Auth with Google sign-in. The frontend sig
 ### 1. Get access
 - Ask the project owner for access to the Supabase project, the **project URL** and the **publishable key**.
 - Ask them to add your Google email as a **test user** on the Google consent screen. Without that, Google blocks your sign-in.
+- The team's Supabase project already has the database set up. Only for your own Supabase project, run each file in `supabase/migrations/` in the SQL Editor, in the order in [DATABASE_MIGRATIONS.md](docs/dev/DATABASE_MIGRATIONS.md), then check it with `supabase/checks/migrations_applied.sql`.
 
 ### 2. Create your env files
 Copy each example file and fill in the Supabase values. Both files are git-ignored. Never use the Supabase secret key.
@@ -45,6 +46,14 @@ The frontend must run on port **5173**. That is the redirect address configured 
 7. `http://localhost:3000/health` returns `{"status":"ok"}`. `/me` returns 401 without a token.
 
 If the app shows "Sign in to continue" or `/me` keeps returning 401, the token expired, or `backend/.env` points to a different project than `frontend/.env.local`.
+
+### 5. Run the tests
+Both suites use fakes, so they need no `.env`, no database and no network. Run `npm ci` first.
+```bash
+cd backend && npm test
+cd frontend && npm test
+```
+What each test covers: [docs/dev/TEST_CASES.md](docs/dev/TEST_CASES.md).
 
 ### How it fits together
 | Part                              | Where                                    | Does                                                                                                    |
