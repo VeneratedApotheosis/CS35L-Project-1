@@ -2,7 +2,9 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { QueryProvider } from "@/lib/QueryProvider"
-import type { DashboardSummary, FinishedHabit } from "@/lib/dashboard"
+import type { DashboardHabit, DashboardSummary, FinishedHabit } from "@/lib/dashboard"
+import { dateInTimezone } from "@/lib/profile"
+import { activityWeeks } from "./dashboard/ActivityChart"
 import DashboardPage from "@/app/(signed-in)/dashboard/page"
 
 const auth = vi.hoisted(() => {
@@ -17,14 +19,19 @@ vi.mock("@/auth/useAuth", () => ({ useAuth: () => auth }))
 vi.mock("@/lib/supabase", () => ({ supabase: { auth: { getSession: auth.getSession } } }))
 
 const fetchMock = vi.fn()
+/** An active habit with every field GET /dashboard sends. */
+const row = (patch: Partial<DashboardHabit> & Pick<DashboardHabit, "id" | "name">): DashboardHabit => ({
+  plant_type: "pothos", state: "active", streak: 0, consistency: 1, health: "healthy", stage: 2,
+  period: { count: 0, target: 3, end: "2099-01-05" }, ...patch,
+})
 const empty: DashboardSummary = { active_count: 0, overall_consistency: null, best_streak: null, habits: [], needs_attention: [], finished: [] }
 const summary: DashboardSummary = {
   active_count: 3, overall_consistency: 0.625,
   best_streak: { id: "read", name: "Read", streak: 4 },
   habits: [
-    { id: "read", name: "Read", state: "active", streak: 4 },
-    { id: "walk", name: "Walk", state: "active", streak: 1 },
-    { id: "study", name: "Study", state: "not_started", streak: 0 },
+    row({ id: "read", name: "Read", streak: 4 }),
+    row({ id: "walk", name: "Walk", streak: 1 }),
+    row({ id: "study", name: "Study", state: "not_started" }),
   ],
   needs_attention: [],
   finished: [],
@@ -44,7 +51,10 @@ beforeEach(() => {
   auth.getSession.mockImplementation(async () => ({
     data: { session: auth.user ? { access_token: `token-${auth.user.id}` } : null },
   }))
-  vi.stubGlobal("fetch", fetchMock)
+  // The profile (for today) answers on its own, so fetchMock sees the Dashboard and log requests.
+  vi.stubGlobal("fetch", (url: string, init: RequestInit) => url.endsWith("/me")
+    ? Promise.resolve(json({ id: auth.user?.id, timezone: "UTC" }))
+    : fetchMock(url, init))
 })
 afterEach(() => {
   cleanup()
@@ -59,8 +69,7 @@ describe("Dashboard issue #213", () => {
     await screen.findByText("62.5%")
     expect(within(metric("Active habits")).getByText("3")).toBeTruthy()
     expect(within(metric("Best current streak")).getByText("4 periods")).toBeTruthy()
-    const list = screen.getByRole("list")
-    const rows = within(list).getAllByRole("listitem")
+    const rows = within(screen.getByRole("region", { name: "Current streaks" })).getAllByRole("listitem")
     expect(rows).toHaveLength(3)
     expect(rows[0].classList.contains("dashboard-habit--best")).toBe(true)
     expect(within(rows[0]).getByText("Best streak")).toBeTruthy()
@@ -78,7 +87,7 @@ describe("Dashboard issue #213", () => {
     await screen.findByText("No active habits yet")
     expect(within(metric("Active habits")).getByText("0")).toBeTruthy()
     expect(within(metric("Overall consistency")).getByText("—")).toBeTruthy()
-    expect(screen.getByText("Available after your first completed period.")).toBeTruthy()
+    expect(screen.queryByText("Available after your first completed period.")).toBeNull()
     expect(screen.getByRole("link", { name: "Create a habit" }).getAttribute("href")).toBe("/create")
     expect(screen.queryByRole("list")).toBeNull()
   })
@@ -96,7 +105,7 @@ describe("Dashboard issue #213", () => {
     fetchMock.mockResolvedValue(json({ ...summary,
       habits: summary.habits.map((habit) => ({ ...habit, streak: 4 })) }))
     render(<QueryProvider><DashboardPage /></QueryProvider>)
-    await screen.findByRole("list")
+    await screen.findByRole("region", { name: "Current streaks" })
     expect(screen.getAllByText("Best streak")).toHaveLength(1)
     expect(within(metric("Best current streak")).getByRole("link").textContent).toBe("Read")
   })
@@ -149,8 +158,8 @@ describe("Dashboard issue #213", () => {
 describe("Dashboard issue #214", () => {
   it("shows the backend's wilted and slightly wilted habits with detail links, excluding healthy habits", async () => {
     fetchMock.mockResolvedValue(json({ ...summary, needs_attention: [
-      { id: "walk", name: "Walk", health: "wilted" },
-      { id: "study", name: "Study", health: "slightly_wilted" },
+      row({ id: "walk", name: "Walk", health: "wilted" }),
+      row({ id: "study", name: "Study", health: "slightly_wilted" }),
     ] }))
     render(<QueryProvider><DashboardPage /></QueryProvider>)
     const attention = await screen.findByRole("region", { name: "A little attention" })
@@ -192,7 +201,7 @@ describe("Dashboard issue #215", () => {
   ] as const)("shows the backend's %s result with final progress and consistency", async (badge, progress, consistency, label, progressText, consistencyText) => {
     fetchMock.mockResolvedValue(json({ ...empty, finished: [finishedHabit({ badge, progress, consistency })] }))
     render(<QueryProvider><DashboardPage /></QueryProvider>)
-    const history = await screen.findByRole("region", { name: "Finished habits" })
+    const history = await screen.findByRole("region", { name: "Recently finished" })
     const row = within(history).getByRole("listitem")
     expect(within(row).getByText(label)).toBeTruthy()
     expect(within(within(row).getByText("Final progress").parentElement!).getByText(progressText)).toBeTruthy()
@@ -209,7 +218,7 @@ describe("Dashboard issue #215", () => {
       finishedHabit({ id: "no-badge", name: "Another try", badge: "none", progress: 0.2 }),
     ] }))
     render(<QueryProvider><DashboardPage /></QueryProvider>)
-    const history = await screen.findByRole("region", { name: "Finished habits" })
+    const history = await screen.findByRole("region", { name: "Recently finished" })
     const rows = within(history).getAllByRole("listitem")
     expect(rows[0].classList.contains("dashboard-result--awarded")).toBe(true)
     expect(rows[1].classList.contains("dashboard-result--no-badge")).toBe(true)
@@ -217,13 +226,13 @@ describe("Dashboard issue #215", () => {
     expect(within(rows[1]).getByText(/Ended below 60%/)).toBeTruthy()
     expect(within(rows[0]).queryByText(/Ended below 60%/)).toBeNull()
     // Preserve the backend's order rather than regrouping or recalculating results.
-    expect(within(history).getAllByRole("link").map((link) => link.textContent)).toEqual(["Awarded", "Another try"])
+    expect(within(within(history).getByRole("list")).getAllByRole("link").map((link) => link.textContent)).toEqual(["Awarded", "Another try"])
   })
 
   it("shows encouragement when there are no expired habits", async () => {
     fetchMock.mockResolvedValue(json(summary))
     render(<QueryProvider><DashboardPage /></QueryProvider>)
-    const history = await screen.findByRole("region", { name: "Finished habits" })
+    const history = await screen.findByRole("region", { name: "Recently finished" })
     expect(within(history).getByText(/No finished habits yet/)).toBeTruthy()
     expect(within(history).queryByRole("list")).toBeNull()
     expect(within(history).queryByRole("link", { name: "Read" })).toBeNull()
@@ -232,7 +241,7 @@ describe("Dashboard issue #215", () => {
   it("keeps an unavailable final value distinct from a real zero", async () => {
     fetchMock.mockResolvedValue(json({ ...empty, finished: [finishedHabit({ progress: 0, consistency: null, badge: "none" })] }))
     render(<QueryProvider><DashboardPage /></QueryProvider>)
-    const history = await screen.findByRole("region", { name: "Finished habits" })
+    const history = await screen.findByRole("region", { name: "Recently finished" })
     expect(within(history).getByText("0%")).toBeTruthy()
     expect(within(history).getByText("—")).toBeTruthy()
   })
@@ -246,5 +255,176 @@ describe("Dashboard issue #215", () => {
     view.rerender(<QueryProvider><DashboardPage /></QueryProvider>)
     expect(screen.queryByRole("link", { name: "Finished reading" })).toBeNull()
     await screen.findByText(/No finished habits yet/)
+  })
+})
+
+describe("Dashboard redesign #414", () => {
+  const today = dateInTimezone("UTC")
+
+  it("lists started habits still short of this period's goal, ending soonest first", async () => {
+    fetchMock.mockResolvedValue(json({ ...summary, habits: [
+      row({ id: "later", name: "Later", period: { count: 0, target: 2, end: "2099-02-01" } }),
+      row({ id: "met", name: "Met", period: { count: 3, target: 3, end: "2099-01-01" } }),
+      row({ id: "soon", name: "Soon", period: { count: 1, target: 3, end: "2099-01-01" } }),
+      row({ id: "waiting", name: "Waiting", state: "not_started" }),
+    ] }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const period = await screen.findByRole("region", { name: "This period" })
+    const rows = within(period).getAllByRole("listitem")
+    expect(rows.map((item) => within(item).getAllByRole("link")[0].textContent)).toEqual(["Soon", "Later"])
+    expect(within(rows[0]).getByRole("progressbar", { name: "Soon this period" }).getAttribute("aria-valuetext")).toBe("1 of 3 activities")
+    expect(within(rows[0]).getByRole("button", { name: "Log today: Soon" })).toBeTruthy()
+  })
+
+  it("says so when every goal this period is met, and has no section without a started habit", async () => {
+    fetchMock.mockResolvedValue(json({ ...summary, habits: [row({ id: "met", name: "Met", period: { count: 3, target: 3, end: "2099-01-01" } })] }))
+    const view = render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const period = await screen.findByRole("region", { name: "This period" })
+    expect(within(period).getByText("Every goal this period is met. Nice work.")).toBeTruthy()
+    view.unmount()
+    fetchMock.mockResolvedValue(json({ ...summary, habits: [row({ id: "waiting", name: "Waiting", state: "not_started" })] }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    await screen.findByRole("region", { name: "Current streaks" })
+    expect(screen.queryByRole("region", { name: "This period" })).toBeNull()
+  })
+
+  it("logs today in the profile's timezone, then refreshes and offers Undo", async () => {
+    fetchMock.mockImplementation((url: string, init: RequestInit) => {
+      if (url.endsWith("/habits/walk/logs") && init.method === "POST") {
+        return Promise.resolve(json({ log: { id: "log-1", habit_id: "walk", occurred_on: today }, stats: {} }, 201))
+      }
+      if (url.endsWith("/habits/walk/logs/log-1") && init.method === "DELETE") return Promise.resolve(json({ stats: {} }))
+      return Promise.resolve(json(summary))
+    })
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const button = await screen.findByRole("button", { name: "Log today: Walk" })
+    await vi.waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false))
+    fireEvent.click(button)
+    await screen.findByText("Activity logged for today.")
+    const post = fetchMock.mock.calls.find(([url, init]) => url.endsWith("/habits/walk/logs") && init.method === "POST")!
+    expect(JSON.parse(post[1].body)).toEqual({ occurred_on: today })
+    await vi.waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => url.endsWith("/dashboard")).length).toBeGreaterThan(1))
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }))
+    await screen.findByText("Activity removed.")
+  })
+
+  it("draws each habit that needs attention as its own plant, with the health in text", async () => {
+    fetchMock.mockResolvedValue(json({ ...summary, needs_attention: [row({ id: "walk", name: "Walk", health: "wilted", plant_type: "pilea" })] }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const attention = await screen.findByRole("region", { name: "A little attention" })
+    const plant = attention.querySelector(".dashboard-plant")!
+    expect(plant.getAttribute("aria-hidden")).toBe("true")
+    expect(plant.getAttribute("data-health")).toBe("wilted")
+    expect(plant.querySelector("svg")).toBeTruthy()
+    expect(within(attention).getByText("Wilted")).toBeTruthy()
+  })
+
+  it("shows the top 6 streaks and links to the Garden for the rest", async () => {
+    const habits = Array.from({ length: 7 }, (_, index) => row({ id: `h${index}`, name: `Habit ${index}`, streak: 7 - index }))
+    fetchMock.mockResolvedValue(json({ ...summary, habits, best_streak: { id: "h0", name: "Habit 0", streak: 7 } }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const streaks = await screen.findByRole("region", { name: "Current streaks" })
+    expect(within(streaks).getAllByRole("listitem")).toHaveLength(6)
+    expect(within(streaks).getByRole("link", { name: "See all 7 in your Garden" }).getAttribute("href")).toBe("/")
+  })
+
+  it("shows the last 3 finished habits with their plant and medal, and links to History", async () => {
+    const finished = ["gold", "silver", "none", "bronze"].map((badge, index) =>
+      finishedHabit({ id: `f${index}`, name: `Finished ${index}`, badge: badge as FinishedHabit["badge"], plant_type: "pothos", stage: 4 }))
+    fetchMock.mockResolvedValue(json({ ...summary, finished }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const history = await screen.findByRole("region", { name: "Recently finished" })
+    const rows = within(history).getAllByRole("listitem")
+    expect(rows).toHaveLength(3)
+    expect(rows.map((item) => item.querySelector("svg.medal-icon")?.getAttribute("data-tier"))).toEqual(["gold", "silver", "none"])
+    expect(rows.every((item) => item.querySelector(".dashboard-plant--tall svg"))).toBe(true)
+    // The badge is said for screen readers only.
+    expect(within(rows[0]).getByText("Gold badge").classList.contains("sr-only")).toBe(true)
+    expect(within(history).getByRole("link", { name: "See all in History" }).getAttribute("href")).toBe("/history")
+  })
+})
+
+describe("Dashboard hero and activity chart", () => {
+  it("lists each started habit's progress this period beside the ring, least done first, in a box that scrolls", async () => {
+    fetchMock.mockResolvedValue(json({ ...summary, habits: [
+      row({ id: "a", name: "Alpha", period: { count: 3, target: 3, end: "2099-01-01" } }),
+      row({ id: "b", name: "Beta", period: { count: 1, target: 4, end: "2099-01-01" } }),
+      row({ id: "c", name: "Gamma", period: { count: 1, target: 2, end: "2099-01-01" } }),
+      row({ id: "d", name: "Delta", state: "not_started" }),
+    ] }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const box = await screen.findByRole("region", { name: "Each habit this period" })
+    expect(box.getAttribute("tabindex")).toBe("0")
+    const rows = within(box).getAllByRole("listitem")
+    expect(rows.map((item) => item.textContent)).toEqual(["Beta1/4", "Gamma1/2", "Alpha3/3, goal met"])
+    // One pill per log in the goal, filled for the logs done.
+    expect(rows[0].querySelectorAll(".dashboard-goal__pills > span")).toHaveLength(4)
+    expect(rows[0].querySelectorAll(".dashboard-goal__pills > .is-done")).toHaveLength(1)
+  })
+
+  it("has the garden's health at the top and overall consistency in the 4-week card", async () => {
+    fetchMock.mockResolvedValue(json(summary))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const chart = await screen.findByRole("region", { name: "Last 4 weeks" })
+    expect(within(chart).queryByRole("list", { name: "Garden health" })).toBeNull()
+    expect(screen.getByRole("list", { name: "Garden health" })).toBeTruthy()
+    expect(within(chart).getByText("Overall consistency")).toBeTruthy()
+    expect(within(chart).getByText("62.5%")).toBeTruthy()
+    expect(screen.queryByRole("img", { name: /^Overall consistency/ })).toBeNull()
+  })
+
+  it("rings the goals met this period and says the logs toward them", async () => {
+    fetchMock.mockResolvedValue(json({ ...summary, habits: [
+      row({ id: "a", name: "Alpha", period: { count: 4, target: 3, end: "2099-01-01" } }),
+      row({ id: "b", name: "Beta", period: { count: 1, target: 2, end: "2099-01-01" } }),
+      row({ id: "c", name: "Gamma", state: "not_started" }),
+    ] }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    expect(await screen.findByRole("img", { name: "Goals met this period: 1/2" })).toBeTruthy()
+    // Logs past a target do not count twice: 3 of 3, then 1 of 2.
+    expect(screen.getByText("4 of 5 logs done")).toBeTruthy()
+  })
+
+  it("splits the garden's health and says each count", async () => {
+    fetchMock.mockResolvedValue(json({ ...summary, habits: [
+      row({ id: "a", name: "Alpha" }),
+      row({ id: "b", name: "Beta", health: "wilted" }),
+      row({ id: "c", name: "Gamma", health: "slightly_wilted" }),
+      row({ id: "d", name: "Delta" }),
+    ] }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const legend = await screen.findByRole("list", { name: "Garden health" })
+    expect(within(legend).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["2 healthy", "1 slightly wilted", "1 wilted"])
+  })
+
+  it("draws the last four weeks as a calendar with each day's logs in text", async () => {
+    const daily = Array.from({ length: 24 }, (_, index) => ({
+      date: new Date(Date.UTC(2026, 10, 2 + index)).toISOString().slice(0, 10), count: index === 23 ? 2 : index % 3,
+    }))
+    fetchMock.mockResolvedValue(json({ ...summary, daily }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const chart = await screen.findByRole("region", { name: "Last 4 weeks" })
+    const table = within(chart).getByRole("table")
+    expect(within(table).getAllByRole("row")).toHaveLength(5)
+    expect(within(table).getAllByRole("columnheader").map((cell) => cell.getAttribute("abbr"))).toEqual(
+      ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
+    expect(within(table).getByText(/\(today\): 2 logs$/)).toBeTruthy()
+    expect(table.querySelectorAll(".dashboard-activity__day--future")).toHaveLength(4)
+    expect(within(chart).getByText(`${daily.reduce((sum, day) => sum + day.count, 0)} logs on 16 of 24 days`)).toBeTruthy()
+  })
+
+  it("leaves the chart out for a backend that does not send days", async () => {
+    fetchMock.mockResolvedValue(json(summary))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const chart = await screen.findByRole("region", { name: "Last 4 weeks" })
+    expect(within(chart).queryByRole("table")).toBeNull()
+    expect(within(chart).getByText("Active habits")).toBeTruthy()
+  })
+
+  it("pads this week to Sunday with empty days", () => {
+    const weeks = activityWeeks([{ date: "2026-11-30", count: 1 }, { date: "2026-12-01", count: 0 }])
+    expect(weeks).toHaveLength(1)
+    expect(weeks[0].map((day) => day.count)).toEqual([1, 0, null, null, null, null, null])
+    expect(weeks[0].at(-1)?.date).toBe("2026-12-06")
   })
 })

@@ -119,6 +119,21 @@ The plant is the main visual. Style reference: the icons in Animal Crossing: New
 
 Plant types the app offers: **pothos**, **peace lily**, **pilea**, **snake plant**, **Kimberly Queen**, **lily**, **rose**, **monstera**, **philodendron** and **lotus** — ids `pothos`, `peace_lily`, `pilea`, `snake_plant`, `kimberly_queen`, `lily`, `rose`, `monstera`, `philodendron`, `lotus`. The create-habit picker, the previews and the backend's `plant_type` validation all read the same list (`frontend/src/pottedPlant/plants/plantTypes.tsx`, mirrored in `backend/src/domain/plants.ts`). Every plant except the lotus is built on the shared stage engine; the lotus is a water plant with its own drawing. Spider plant and calathea are also drawn on `/plants` but are not offered. They are permanent stretch goals (issue #286), not scheduled in any week.
 
+### Page character
+
+Each page gets a few small details in the garden's own vocabulary, so the pages don't all look alike (#411, #412). The plants stay the one bold thing.
+
+- **Allowed:** the habit's own plant drawn small, the medal (`MedalIcon`), and simple data graphics (rings, bars, a day calendar) in flat fills. Colours come from the theme's link colour and the pot palette tokens (`--pot-*`).
+- **Quiet:** details are decorative (`aria-hidden`) and every one has text beside it, so nothing is said by colour or drawing alone. They work in both themes; a small mark that is too dark on the dark theme uses a theme token (`--color-pot-mark`).
+- **Too much:** more than one kind of detail per row, a detail with no meaning, or decoration that turns list rows into cards.
+
+| Page | Motif | Accent | Status |
+| --- | --- | --- | --- |
+| Dashboard | A goals ring with per-habit pills and a health bar on the hero, a 4-week calendar, wilted plants on attention rows, plants with their medal on finished rows | Link teal for data; sage, gold and terracotta for health | Built (#414) |
+| Habit details, Shared habit, Join, Settings, Badges | | | To decide (#412) |
+
+---
+
 ## 7. Layout
 
 **App shell.** A top navigation bar with My Garden, Dashboard, Badges, Settings and an Add Habit button. On small screens it becomes a bottom bar.

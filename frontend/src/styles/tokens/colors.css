@@ -41,6 +41,11 @@
   --badge-secret-face: #fbd9e4;
   --badge-shine: #ffffff;
 
+  /* Pot palette colours (pottedPlant/pots/palettes.ts), for small marks and the health bar. */
+  --pot-sage-shade: #5f8a5a;
+  --pot-terracotta-rim: #eba078;
+  --pot-terracotta-shade: #9a4f2e;
+
   --action-green: #83c17d;
   --action-green-selected: #4a8c46;
   --action-green-dark: #5c9d57;

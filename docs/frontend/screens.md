@@ -63,38 +63,39 @@ Every habit is a potted plant on a wall of shelves standing on the page itself, 
 
 ### 3 Overall Dashboard
 
-The Dashboard is a habit list with a summary above it. Everything comes from one call, `GET /dashboard` ([6.5](../backend/design.md#65-dashboard)). It refreshes every 60 seconds. The numbers are calculated by the backend, and the page only formats them.
+The Dashboard is the garden's to-do list and report: what is due this period, what needs care, and how things went. The page and its sections have headings only, with no captions under them. Everything comes from one call, `GET /dashboard` ([6.5](../backend/design.md#65-dashboard)). It refreshes every 60 seconds. The numbers are calculated by the backend, and the page only formats them. Its accent is the pot palette: sage, sky and terracotta. The sections are built in `views/dashboard/`, and the style guide shows the whole page with demo data.
 
-**Summary.** Three cards:
+**Hero.** Two short cards side by side on a laptop, one under the other on a phone. Every graphic has its numbers in text beside it.
 
 | Card | Shows | Rule |
 | --- | --- | --- |
-| Active habits | The count, with a note that habits that have not started yet are included | |
-| Overall consistency | A percentage, or "—" with "Available after your first completed period." until a habit has finished a period | [8.5](../backend/design.md#85-overall-consistency) |
-| Best current streak | The longest streak in periods, with the habit's name as a link. "—" and "Meet a goal to start a streak." when no habit has a streak | [8.6](../backend/design.md#86-streaks) |
+| Goals met this period | A ring of the started habits that have met this period's goal ("4/7"), and under it "N of M logs done": the logs toward those goals, where logs past a target do not count twice. To its right, filling the rest of the card, a list that scrolls (and takes keyboard focus) with a small card for each started habit, least done first and met ones last: the name (a link), a pill for each log in the goal, filled for the logs done (a single bar for a goal over 7), and "1/3" with a check once met. On a phone the box goes under the ring | |
+| Garden health | One bar split by how many started plants are healthy, slightly wilted and wilted, then one line per state with its count | [8.8](../backend/design.md#88-plant-health) |
 
-**A little attention.** The habits whose plant is not healthy, wilted first, each as a link to its Details page with a neutral label ("Wilted", "Slightly wilted"). A habit whose last period was missed is always here, because a miss makes the plant at least slightly wilted ([8.8](../backend/design.md#88-plant-health)). With none, a message says nothing needs extra attention.
+**Last 4 weeks.** On the left, a header and a row of numbers as one centred block; on the right, a small calendar.
 
-**Current streaks** (the habit list). One row for each active habit, longest streak first. A row has:
+- **Header:** "Last 4 weeks" and the total ("55 logs on 24 of 27 days"), with a thin line under it.
+- **Numbers:** three equal columns with a thin line between them, each a small capital label over a large number: **Active habits** (including habits that have not started yet), **Best current streak** (in periods, with the habit's name as a link under it, or "—"; [8.6](../backend/design.md#86-streaks)) and **Overall consistency** (or "—" until a habit has finished a period; [8.5](../backend/design.md#85-overall-consistency)). Each column is centred. On a phone they become rows, the label on the left and the number on the right.
+- **Calendar:** the logs on every habit from the Monday three weeks before this week's to today (`daily` from the backend), as rows of Monday to Sunday. Each day is a square, darker with more logs (none, 1, 2, 3, 4 or more), with a Less to More key. Today has an outline, and this week's later days are empty dashed squares. Hovering a day shows its date and logs, and each day's date and count are in the table for screen readers. An older backend without `daily` gets the card without the calendar.
 
-- The habit's name, linking to Habit Details.
-- "Not started yet" under the name before the start date.
-- The streak in periods ("3 periods", since the period can be days, weeks or months). The row of the best streak has a highlight and a "Best streak" label.
+**Rows.** Every section below the summary lists its habits as compact tiles, three to a row on a laptop and one to a row on a phone, with the name on one line.
 
-There is no per-row period progress, remaining time or calendar. Those are on Habit Details.
+**This period.** The started habits whose goal for the current period is not met yet, the period that ends soonest first, then the least done. Each row has the name (a link to Habit Details), **Log** (its accessible name is "Log today: <name>"), and a progress bar ("1/3") with the time left in the Garden's words ("2 days left", "Ends today"). Logging works as on the Garden: one write at a time, a toast with **Undo**, and the Dashboard refreshes, so a row leaves once its goal is met. With every goal met it says "Every goal this period is met." The section is left out when no habit has started.
 
-**Finished habits.** Expired habits, most recently ended first. Each row has the name (a link to Habit Details), the end date, a badge label (Gold, Silver or Bronze badge, or "No badge"), the final progress and the final consistency. A habit under 60% of its target has no badge. It has a dashed, muted look and a short encouraging note, and a badge has a solid accent. With none, a message says final results will appear here.
+**A little attention.** The habits whose plant is not healthy, wilted first. Each row shows the habit's own plant, small, at its stage and wilt (the same type and seed as on the Garden), then the name as a link and a neutral label ("Wilted", "Slightly wilted"). A habit whose last period was missed is always here, because a miss makes the plant at least slightly wilted ([8.8](../backend/design.md#88-plant-health)). With none, a message says nothing needs extra attention.
+
+**Current streaks.** The 6 active habits with the longest streaks. A row has the name (a link), "Not started yet" before the start date, and the streak in periods ("3 periods", since the period can be days, weeks or months). The best streak's row has a highlight and a "Best streak" label with a leaf. With more than 6 habits, "See all N in your Garden" links to the Garden.
+
+**Recently finished.** The 3 habits that ended most recently. Each tile has the habit's plant at its final stage with the level's medal on the pot, as on the Garden (`MedalIcon`, dashed for no badge), then the name (a link), the end date, and the final progress and consistency. The badge (Gold, Silver or Bronze badge, or "No badge") is said to screen readers only. A habit under 60% of its target has no badge: a dashed, muted tile with a short encouraging note. "See all in History" links to History. With none, a message says final results will appear here.
 
 **States.**
 
 - **New user:** with no active habits, "Current streaks" is replaced by a card with a **Create a habit** link. If there are finished habits it reads "No active habits".
 - **Loading:** "Loading your dashboard…".
 - **Error:** "Couldn't load your dashboard" with **Try again**. A 401 shows "Sign in to see your dashboard" with **Sign in again**.
-- **After creating a personal habit,** the Dashboard summary is refreshed (#170), and Create Habit goes to the Garden.
+- **After creating a personal habit or logging,** the Dashboard summary is refreshed (#170).
 
-The Badges screen ([6](#6-badges-and-habit-history)) is still planned and will hold the full badge and history view.
-
-- **Nav:** My Garden, Badges, Settings.
+Shared habits are not on the Dashboard; they are on the Garden and their own page.
 
 ### 4 Habit Details
 

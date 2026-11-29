@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  activityDays,
   buildDashboard,
   type DashboardHabit,
   type DashboardItem,
 } from "./dashboard.js";
+import { growthStage } from "./growth.js";
 
 // Habits that meet a target of 1 a week unless a log is missing. "Today" is
 // Monday 30 Nov 2026, so a habit that started on 2 Nov is in its 5th week.
@@ -40,6 +42,36 @@ const item = (h: DashboardHabit, logDates: string[] = []): DashboardItem => ({
   logDates,
 });
 
+describe("activityDays", () => {
+  it("runs from the Monday three weeks before this week's to today", () => {
+    // Today is Monday 30 Nov, so the chart starts on Monday 9 Nov: 22 days.
+    const days = activityDays([], today);
+    expect(days).toHaveLength(22);
+    expect(days[0]).toEqual({ date: "2026-11-09", count: 0 });
+    expect(days.at(-1)).toEqual({ date: "2026-11-30", count: 0 });
+  });
+
+  it("counts every log on every habit by day, and leaves out older ones", () => {
+    const days = activityDays(
+      [
+        item(habit("a", "Read"), ["2026-11-10", "2026-11-10", "2026-11-02"]),
+        item(habit("b", "Run"), ["2026-11-10", "2026-11-30"]),
+      ],
+      today,
+    );
+    const counts = Object.fromEntries(days.map((d) => [d.date, d.count]));
+    expect(counts["2026-11-10"]).toBe(3);
+    expect(counts["2026-11-30"]).toBe(1);
+    expect(counts["2026-11-02"]).toBeUndefined();
+  });
+
+  it("has 28 days on a Sunday", () => {
+    const days = activityDays([], "2026-12-06");
+    expect(days).toHaveLength(28);
+    expect(days[0]?.date).toBe("2026-11-09");
+  });
+});
+
 describe("buildDashboard", () => {
   it("is empty for a user with no habits", () => {
     expect(buildDashboard([], today)).toEqual({
@@ -49,7 +81,11 @@ describe("buildDashboard", () => {
       habits: [],
       needs_attention: [],
       finished: [],
+      daily: activityDays([], today),
     });
+    expect(buildDashboard([], today).daily.every((d) => d.count === 0)).toBe(
+      true,
+    );
   });
 
   it("counts habits that are not expired, including ones not started", () => {
@@ -106,6 +142,34 @@ describe("buildDashboard", () => {
       ["Swim", 0],
     ]);
     expect(dashboard.best_streak).toEqual({ id: "b", name: "Read", streak: 5 });
+  });
+
+  it("gives each active habit its plant stage and this period's logs", () => {
+    // 3 a week for 10 weeks: 4 logs before this week and 2 in it, 6 of 30.
+    const logs = [...inWeeks(0, 1, 2, 3), "2026-11-30", "2026-11-30"];
+    const dashboard = buildDashboard(
+      [item(habit("a", "Read", { target_count: 3 }), logs)],
+      today,
+    );
+    expect(dashboard.habits[0]?.stage).toBe(growthStage(6 / 30));
+    expect(dashboard.habits[0]?.period).toEqual({
+      count: 2,
+      target: 3,
+      end: "2026-12-07",
+    });
+  });
+
+  it("shows the first period for a habit that has not started", () => {
+    const dashboard = buildDashboard(
+      [item(habit("a", "Read", { start_date: "2026-12-14" }))],
+      today,
+    );
+    expect(dashboard.habits[0]?.stage).toBe(1);
+    expect(dashboard.habits[0]?.period).toEqual({
+      count: 0,
+      target: 1,
+      end: "2026-12-21",
+    });
   });
 
   it("has no best streak when every streak is 0", () => {
@@ -173,6 +237,7 @@ describe("buildDashboard", () => {
           progress: 1,
           consistency: 1,
           badge: "gold",
+          stage: 4,
         },
       ]);
       expect(dashboard.active_count).toBe(0);
