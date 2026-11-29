@@ -232,9 +232,10 @@ metadata in batches, then loads logs only for the requested page.
 | `active_count` | Habits that have not expired, including ones not started yet |
 | `overall_consistency` | Rule 8.5, or `null` until a habit has finished a period |
 | `best_streak` | `{ id, name, streak }` for the active habit with the longest streak, or `null` when every streak is 0 |
-| `habits` | Every active habit with `id`, `name`, `plant_type`, `state`, `streak`, `consistency` and `health`, longest streak first (ties by name) |
+| `habits` | Every active habit with `id`, `name`, `plant_type`, `state`, `streak`, `consistency`, `health`, `stage` (1 to 4, from overall progress) and `period` (`{ count, target, end }` for the period that holds today, or the first period before the start; `end` is the first day after it), longest streak first (ties by name) |
 | `needs_attention` | The same entries for active habits whose plant is not healthy, wilted first (ties by name). A missed last period always makes the plant at least slightly wilted, so this covers both |
-| `finished` | Expired habits with `id`, `name`, `plant_type`, `end_date`, `progress`, `consistency` and `badge`, most recently ended first. A badge of `none` means the habit failed |
+| `finished` | Expired habits with `id`, `name`, `plant_type`, `end_date`, `progress`, `consistency`, `badge` and `stage` (the final growth stage), most recently ended first. A badge of `none` means the habit failed |
+| `daily` | `{ date, count }` for every day from the Monday three weeks before this week's Monday up to today (22 to 28 days, oldest first): the logs on all of the user's habits that day, 0 for none. Drives the activity chart |
 
 ### 6.6 Shared habits
 

@@ -1,10 +1,18 @@
+import { DateTime } from "luxon";
 import { habitResult, type BadgeLevel } from "./badges.js";
-import { plantHealth, type PlantHealth } from "./growth.js";
+import {
+  growthStage,
+  plantHealth,
+  type GrowthStage,
+  type PlantHealth,
+} from "./growth.js";
 import { endDate, habitState, type HabitState } from "./periods.js";
 import {
   averageConsistency,
   consistency,
+  currentPeriodProgress,
   currentStreak,
+  overallProgress,
   type ProgressHabit,
 } from "./progress.js";
 
@@ -28,6 +36,11 @@ export type ActiveHabit = {
   // 0 to 1, or null before the habit has finished a period.
   consistency: number | null;
   health: PlantHealth;
+  // The plant's growth stage, so the Dashboard draws it as the Garden does.
+  stage: GrowthStage;
+  // The period that holds today (the first one before the start): the logs in
+  // it so far, the target, and the first day after it.
+  period: { count: number; target: number; end: string };
 };
 
 export type FinishedHabit = {
@@ -39,6 +52,8 @@ export type FinishedHabit = {
   consistency: number | null;
   // "none" means the habit failed: under 60% of its target.
   badge: BadgeLevel;
+  // The plant's final growth stage, from the final progress.
+  stage: GrowthStage;
 };
 
 export type Dashboard = {
@@ -57,13 +72,48 @@ export type Dashboard = {
   needs_attention: ActiveHabit[];
   // Expired habits with their final result, most recently ended first.
   finished: FinishedHabit[];
+  // Logs per day on every habit, for the activity chart: see activityDays.
+  daily: DailyCount[];
 };
+
+export type DailyCount = { date: string; count: number };
+
+// The days of the Dashboard's activity chart: from the Monday three weeks
+// before this week's Monday up to today, so the chart is four rows of Monday
+// to Sunday with this week's later days still to come. Every day is listed,
+// with 0 for a day without logs.
+export function activityDays(
+  items: readonly DashboardItem[],
+  today: string,
+): DailyCount[] {
+  const end = DateTime.fromISO(today, { zone: "utc" });
+  const start = end.minus({ days: end.weekday - 1, weeks: 3 });
+  const counts = new Map<string, number>();
+  for (const { logDates } of items) {
+    for (const date of logDates) counts.set(date, (counts.get(date) ?? 0) + 1);
+  }
+  const days: DailyCount[] = [];
+  for (let day = start; day <= end; day = day.plus({ days: 1 })) {
+    const date = day.toISODate() as string;
+    days.push({ date, count: counts.get(date) ?? 0 });
+  }
+  return days;
+}
 
 const HEALTH_ORDER: Record<PlantHealth, number> = {
   wilted: 0,
   slightly_wilted: 1,
   healthy: 2,
 };
+
+function currentPeriod(
+  habit: DashboardHabit,
+  logDates: readonly string[],
+  today: string,
+): ActiveHabit["period"] {
+  const { count, target, end } = currentPeriodProgress(habit, logDates, today);
+  return { count, target, end };
+}
 
 const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name);
@@ -92,6 +142,7 @@ export function buildDashboard(
         progress: result.progress,
         consistency: result.consistency,
         badge: result.badge as BadgeLevel,
+        stage: growthStage(result.progress),
       });
     } else {
       active.push({
@@ -100,6 +151,8 @@ export function buildDashboard(
         streak: currentStreak(habit, logDates, today),
         consistency: consistency(habit, logDates, today).rate,
         health: plantHealth(habit, logDates, today),
+        stage: growthStage(overallProgress(habit, logDates, today)),
+        period: currentPeriod(habit, logDates, today),
       });
     }
   }
@@ -126,5 +179,6 @@ export function buildDashboard(
     habits: active,
     needs_attention: needsAttention,
     finished,
+    daily: activityDays(items, today),
   };
 }

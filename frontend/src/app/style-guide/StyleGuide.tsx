@@ -23,6 +23,7 @@ import { ProgressRing } from "@/components/ProgressRing"
 import { ProgressBar } from "@/components/ProgressBar"
 import { useTheme } from "@/styles/ThemeProvider"
 import { PlantCardExamples } from "./PlantCardExamples"
+import { DashboardExample } from "./DashboardExample"
 import { BadgeMedalExamples, BadgeCollectionExample, BadgeMomentExamples } from "./BadgeExamples"
 
 /* ------------------------------------------------------------------ */
@@ -527,6 +528,15 @@ export default function StyleGuide() {
 
         <Section
           index="13"
+          eyebrow="Pages"
+          title="Dashboard"
+          description="The Dashboard with demo data: the goals met this period as a ring with each habit's pills, the garden's health, the last four weeks with the overall numbers and a calendar, what is still due with Log, the habits that need care with their own wilted plants, the top six streaks and the last three finished habits with their plants and medals. Try Log; Reset puts the demo back."
+        >
+          <DashboardExample />
+        </Section>
+
+        <Section
+          index="14"
           eyebrow="Feedback"
           title="Modal and toast"
           description="Try the confirmation with Tab and Escape, then log an activity and undo it within five seconds. Both components follow the theme switch and reduced-motion preference."
@@ -535,7 +545,7 @@ export default function StyleGuide() {
         </Section>
 
         <Section
-          index="14"
+          index="15"
           eyebrow="Foundations"
           title="Line weights"
           description="Every border, divider and outline is one of three weights, so they can be changed in one place. Focus rings use the medium weight with one shared gap."

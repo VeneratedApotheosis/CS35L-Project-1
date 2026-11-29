@@ -2,6 +2,7 @@ import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "../app.js";
 import { fakeSupabase, GOOD_TOKEN, TEST_USER } from "../test/fakeSupabase.js";
+import { growthStage } from "../domain/growth.js";
 
 vi.mock("../lib/supabase.js", async () => {
   const { fakeSupabase } = await import("../test/fakeSupabase.js");
@@ -54,7 +55,7 @@ describe("GET /dashboard", () => {
     const res = await get();
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({
+    expect(res.body).toMatchObject({
       active_count: 0,
       overall_consistency: null,
       best_streak: null,
@@ -62,6 +63,11 @@ describe("GET /dashboard", () => {
       needs_attention: [],
       finished: [],
     });
+    // Every day of the activity chart, all 0.
+    expect(res.body.daily.length).toBeGreaterThanOrEqual(22);
+    expect(res.body.daily.every((d: { count: number }) => d.count === 0)).toBe(
+      true,
+    );
     // No habits means there is nothing to read logs for.
     expect(fakeSupabase.callsFor("activity_logs", "select")).toHaveLength(0);
   });
@@ -122,6 +128,7 @@ describe("GET /dashboard", () => {
         progress: 0.25,
         consistency: 0.25,
         badge: "none",
+        stage: growthStage(0.25),
       },
     ]);
   });

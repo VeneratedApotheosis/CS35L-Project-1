@@ -1,18 +1,14 @@
 "use client"
 
-import { useRef, useState } from "react"
-import { useBadgeNotifier } from "@/components/BadgeNotifier"
-import { Toast } from "@/components/Toast"
-import { addActivity, deleteActivity } from "@/lib/logs"
-import { useQueryClient, useInfiniteQuery } from "@tanstack/react-query"
+import { useInfiniteQuery } from "@tanstack/react-query"
 import Link from "next/link"
 import { useAuth } from "@/auth/useAuth"
 import { Button } from "@/components/Button"
 import { GardenShelves } from "./garden/GardenShelves"
 import { Card } from "@/components/Card"
 import { ApiError } from "@/lib/api"
-import { formatDate } from "@/lib/goal"
 import { habitKeys, listHabits } from "@/lib/habits"
+import { useActivityLog } from "@/lib/useActivityLog"
 import { useProfile } from "@/lib/useProfile"
 import { listSharedHabits, sharedHabitKeys } from "@/lib/sharedHabits"
 
@@ -38,55 +34,7 @@ export default function Garden({ title = "My Garden" }: { title?: string }) {
     getNextPageParam: (page) => page.offset + page.limit < page.total ? page.offset + page.limit : undefined,
     enabled: Boolean(user), retry: false, refetchInterval: 60_000,
   })
-  const client = useQueryClient()
-  const badges = useBadgeNotifier()
-  const writing = useRef(false)
-  const [noticeId, setNoticeId] = useState(0)
-  const [busy, setBusy] = useState(false)
-  const [notice, setNotice] = useState<{ message: string; error?: boolean; undo?: () => void } | null>(null)
-
-  async function logToday(habitId: string) {
-    if (writing.current || !user || !profile.data?.today) return
-    writing.current = true
-    setNoticeId((id) => id + 1)
-    setBusy(true)
-    try {
-      const result = await addActivity(habitId, profile.data.today)
-      void client.invalidateQueries({ queryKey: habitKeys.all(user.id) })
-      badges.push(result.new_badges)
-      setNotice({ message: "Activity logged for today.", undo: () => { void undoLog(habitId, result.log.id) } })
-    } catch (error) {
-      setNotice({ message: error instanceof ApiError && error.status === 401 ? "Your session expired. Sign in again to log activity." : "Couldn't log activity. Check your connection and try again.", error: true })
-    } finally { writing.current = false; setBusy(false) }
-  }
-
-  /** Logs another day. The caller shows a failure, so this throws; success gets the same Undo toast. */
-  async function logOn(habitId: string, date: string) {
-    if (writing.current || !user) throw new Error("busy")
-    writing.current = true
-    setBusy(true)
-    try {
-      const result = await addActivity(habitId, date)
-      void client.invalidateQueries({ queryKey: habitKeys.all(user.id) })
-      badges.push(result.new_badges)
-      setNoticeId((id) => id + 1)
-      setNotice({ message: `Activity logged for ${formatDate(date)}.`, undo: () => { void undoLog(habitId, result.log.id) } })
-    } finally { writing.current = false; setBusy(false) }
-  }
-
-  async function undoLog(habitId: string, logId: string) {
-    if (writing.current || !user) return
-    writing.current = true
-    setNoticeId((id) => id + 1)
-    setBusy(true)
-    try {
-      await deleteActivity(habitId, logId)
-      void client.invalidateQueries({ queryKey: habitKeys.all(user.id) })
-      setNotice({ message: "Activity removed." })
-    } catch {
-      setNotice({ message: "Couldn't undo activity. Try deleting it from habit details.", error: true })
-    } finally { writing.current = false; setBusy(false) }
-  }
+  const { logToday, logOn, busy, toast } = useActivityLog()
 
   const error = habits.error ?? profile.error
   const unauthorized = error instanceof ApiError && error.status === 401
@@ -184,8 +132,7 @@ export default function Garden({ title = "My Garden" }: { title?: string }) {
         </Card>
       )}
 
-      {notice && <Toast key={noticeId} message={notice.message} variant={notice.error ? "error" : "success"}
-        onDismiss={() => setNotice(null)} action={!busy && notice.undo ? { label: "Undo", onClick: notice.undo } : undefined} />}
+      {toast}
     </main>
   )
 }

@@ -48,4 +48,6 @@
 
   --color-focus: var(--teal);
   --color-link: var(--teal-deep);
+  /* Small marks in a pot colour, such as the Dashboard's best streak leaf. */
+  --color-pot-mark: var(--pot-terracotta-shade);
 }
