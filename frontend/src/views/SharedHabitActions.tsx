@@ -7,6 +7,7 @@ import { useAuth } from "@/auth/useAuth"
 import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Modal } from "@/components/Modal"
+import { historyKeys } from "@/lib/history"
 import { ApiError } from "@/lib/api"
 import {
   closeSharedJoining, deleteSharedHabit, leaveSharedHabit, regenerateSharedInvite,
@@ -64,6 +65,7 @@ export function SharedHabitActions({ habit, userId, busy = false }: { habit: Sha
       }
     },
     onSuccess: async (result, request) => {
+      void client.invalidateQueries({ queryKey: historyKeys.all(userId) })
       if (request.kind === "leave" || request.kind === "delete") {
         // Stop polling and discard private details as soon as access is gone.
         await client.cancelQueries({ queryKey: detailKey })

@@ -365,7 +365,7 @@ Secret badges are left out until earned, and the `secret` chapter is missing unt
 
 ### 6.8 Habit history
 
-`GET /me/history` returns the caller's finished personal habits for the History tab ([habit-history-plan.md](../frontend/habit-history-plan.md)). Like the Dashboard it reads every habit and log, because the level filter, the sort and the summary all need each result before a page is cut. Shared habits are not included yet (#342).
+`GET /me/history` returns the caller's finished personal and currently joined shared habits for the History tab and Badges' Habit finishes section (#342) ([habit-history-plan.md](../frontend/habit-history-plan.md)). Like the Dashboard it reads every habit and log, because the level filter, the sort and the summary all need each result before a page is cut. Personal and shared rows are combined before filtering, sorting and pagination. Shared completion waits until the group's earliest member-local date reaches the end; the caller's membership timezone is used for their result. A departed member loses access and is omitted even if membership disappears during the read. Shared rows have `shared: true`, the caller's finishing level and final numbers, and the group's stage/health. Other members' log dates are never returned by this endpoint. Reading shared results currently pages through accessible habits and uses bounded batches of member/count RPC reads; this is not a constant-cost aggregate query.
 
 Query: `limit` (1 to 100, default 20), `offset`, `level` (`gold`, `silver`, `bronze` or `none`, optional) and `sort` (`newest`, the default, `oldest` or `best`). Newest and oldest order by end date, then name. Best orders by level, then final progress, then newest.
 
@@ -377,9 +377,10 @@ It returns `{ summary, habits, total, limit, offset }`. `total` counts the habit
 | `badge` | The level reached, rule 8.9 |
 | `final_progress`, `final_consistency` | The final rates |
 | `periods_met`, `periods_total` | Met periods out of completed periods |
-| `total_logs` | Every log of the habit |
+| `total_logs` | Every personal log, or only the caller's in-run shared logs |
 | `best_streak` | The longest run of met periods (`bestStreak` in `domain/progress.ts`, shared with the achievements) |
-| `stage`, `health` | The plant as it ended |
+| `stage`, `health` | The personal plant, or the group plant for a shared result |
+| `shared` | `true` for a shared result; absent on personal rows for compatibility |
 
 ## 7. Validation, errors and logging
 
@@ -553,3 +554,12 @@ The backend is a normal Node service: `npm run build`, then `npm start`. Set the
 | Shared habits: owner deletes their account | Proposed: ownership goes to the longest-standing member, and the habit is deleted only if nobody else is in it |
 | Shared habits: group badges, group streak | Not decided |
 | Shared habits: removing members | The owner can remove a member. They could remove weak members to raise the plant. Accepted for now |
+
+
+### Shipped history and deletion checks (#281)
+
+The completed Garden and History show finishing levels (`gold`, `silver`, `bronze`, `none`) computed from progress and consistency. These differ from the permanent achievement book served by `GET /me/badges`; adding shared finishing results does not add shared logs to the achievement replay engine. Badge notifications use `new_badges`, unseen and seen endpoints described in 6.7.
+
+Personal deletion uses `DELETE /habits/:id` and cascades its activity. The app treats a missing personal habit as already deleted. Shared deletion uses `DELETE /shared-habits/:id`, is owner-only, and removes all memberships/logs; ordinary leave/removal preserves stored shared logs while excluding the departed member from current group statistics. `DELETE /me` uses the account deletion RPC: ownership is transferred to the earliest remaining shared member, or the shared habit is deleted if nobody remains, before the user's profile, personal habits, logs, memberships and earned achievements are removed. The app requires typing `DELETE`, signs out after success and clears account-scoped query data. Failed deletion leaves the session and confirmation intact.
+
+Dashboard and logging documentation from #217 is already incorporated in sections 6.5 and 8.1. Personal logging uses the saved profile timezone; shared logging uses the fixed membership timezone, forbids pre-start logs and only changes the caller's logs. Current-period deletion/Undo and returned group stats remain as described in 6.6. Shared logging and membership changes invalidate combined history queries in addition to shared-habit data.

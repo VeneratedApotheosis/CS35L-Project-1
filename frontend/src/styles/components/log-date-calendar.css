@@ -13,6 +13,7 @@
 
 .log-date-calendar {
   --rdp-accent-color: var(--color-primary);
+  --rdp-weekday-opacity: 1;
   --rdp-today-color: var(--color-link);
   --rdp-nav_button-width: var(--touch-target);
   --rdp-nav_button-height: var(--touch-target);

@@ -41,6 +41,7 @@
 }
 .button--primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
+  color: var(--color-primary-hover-text);
 }
 
 .button--secondary {
@@ -66,6 +67,7 @@
 }
 .button--danger:hover:not(:disabled) {
   background: var(--color-danger-hover);
+  color: var(--color-danger-hover-text);
 }
 
 .button--sm {

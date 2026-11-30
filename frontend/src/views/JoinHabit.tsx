@@ -9,6 +9,7 @@ import { AppShell } from "@/components/AppShell"
 import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
+import { historyKeys } from "@/lib/history"
 import { ApiError } from "@/lib/api"
 import { goalSentence, formatDate } from "@/lib/goal"
 import { joinSharedInvite, previewSharedInvite, sharedHabitKeys } from "@/lib/sharedHabits"
@@ -84,6 +85,7 @@ function InvitePreview({ code, userId }: { code: string; userId: string }) {
     mutationFn: () => joinSharedInvite(code),
     retry: false,
     onSuccess: (result) => {
+      void client.invalidateQueries({ queryKey: historyKeys.all(userId) })
       setJoinedId(result.id)
       void client.invalidateQueries({ queryKey: sharedHabitKeys.all(userId) })
     },

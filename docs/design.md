@@ -69,7 +69,7 @@ Whatever the host, update the Google and Supabase redirect URLs to the deployed 
 
 ## 5. Shared habits
 
-A shared habit is one goal that several people follow together. Creation, invitations, joining, group and personal progress, logging, Garden plants, and owner/member management are implemented. The backend also supplies each member's final result; inclusion in the completed Garden and Badges is tracked separately by #342.
+A shared habit is one goal that several people follow together. Creation, invitations, joining, group and personal progress, logging, Garden plants, and owner/member management are implemented. Finished shared habits also appear in the completed Garden, History and the Badges page's Habit finishes section (#342), with the group plant and the caller's own final level.
 
 - **One owner, invited members.** The creator owns the habit and invites others with a private code, shared as a link such as `/join?code=<code>`. The cap is 2–50 people including the owner. Joining closes after the joiner's local join-by date, when any current member reaches the start, or when the owner closes it. Shared creation defaults to tomorrow and warns if today is chosen; the saved link is offered only after a successful availability check.
 - **Same goal for everyone.** The target, start date and duration are the same for every member.

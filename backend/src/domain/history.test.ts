@@ -131,3 +131,65 @@ describe("buildHistory", () => {
     expect(ids("best")).toEqual(["older-gold", "newer-bronze", "newest-none"]);
   });
 });
+
+describe("shared finishes (#342)", () => {
+  it("uses the caller's result with the group's plant and marks shared rows", () => {
+    const result = buildHistory(
+      [
+        { habit: habit("personal"), logDates: [] },
+        {
+          habit: habit("shared"),
+          logDates: WEEKS,
+          today: TODAY,
+          shared: { state: "expired", stage: 3, health: "slightly_wilted" },
+        },
+      ],
+      TODAY,
+    );
+    expect(result.summary.finished).toBe(2);
+    expect(result.summary.by_level).toMatchObject({ gold: 1, none: 1 });
+    expect(result.habits.find((item) => item.id === "shared")).toMatchObject({
+      shared: true,
+      badge: "gold",
+      final_progress: 1,
+      total_logs: 4,
+      stage: 3,
+      health: "slightly_wilted",
+    });
+    expect(
+      result.habits.find((item) => item.id === "personal")?.shared,
+    ).toBeUndefined();
+  });
+  it("waits for the group even if the caller has reached the end", () => {
+    const result = buildHistory(
+      [
+        {
+          habit: habit("shared"),
+          logDates: WEEKS,
+          today: TODAY,
+          shared: { state: "active", stage: 3, health: "healthy" },
+        },
+      ],
+      TODAY,
+    );
+    expect(result.summary.finished).toBe(0);
+    expect(result.habits).toEqual([]);
+  });
+  it("filters and sorts personal and shared results together while summarizing both", () => {
+    const items = [
+      { habit: habit("personal"), logDates: WEEKS },
+      {
+        habit: habit("shared"),
+        logDates: [],
+        shared: {
+          state: "expired" as const,
+          stage: 1 as const,
+          health: "wilted" as const,
+        },
+      },
+    ];
+    const result = buildHistory(items, TODAY, { level: "none", sort: "best" });
+    expect(result.habits.map((item) => item.id)).toEqual(["shared"]);
+    expect(result.summary.finished).toBe(2);
+  });
+});

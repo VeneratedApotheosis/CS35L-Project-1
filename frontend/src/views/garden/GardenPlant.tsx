@@ -114,6 +114,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   // When the pointer went down, so a click that comes after a long press can be told from a real one.
   const pressedAt = useRef<number | null>(null)
   const card = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const plant = plantTypeById(habit.plant_type)
   // The card stays open while the plant is held and while it is open, even with the pointer gone.
   const hot = hover || focus || peekOpen || hold.holding
@@ -130,7 +131,11 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
       onClose()
     }
     function escape(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose()
+      if (event.key === "Escape") {
+        onClose()
+        // The popup's focused control is about to disappear; keep keyboard position on its plant.
+        trigger.current?.focus()
+      }
     }
     document.addEventListener("pointerdown", outside)
     document.addEventListener("keydown", escape)
@@ -197,8 +202,9 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
         {level && <MedalIcon tier={level} className="garden-plant__level" />}
         <button
           type="button"
+          ref={trigger}
           className="garden-plant__hit"
-          aria-label={label}
+          aria-label={shared ? `${label}, shared habit` : label}
           aria-haspopup="dialog"
           aria-expanded={peekOpen}
           style={{ left: (frame.width - hitWidth) / 2, top, width: hitWidth, height: frame.height - top }}

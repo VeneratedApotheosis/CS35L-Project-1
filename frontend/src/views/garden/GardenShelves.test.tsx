@@ -417,6 +417,7 @@ describe("the open card", () => {
     open()
     fireEvent.keyDown(document, { key: "Escape" })
     expect(screen.queryByRole("dialog", { name: "Read" })).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /^Read,/ }))
   })
 
   it("stays open for a press inside it", () => {

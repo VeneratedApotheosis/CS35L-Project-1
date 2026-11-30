@@ -77,7 +77,7 @@ afterEach(() => { cleanup(); client.clear(); vi.unstubAllGlobals(); vi.clearAllM
 describe("shared Garden cards (#279)", () => {
   it("stands a shared habit on a red shelf: the plant is the group's, the period is the caller's own", async () => {
     setup()
-    const plant = await screen.findByRole("button", { name: "Together shared-a, 1 of 3 this period, wilted" })
+    const plant = await screen.findByRole("button", { name: "Together shared-a, 1 of 3 this period, wilted, shared habit" })
     expect(plant.closest(".garden-wall")?.getAttribute("data-kind")).toBe("shared")
     expect(screen.getByRole("button", { name: /^Personal reading,/ }).closest(".garden-wall")?.getAttribute("data-kind")).toBeNull()
     expect(within(plant.closest(".garden-wall")!.parentElement!).getAllByTestId("plant-art")[0].getAttribute("data-stage")).toBe("4")
@@ -213,14 +213,14 @@ describe("shared Garden cards (#279)", () => {
     expect(auth.signOut).toHaveBeenCalledTimes(1)
   })
 
-  it.each(["not_started", "expired"])("uses the caller's %s period on the card without using the group average", async (state) => {
+  it.each(["not_started", "expired"])("uses the caller's %s count while the group determines completed placement", async (state) => {
     sharedPage = page([shared("shared-a", { member_count: 1, own_stats: { ...ownStats, state }, stats: { ...shared().stats, state: "active" } })])
     setup()
     fireEvent.click(await screen.findByRole("button", { name: /^Together shared-a,/ }), { detail: 1 })
     const card = screen.getByRole("dialog", { name: "Together shared-a" })
     expect(card.textContent).toContain("1 member")
-    expect(card.textContent).toContain(state === "not_started" ? "Starts Nov 18, 2026" : "Finished")
-    expect(card.textContent).toContain(state === "not_started" ? "Not started" : "Week 1 of 4")
+    expect(card.textContent).not.toContain("Finished")
+    expect(card.textContent).toContain("Week 1 of 4")
     expect(within(card).getByRole("progressbar").getAttribute("aria-valuenow")).toBe("1")
   })
 
@@ -279,6 +279,36 @@ describe("shared Garden cards (#279)", () => {
     await screen.findByText("Activity logged for today.")
     expect(client.getQueryState(sharedHabitKeys.list("caller"))?.isInvalidated).toBe(true)
     view.rerender(wrap(<Garden />))
-    await waitFor(() => expect(screen.getByRole("button", { name: "Together shared-a, 2 of 3 this period, wilted" })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole("button", { name: "Together shared-a, 2 of 3 this period, wilted, shared habit" })).toBeTruthy())
+  })
+})
+
+describe("completed shared Garden (#342)", () => {
+  it.each(["gold", "none"])("puts a finished shared plant only in Completed garden, with the caller's %s level", async (badge) => {
+    sharedPage = page([shared("shared-a", {
+      stats: { ...shared().stats, state: "expired", stage: 3 },
+      own_stats: { ...ownStats, state: "expired", stage: 4, badge },
+    })])
+    setup()
+    const completed = await screen.findByRole("region", { name: "Completed garden" })
+    const plant = within(completed).getByRole("button", { name: /^Together shared-a, finished,/ })
+    expect(plant.getAttribute("aria-label")).toContain("shared habit")
+    expect(within(completed).getByTestId("plant-art").getAttribute("data-stage")).toBe("3")
+    expect(completed.querySelector(`.medal-icon[data-tier="${badge}"]`)).toBeTruthy()
+    expect(screen.queryByRole("region", { name: "Shared habits" })).toBeNull()
+    fireEvent.click(plant, { detail: 1 })
+    const card = screen.getByRole("dialog", { name: "Together shared-a" })
+    expect(within(card).getByRole("link", { name: "View details" }).getAttribute("href")).toBe("/shared-habit?id=shared-a")
+    expect(within(card).queryByRole("button", { name: "Log today" })).toBeNull()
+  })
+  it("mixes finished personal and shared plants without moving active shared plants", async () => {
+    personalRows = [{ ...personal, stats: { ...ownStats, state: "expired", badge: "silver" } }]
+    sharedPage = page([shared("done", { stats: { ...shared().stats, state: "expired" }, own_stats: { ...ownStats, state: "expired", badge: "bronze" } }), shared("running")])
+    setup()
+    const completed = await screen.findByRole("region", { name: "Completed garden" })
+    expect(within(completed).getByRole("button", { name: /^Personal reading, finished/ })).toBeTruthy()
+    expect(within(completed).getByRole("button", { name: /^Together done, finished/ })).toBeTruthy()
+    expect(within(completed).queryByRole("button", { name: /^Together running,/ })).toBeNull()
+    expect(within(screen.getByRole("region", { name: "Shared habits" })).getByRole("button", { name: /^Together running,/ })).toBeTruthy()
   })
 })

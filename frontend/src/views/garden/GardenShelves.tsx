@@ -61,7 +61,7 @@ function inOrder<T extends { id: string; created_at: string }>(habits: readonly 
  */
 function shelved(habit: SharedGardenHabit): HabitWithStats {
   const { own_stats: own, stats: group } = habit
-  return { ...habit, stats: { ...group, state: own.state, current_period: own.current_period, overall_progress: own.overall_progress } }
+  return { ...habit, stats: { ...group, state: group.state, badge: own.badge, current_period: own.current_period, overall_progress: own.overall_progress } }
 }
 
 /** What every shelf needs from the page: the width, which plant has its card open, and what the buttons do. */
@@ -184,7 +184,8 @@ export function GardenShelves({ showPersonal = true, habits, habitsFooter, share
   const finished = useMemo(() => ordered.filter((habit) => habit.stats.state === "expired"), [ordered])
 
   const sharedOrdered = useMemo(() => inOrder(sharedHabits?.habits ?? []), [sharedHabits?.habits])
-  const sharedShelved = useMemo(() => sharedOrdered.map(shelved), [sharedOrdered])
+  const sharedActive = useMemo(() => sharedOrdered.filter((habit) => habit.stats.state !== "expired").map(shelved), [sharedOrdered])
+  const sharedFinished = useMemo(() => sharedOrdered.filter((habit) => habit.stats.state === "expired").map(shelved), [sharedOrdered])
   const shares = useMemo(
     () => new Map(sharedOrdered.map((habit) => [habit.id, { members: habit.member_count, max: habit.max_members, today: habit.own_today }])),
     [sharedOrdered],
@@ -220,15 +221,18 @@ export function GardenShelves({ showPersonal = true, habits, habitsFooter, share
           {habitsFooter}
         </GardenSection>
       )}
-      {showPersonal && finished.length > 0 && (
-        <GardenSection title="Completed garden" meta={`${finished.length}`}>
-          <ShelfGroup habits={finished} withAdd={false} shared={shared} />
+      {(finished.length > 0 || sharedFinished.length > 0) && (
+        <GardenSection title="Completed garden" meta={`${finished.length + sharedFinished.length}`}>
+          <div ref={!showPersonal && sharedActive.length === 0 ? wall : undefined}>
+            {finished.length > 0 && <ShelfGroup habits={finished} withAdd={false} shared={shared} />}
+            {sharedFinished.length > 0 && <ShelfGroup habits={sharedFinished} withAdd={false} shared={shared} shares={shares} />}
+          </div>
         </GardenSection>
       )}
-      {sharedHabits && (
-        <GardenSection title="Shared habits" meta={sharedHabits.meta}>
+      {sharedHabits && (sharedActive.length > 0 || sharedHabits.footer) && (
+        <GardenSection title="Shared habits" meta={sharedHabits.meta === undefined ? undefined : `${sharedActive.length}`}>
           <div ref={showPersonal ? undefined : wall}>
-            {sharedShelved.length > 0 && <ShelfGroup habits={sharedShelved} withAdd={false} shared={shared} shares={shares} />}
+            {sharedActive.length > 0 && <ShelfGroup habits={sharedActive} withAdd={false} shared={shared} shares={shares} />}
           </div>
           {sharedHabits.footer}
         </GardenSection>

@@ -6,6 +6,7 @@ export type HistorySort = "newest" | "oldest" | "best"
 
 /** One finished habit as GET /me/history returns it. */
 export interface HistoryHabit {
+  shared?: true
   id: string
   name: string
   description: string | null
