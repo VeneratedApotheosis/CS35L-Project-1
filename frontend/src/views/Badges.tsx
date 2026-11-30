@@ -10,6 +10,7 @@ import { badgeKeys, getBadgeBook } from "@/lib/badges"
 import { BadgeCollection } from "./badges/BadgeCollection"
 import { LookBackTabs } from "./badges/LookBackTabs"
 import { buildGroups } from "./badges/groups"
+import { HabitFinishes } from "./badges/HabitFinishes"
 
 /**
  * The Badges page (#253). Reads the badge book from GET /me/badges, which also
@@ -63,6 +64,7 @@ export default function Badges() {
       )}
 
       {groups && !unauthorized && <BadgeCollection groups={groups} />}
+      {groups && !unauthorized && <HabitFinishes />}
     </main>
   )
 }

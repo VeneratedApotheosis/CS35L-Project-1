@@ -16,7 +16,7 @@
 
   --color-text: var(--cream-ink);
   --color-text-secondary: var(--cream-soft);
-  --color-text-muted: #c0b19d;
+  --color-text-muted: #d7c8b3;
   --color-text-inverse: var(--ink);
 
   --color-border: #665b4e;
@@ -25,7 +25,8 @@
   --color-primary: var(--action-green-dark);
   --color-primary-hover: var(--action-green-dark-selected);
   --color-primary-selected: var(--action-green-dark-selected);
-  --color-primary-text: var(--cream-ink);
+  --color-primary-text: var(--color-app-canvas);
+  --color-primary-hover-text: var(--color-app-canvas);
 
   --color-secondary: #574e45;
   --color-secondary-hover: #665b4e;
@@ -34,6 +35,10 @@
   --color-danger: var(--danger-red-dark);
   --color-danger-hover: var(--danger-red-dark-selected);
   --color-danger-text: #ffd5d0;
+  --color-danger-hover-text: #32110f;
+  --color-health-healthy: var(--action-green);
+  --color-health-slightly-wilted: var(--yellow);
+  --color-health-wilted: var(--danger-red-soft);
 
   /* The oval under a pot. Near-black so it still shows on the dark surfaces. */
   --pot-shadow-color: #120f0b;
@@ -51,5 +56,5 @@
 
   --color-focus: var(--teal);
   --color-link: #7bd7c4;
-  --color-pot-mark: var(--pot-terracotta-rim);
+  --color-pot-mark: #efb08a;
 }

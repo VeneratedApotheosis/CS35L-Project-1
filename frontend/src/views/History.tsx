@@ -178,7 +178,7 @@ export default function History() {
 
           {habits.length > 0 && filter.sort === "best" && (
             <Card className="history-month"><ul className="history-list" role="list">
-              {habits.map((habit) => <HistoryRow key={habit.id} habit={habit} currentYear={currentYear} />)}
+              {habits.map((habit) => <HistoryRow key={`${habit.shared ? "shared" : "personal"}:${habit.id}`} habit={habit} currentYear={currentYear} />)}
             </ul></Card>
           )}
 
@@ -186,7 +186,7 @@ export default function History() {
             <section key={group.month} className="stack-sm" aria-label={group.month}>
               <h2 className="text-h3">{group.month}</h2>
               <Card className="history-month"><ul className="history-list" role="list">
-                {group.habits.map((habit) => <HistoryRow key={habit.id} habit={habit} currentYear={currentYear} />)}
+                {group.habits.map((habit) => <HistoryRow key={`${habit.shared ? "shared" : "personal"}:${habit.id}`} habit={habit} currentYear={currentYear} />)}
               </ul></Card>
             </section>
           ))}

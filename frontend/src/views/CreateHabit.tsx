@@ -10,6 +10,7 @@ import { useBadgeNotifier } from "@/components/BadgeNotifier"
 import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
+import { historyKeys } from "@/lib/history"
 import { ApiError } from "@/lib/api"
 import { useProfile } from "@/lib/useProfile"
 import { dateInTimezone } from "@/lib/profile"
@@ -249,6 +250,7 @@ export default function CreateHabit() {
           join_by: effectiveJoinBy,
           max_members: parseWholeNumber(maxMembers),
         })
+        if (user) void queryClient.invalidateQueries({ queryKey: historyKeys.all(user.id) })
         setCreatedShared(saved)
         if (user) void queryClient.invalidateQueries({ queryKey: sharedHabitKeys.all(user.id) })
         setInviteUrl(saved.join_code ? sharedInviteUrl(window.location.origin, saved.join_code) : "")

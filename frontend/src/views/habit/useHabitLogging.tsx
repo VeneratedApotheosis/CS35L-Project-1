@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 import { RequestFeedback } from "@/components/RequestFeedback"
 import { useBadgeNotifier } from "@/components/BadgeNotifier"
+import { historyKeys } from "@/lib/history"
 import { ApiError } from "@/lib/api"
 import { formatDate } from "@/lib/goal"
 import { habitKeys } from "@/lib/habits"
@@ -50,6 +51,7 @@ export function useHabitLogging(habitId: string, today: string | undefined, shar
 
   function refresh(result: SharedLogStats | null, edit: LogEdit) {
     if (!user) return
+    if (shared) void client.invalidateQueries({ queryKey: historyKeys.all(user.id) })
     if (shared && result) {
       client.setQueryData<SharedHabitDetail>(sharedHabitKeys.detail(user.id, habitId), (old) => {
         if (!old) return old

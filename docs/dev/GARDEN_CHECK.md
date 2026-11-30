@@ -1,4 +1,6 @@
-# Garden and dashboard checks: issues #112, #113, #114 and #170
+# Garden, dashboard and accessibility checks
+
+The original flow checks below have been updated for the current UI. The #347 keyboard/contrast audit follows them; it does not complete the full visual-width matrix in #346.
 
 Run the backend on port 3000 and the frontend on port 5173 using the root README.
 Open http://localhost:5173 and sign in. These checks use the real database;
@@ -7,13 +9,13 @@ the automated frontend tests use mocked HTTP responses instead.
 1. **Empty:** sign in with a test account that has no habits. The Garden shows
    "No habits yet" and a "Create your first habit" link to `/create`.
 2. **Create and return:** create a habit such as "Read", 3 times every week for
-   4 weeks. After saving, the URL is `/dashboard`, the heading is "Dashboard",
-   and its name and goal appear without refreshing. Refresh the browser and
-   confirm it is still listed. Both Dashboard and My Garden in the navigation
-   show the saved habits, and the current page's link is marked as selected.
-3. **Future start:** create a habit starting tomorrow in the profile's timezone.
-   It shows "Not started yet" and its start date. A habit starting today has no
-   such label. An unset profile timezone uses UTC, matching the backend.
+   4 weeks. Saving a personal habit returns to the Garden (`/`). Find its plant,
+   hover or keyboard-focus it for the name and goal, refresh, and confirm it
+   remains. Dashboard shows the personal counts and statistics; shared habits
+   have their own Garden section and Details page.
+3. **Future start:** create a habit starting tomorrow in the saved profile
+   timezone. Its card shows its start date. First sign-in initializes the profile
+   timezone from the browser, falling back to UTC when detection is unavailable.
 4. **Account isolation:** sign out, then sign in with another test account.
    The first account's habits must not appear. Sign back in to the first account
    and confirm its habits return.
@@ -24,21 +26,20 @@ the automated frontend tests use mocked HTTP responses instead.
    reload the Garden. It shows "Couldn't load your habits" with "Try again".
    Restart the backend, then click "Try again"; the saved list returns.
 7. **Pagination:** if an account has more than 50 habits, use "Load more habits"
-   to see older habits. A failed next-page request keeps already loaded habits
+   to see additional saved habits. A failed next-page request keeps already loaded habits
    visible alongside the error message.
 8. **Layout:** check a narrow window, keyboard navigation, and light/dark themes.
-   Long names should wrap. This milestone shows text only, with no plant art.
-9. **Habit placeholder:** click a habit's name. Its `/habits/<id>` page shows
-   the name and "Back to Garden". Refresh or open the URL in a new tab and
-   confirm the same habit loads. This is only a placeholder, with no activity
-   logging or statistics yet.
+   Long names should wrap; the current Garden displays plants on shelves.
+9. **Habit details:** open a plant's card and choose View details. The personal
+   URL is `/habit?id=<id>` and shared URLs use `/shared-habit?id=<id>`. Details
+   show the name, plant, progress, calendar and activity log. Hard refresh works.
 10. **Inaccessible detail:** copy a test account's habit URL, then sign in with
     a different test account and open that URL. It shows "Habit not found"
     without the original name or any other habit details. A nonexistent UUID
     produces the same message. Signed-out visitors are redirected to login.
 11. **Creation failure:** stop the backend before confirming a new habit.
     Saving shows an error and leaves the form filled in; it must not redirect
-    to `/dashboard`. Restart the backend and retry saving.
+    away. Restart the backend and use Retry; entered values remain.
 
 Automated checks from `frontend/`:
 
@@ -52,3 +53,64 @@ npm run build
 The Garden tests cover loading, emptiness, fetch failure and recovery, next-page
 success/failure, profile timezone boundaries, account changes, authorization
 headers, and cache refresh after creating a habit through the form.
+
+
+## Keyboard and contrast audit — #347 (November 29, 2026)
+
+The isolated browser audit ran the local app with representative mock accounts
+and API responses, in Chrome 158. It did not read or write real Supabase records.
+Login used a signed-out mock; the other pages used an isolated signed-in mock.
+Axe-core checked WCAG 2 A/AA and 2.1 AA tags, followed by actual keyboard events.
+Next.js development tools were excluded from the product audit.
+
+All ten screens below passed at **1280 × 900** and **390 × 900**, in **light and
+dark** themes (40 screen states). The details are in
+[ACCESSIBILITY_347_RESULTS.json](ACCESSIBILITY_347_RESULTS.json).
+
+| Screen | Controls and focus | Axe scan | Keyboard dialogs/extra checks |
+| --- | --- | --- | --- |
+| Login | OK | 0 violations | Sign-in has an accessible name; OAuth itself was not executed |
+| Garden | OK | 0 violations | Enter opens a plant; Escape closes and restores focus |
+| Create habit | OK | 0 violations | Arrow keys select With friends; Join by and member cap become reachable; native date subfields were included |
+| Habit details | OK | 0 violations | Log date and Delete confirmations trap Tab/Shift+Tab, close on Escape and restore focus |
+| Shared habit | OK | 0 violations | Owner Delete confirmation has the same focus behavior |
+| Join | OK | 0 violations | Preview and Join control named and reachable; no live join performed |
+| Dashboard | OK | 0 violations | Action/link names and progress/health summaries exposed |
+| Badges | OK | 0 violations | Badge details trap focus, close with Escape and restore it; Habit finishes links reachable |
+| History | OK | 0 violations | Filter, sort and personal/shared result links reachable |
+| Settings | OK | 0 violations | Inputs/actions reachable; Delete account confirmation traps focus, closes on Escape and restores it |
+
+### Findings fixed under #347
+
+- Light muted labels and calendar dates failed text contrast (3.58–3.97:1).
+  Muted text now uses the stronger theme text color.
+- Light links failed on some card/page surfaces (3.96–4.33:1). The semantic
+  link color is darker; the light focus indicator also uses the deeper teal.
+- Dark primary buttons had cream text on green at 3.14:1. Their foreground is
+  now dark ink, retaining the green background. Primary/danger hover foregrounds
+  were checked separately with token regression tests.
+- The Dashboard's dark best-streak label failed at 4.13:1; its semantic pot mark
+  is now lighter. Dark muted text is readable on secondary surfaces too.
+- Health bar marks now use theme-specific green/amber/coral tokens with at least
+  3:1 surface contrast. Text labels and counts remain, so health is not conveyed
+  by color alone. Progress bars and focus tokens have the same contrast floor.
+- The log-date calendar inherited reduced weekday opacity. It now uses full
+  opacity so weekday names meet normal text contrast in both themes.
+- Native date-picker icon subcontrols did not retain the input focus cue. Inputs now use `:focus-within` with a full-contrast outline, including when the browser focuses a date subcontrol.
+- Garden popup Escape previously left keyboard focus behind on a removed
+  control. Focus now returns to the plant that opened it.
+
+Thresholds follow W3C: [text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+requires 4.5:1 for normal text, and [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+requires 3:1 for meaningful UI marks. Disabled controls and decorative plant art
+are excluded from those requirements. `src/styles/contrast.test.ts` guards the
+semantic text, button, health, progress and focus pairs; Garden tests cover Escape.
+
+### Scope and follow-up
+
+This is a keyboard/contrast check, not a claim of complete accessibility or the
+full #346 layout audit. 360, 430 and 1920px still need that issue's visual review,
+as do physical touch devices and assistive-technology testing. Horizontal overflow
+was observed on the 390px Garden and is recorded here for #346; no unrelated
+Garden layout redesign was made under #347. Live OAuth, real two-account RLS and
+destructive database actions were not exercised by this mock-data audit.

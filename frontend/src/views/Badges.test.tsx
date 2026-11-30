@@ -43,7 +43,7 @@ const seedMoneyDate = formatEarnedOn(badges.find((badge) => badge.id === "seed-m
 
 /** Renders the page with GET /me/badges answering `book`, and waits for the count. */
 async function show(book: BadgeBook = sampleBadgeBook) {
-  fetchMock.mockResolvedValue(json(book))
+  fetchMock.mockImplementation(async (url: string) => url.includes("/me/history") ? json({ habits: [], total: 0, limit: 20, offset: 0 }) : json(book))
   render(<QueryProvider><BadgesPage /></QueryProvider>)
   const total = book.chapters.flatMap((chapter) => chapter.badges)
   const earned = total.filter((badge) => badge.state === "earned").length
@@ -90,7 +90,8 @@ describe("Badges page", () => {
     await show()
     const titles = screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)
     expect(titles[1]).toBe("Getting started5/8")
-    expect(titles.at(-1)).toBe("Secret badges3")
+    expect(titles.at(-2)).toBe("Secret badges3")
+    expect(titles.at(-1)).toBe("Habit finishes")
   })
 
   it("puts only the badge in a slot and says everything else in its name", async () => {

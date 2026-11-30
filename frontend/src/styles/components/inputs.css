@@ -22,11 +22,12 @@
   color: var(--color-text-muted);
 }
 
-.input:focus,
-.textarea:focus,
-.select:focus {
+.input:focus-within,
+.textarea:focus-within,
+.select:focus-within {
   border-color: var(--color-focus);
-  outline: none;
+  outline: var(--line-medium) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
   box-shadow: 0 0 0 var(--line-thick) color-mix(in srgb, var(--color-focus) 20%, transparent);
 }
 

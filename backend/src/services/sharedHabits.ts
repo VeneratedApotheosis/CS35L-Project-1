@@ -15,6 +15,7 @@ import { logger } from "../lib/logger.js";
 import type { Pagination } from "../lib/pagination.js";
 import type { CreateHabitInput, Habit } from "./habits.js";
 import { getProfile } from "./profile.js";
+import type { HistoryItem } from "../domain/history.js";
 
 export type SharedHabit = Habit & {
   num_periods: number;
@@ -293,6 +294,48 @@ export async function getSharedHabit(
     own_stats: fullStats(habit, ownLogs, todayInZone(caller.timezone, now)),
     own_today: todayInZone(caller.timezone, now),
   };
+}
+
+/** History needs the caller's dates and group appearance, never other members' exact logs. */
+export async function sharedHistoryItems(
+  client: SupabaseClient,
+  userId: string,
+): Promise<HistoryItem[]> {
+  const items: HistoryItem[] = [];
+  const now = new Date();
+  for await (const rows of readPages<SharedHabit>((from, to) =>
+    client.from("shared_habits").select(COLUMNS).order("id").range(from, to),
+  )) {
+    for (let offset = 0; offset < rows.length; offset += 4) {
+      const batch = await Promise.all(
+        rows.slice(offset, offset + 4).map(async (habit) => {
+          try {
+            const data = await memberData(client, habit, userId);
+            const caller = data.members.find(
+              (member) => member.user_id === userId,
+            )!;
+            const group = groupStats(habit, data, now);
+            return {
+              habit,
+              logDates: data.dates.get(userId)!,
+              today: todayInZone(caller.timezone, now),
+              shared: {
+                state: group.state,
+                stage: group.stage,
+                health: group.health,
+              },
+            } satisfies HistoryItem;
+          } catch (error) {
+            // Leaving between the list and RPC reads must not reveal the habit.
+            if (error instanceof AppError && error.status === 404) return null;
+            throw error;
+          }
+        }),
+      );
+      for (const item of batch) if (item) items.push(item);
+    }
+  }
+  return items;
 }
 
 async function loggingContext(

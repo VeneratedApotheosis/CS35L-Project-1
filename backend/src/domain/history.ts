@@ -25,11 +25,22 @@ export type HistorySourceHabit = ProgressHabit & {
   plant_type: string;
 };
 
-export type HistoryItem = { habit: HistorySourceHabit; logDates: string[] };
+export type HistoryItem = {
+  habit: HistorySourceHabit;
+  logDates: string[];
+  today?: string;
+  shared?: {
+    state: ReturnType<typeof habitState>;
+    stage: GrowthStage;
+    health: PlantHealth;
+  };
+};
 
 export type HistorySort = "newest" | "oldest" | "best";
 
 export type HistoryHabit = {
+  /** Present only for shared finishes; the result is the caller's, the plant the group's. */
+  shared?: true;
   id: string;
   name: string;
   description: string | null;
@@ -143,9 +154,19 @@ export function buildHistory(
   const finished: HistoryHabit[] = [];
   let nextEnd: string | null = null;
 
-  for (const { habit, logDates } of items) {
-    if (habitState(habit, today) === "expired") {
-      finished.push(finishedHabit(habit, logDates, today));
+  for (const { habit, logDates, today: ownToday = today, shared } of items) {
+    if ((shared?.state ?? habitState(habit, ownToday)) === "expired") {
+      const result = finishedHabit(habit, logDates, ownToday);
+      finished.push(
+        shared
+          ? {
+              ...result,
+              shared: true,
+              stage: shared.stage,
+              health: shared.health,
+            }
+          : result,
+      );
       continue;
     }
     const end = endDate(habit);

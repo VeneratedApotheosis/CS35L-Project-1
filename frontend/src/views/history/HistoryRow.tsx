@@ -4,7 +4,7 @@ import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { Icon } from "@/components/Icon"
 import type { HistoryHabit } from "@/lib/history"
-import { habitHref } from "@/lib/paths"
+import { habitHref, sharedHabitHref } from "@/lib/paths"
 import { habitSeed } from "@/pottedPlant/habitSeed"
 import { plantTypeById } from "@/pottedPlant/plants/plantTypes"
 import { wiltForHealth } from "@/pottedPlant/plants/staged/wilt"
@@ -29,13 +29,14 @@ export function HistoryRow({ habit, currentYear }: { habit: HistoryHabit; curren
   const consistencyLabel = `${habit.periods_met} of ${habit.periods_total} periods met (${percent(habit.final_consistency)})`
   return (
     <li className="history-row">
-      <Link href={habitHref(habit.id)} className="history-row__link">
+      <Link href={habit.shared ? sharedHabitHref(habit.id) : habitHref(habit.id)} className="history-row__link">
         <span className="history-row__plant" data-health={habit.health} aria-hidden="true">
           {plant && <plant.Preview seed={habitSeed(habit.id)} stage={habit.stage} wilt={wiltForHealth(habit.health)} />}
         </span>
         <span className="history-row__main">
           <span className="history-row__title">
             <strong className="text-body history-row__name">{habit.name}</strong>
+            {habit.shared && <span className="badge-pill">Shared</span>}
             <LevelPill level={habit.badge} />
           </span>
           <span className="text-body-sm text-secondary">

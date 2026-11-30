@@ -48,6 +48,7 @@ beforeEach(() => {
   fakeSupabase.setResult("profiles", "select", { data: profile, error: null });
   fakeSupabase.setResult("habits", "select", { data: [], error: null });
   fakeSupabase.setResult("activity_logs", "select", { data: [], error: null });
+  fakeSupabase.setResult("shared_habits", "select", { data: [], error: null });
 });
 
 afterEach(() => vi.useRealTimers());
@@ -136,5 +137,101 @@ describe("GET /me/history", () => {
     const res = await get();
     expect(res.status).toBe(500);
     expect(res.body.error.message).toBe("Could not load your history");
+  });
+});
+
+describe("GET /me/history with shared habits (#342)", () => {
+  function sharedFixture() {
+    fakeSupabase.setResult("shared_habits", "select", {
+      data: [
+        {
+          ...habit("shared"),
+          owner_id: TEST_USER.id,
+          join_by: "2026-10-04",
+          join_code: null,
+          max_members: 5,
+          created_at: "2026-10-01T00:00:00Z",
+        },
+      ],
+      error: null,
+    });
+    fakeSupabase.setResult("shared_habit_members_info", "select", {
+      data: [
+        {
+          user_id: TEST_USER.id,
+          timezone: "Pacific/Kiritimati",
+          joined_at: "2026-10-01",
+          is_owner: true,
+          display_name: "Sam",
+        },
+        {
+          user_id: "other",
+          timezone: "Pacific/Honolulu",
+          joined_at: "2026-10-02",
+          is_owner: false,
+          display_name: "Ella",
+        },
+      ],
+      error: null,
+    });
+    fakeSupabase.setResult("shared_habit_member_logs", "select", {
+      data: ["2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26"].map(
+        (occurred_on) => ({ user_id: TEST_USER.id, occurred_on, count: 1 }),
+      ),
+      error: null,
+    });
+  }
+  it("includes mixed results, pages after combining, and never uses someone else's logs as the caller's", async () => {
+    sharedFixture();
+    fakeSupabase.setResult("habits", "select", {
+      data: [habit("personal")],
+      error: null,
+    });
+    const res = await get("?limit=1&offset=1");
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(2);
+    expect(res.body.summary.finished).toBe(2);
+    expect(res.body.habits[0]).toMatchObject({
+      id: "shared",
+      shared: true,
+      badge: "gold",
+      final_progress: 1,
+      total_logs: 4,
+      stage: 3,
+      health: "slightly_wilted",
+    });
+    expect(res.body.habits[0].log_days).toBeUndefined();
+    expect(
+      fakeSupabase.callsFor("shared_habits", "select")[0]?.filter,
+    ).toBeUndefined(); // RLS membership, not ownership.
+  });
+  it("does not finish a group until the westernmost member reaches its end", async () => {
+    sharedFixture();
+    vi.setSystemTime(new Date("2026-11-02T00:30:00Z"));
+    const res = await get();
+    expect(res.status).toBe(200);
+    expect(res.body.habits).toEqual([]);
+    vi.setSystemTime(new Date("2026-11-03T00:30:00Z"));
+    expect((await get()).body.habits[0]).toMatchObject({
+      id: "shared",
+      badge: "gold",
+    });
+  });
+  it("excludes a departed member even if a list snapshot still contains the habit", async () => {
+    sharedFixture();
+    fakeSupabase.setResult("shared_habit_members_info", "select", {
+      data: [{ user_id: "other", timezone: "UTC" }],
+      error: null,
+    });
+    const res = await get();
+    expect(res.status).toBe(200);
+    expect(res.body.habits).toEqual([]);
+  });
+  it("surfaces shared data failures instead of returning misleading personal-only history", async () => {
+    fakeSupabase.setResult("shared_habits", "select", {
+      data: null,
+      error: { message: "offline" },
+    });
+    expect((await get()).status).toBe(500);
   });
 });

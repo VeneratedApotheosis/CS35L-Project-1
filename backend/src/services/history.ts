@@ -13,6 +13,7 @@ import { logger } from "../lib/logger.js";
 import type { Pagination } from "../lib/pagination.js";
 import { fetchLogs } from "./logs.js";
 import { getProfile } from "./profile.js";
+import { sharedHistoryItems } from "./sharedHabits.js";
 
 const HISTORY_COLUMNS =
   "id, name, description, plant_type, target_count, interval_count, interval_unit, num_periods, start_date";
@@ -30,7 +31,7 @@ export type HistoryPage = {
 // final numbers, and a summary across all of them. Like the Dashboard, it
 // reads every habit and log, because the level filter, the sort and the
 // summary all need each habit's result before a page can be cut. Shared
-// habits are not included yet (#342).
+// results use the caller's membership timezone and wait for group completion.
 export async function getHistory(
   supabase: SupabaseClient,
   userId: string,
@@ -53,10 +54,13 @@ export async function getHistory(
   );
 
   const history = buildHistory(
-    habits.map((habit) => ({
-      habit,
-      logDates: (logs.get(habit.id) ?? []).map((log) => log.occurred_on),
-    })),
+    [
+      ...habits.map((habit) => ({
+        habit,
+        logDates: (logs.get(habit.id) ?? []).map((log) => log.occurred_on),
+      })),
+      ...(await sharedHistoryItems(supabase, userId)),
+    ],
     todayInZone(profile.timezone),
     { level: query.level, sort: query.sort },
   );

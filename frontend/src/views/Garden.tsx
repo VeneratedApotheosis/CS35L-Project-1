@@ -108,7 +108,7 @@ export default function Garden({ title = "My Garden" }: { title?: string }) {
           sharedHabits={showShared ? {
             habits: sharedUnavailable ? [] : sharedRows,
             meta: sharedHabits.hasNextPage ? undefined : `${sharedRows.length}`,
-            footer: <>
+            footer: (sharedError || sharedHabits.hasNextPage) ? <>
               {sharedError && <Card className="stack-md">
                 <div role="alert" className="stack-sm">
                   <h3 className="text-h3">{sharedUnauthorized ? "Sign in to see shared habits" : "Couldn't load shared habits"}</h3>
@@ -121,7 +121,7 @@ export default function Garden({ title = "My Garden" }: { title?: string }) {
                 disabled={sharedHabits.isFetching} onClick={() => void sharedHabits.fetchNextPage()}>
                 {sharedHabits.isFetchingNextPage ? "Loading more shared habits…" : "Load more shared habits"}
               </Button>}
-            </>,
+            </> : undefined,
           } : undefined} />
       )}
 

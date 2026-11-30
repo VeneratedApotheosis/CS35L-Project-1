@@ -62,9 +62,9 @@
 .dashboard-health p { margin: 0; }
 .dashboard-health__bar { display: flex; gap: 3px; height: 0.75rem; border-radius: var(--radius-pill); overflow: hidden; }
 .dashboard-health__part { flex-basis: 0; }
-.dashboard-health__part--healthy { background: var(--pot-sage-shade); }
-.dashboard-health__part--slightly_wilted { background: var(--badge-gold); }
-.dashboard-health__part--wilted { background: var(--pot-terracotta-shade); }
+.dashboard-health__part--healthy { background: var(--color-health-healthy); }
+.dashboard-health__part--slightly_wilted { background: var(--color-health-slightly-wilted); }
+.dashboard-health__part--wilted { background: var(--color-health-wilted); }
 .dashboard-health__legend { display: grid; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
 .dashboard-health__legend li { display: flex; align-items: center; gap: var(--space-2); }
 .dashboard-health__dot { width: 0.625rem; height: 0.625rem; border-radius: var(--radius-pill); flex-shrink: 0; }

@@ -17,7 +17,7 @@
 
   --color-text: var(--ink);
   --color-text-secondary: var(--ink-soft);
-  --color-text-muted: var(--oat-deep);
+  --color-text-muted: var(--ink-soft);
   --color-text-inverse: var(--cream-ink);
 
   --color-border: var(--pearl);
@@ -27,6 +27,7 @@
   --color-primary-hover: var(--action-green-selected);
   --color-primary-selected: var(--action-green-selected);
   --color-primary-text: var(--ink);
+  --color-primary-hover-text: #080c06;
 
   --color-secondary: var(--pearl);
   --color-secondary-hover: #e7dfd0;
@@ -35,6 +36,10 @@
   --color-danger: var(--danger-red-soft);
   --color-danger-hover: var(--danger-red);
   --color-danger-text: #6e211e;
+  --color-danger-hover-text: #32110f;
+  --color-health-healthy: var(--pot-sage-shade);
+  --color-health-slightly-wilted: #9a6d00;
+  --color-health-wilted: var(--pot-terracotta-shade);
 
   /* The login wall and its shelves */
   --color-wall: var(--sage-plaster);
@@ -46,8 +51,8 @@
   --color-shelf-shared-top: var(--cherry-top);
   --color-shelf-shared-edge: var(--cherry-deep);
 
-  --color-focus: var(--teal);
-  --color-link: var(--teal-deep);
+  --color-focus: var(--teal-deep);
+  --color-link: #1c6e61;
   /* Small marks in a pot colour, such as the Dashboard's best streak leaf. */
   --color-pot-mark: var(--pot-terracotta-shade);
 }
