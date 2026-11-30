@@ -36,7 +36,7 @@
    * keeps the tokens above. The side space is fixed and every phone page and the login share it. Add
    * the safe-area inset with max(var(--phone-side), env(safe-area-inset-left, 0px)).
    */
-  --phone-side: 1rem;
+  --phone-side: 1.25rem;
   --phone-page-top: 1rem;
   /* The Garden has more room above its first title. */
   --phone-page-top-garden: 3rem;

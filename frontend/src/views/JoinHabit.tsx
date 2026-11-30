@@ -32,9 +32,9 @@ function inviteError(error: unknown): { message: string; retry: boolean } {
 export default function JoinHabit({ code }: { code: string }) {
   const normalized = code.toLowerCase()
   const { user, loading } = useAuth()
-  if (loading) return <main className="stack-lg"><p role="status">Checking sign-in…</p></main>
+  if (loading) return <main className="stack-lg join-page--standalone"><p role="status">Checking sign-in…</p></main>
   if (!/^[a-f0-9]{32}$/.test(normalized)) {
-    return <main className="stack-lg"><h1 className="text-h1">Join a shared habit</h1><p role="alert">{UNAVAILABLE}</p></main>
+    return <main className="stack-lg join-page--standalone"><h1 className="text-h1">Join a shared habit</h1><p role="alert">{UNAVAILABLE}</p></main>
   }
   if (!user) return <InviteSignIn code={normalized} />
   return <AppShell><ProfileSetup><InvitePreview key={`${user.id}:${normalized}`} code={normalized} userId={user.id} /></ProfileSetup></AppShell>
@@ -59,7 +59,7 @@ function InviteSignIn({ code }: { code: string }) {
     }
   }
   return (
-    <main className="stack-lg" style={{ maxWidth: "42rem", margin: "0 auto", padding: "var(--page-padding) var(--page-margin)" }}>
+    <main className="stack-lg join-page--padded join-page--standalone" style={{ maxWidth: "42rem", margin: "0 auto" }}>
       <h1 className="text-h1">Join a shared habit</h1>
       <p>Sign in to see your friend&apos;s invite. You&apos;ll return here to review it before joining.</p>
       <Button className="self-start" disabled={pending} onClick={() => void signIn()}>
@@ -102,7 +102,7 @@ function InvitePreview({ code, userId }: { code: string; userId: string }) {
   const previewUnavailable = preview.error instanceof ApiError && [401, 403, 404].includes(preview.error.status)
   const habit = preview.data
   return (
-    <main className="stack-lg" style={{ maxWidth: "42rem", margin: "0 auto", padding: "var(--page-padding) var(--page-margin)" }}>
+    <main className="stack-lg join-page--padded join-page--embedded" style={{ maxWidth: "42rem", margin: "0 auto" }}>
       <h1 className="text-h1">Join a shared habit</h1>
       {joinedId ? (
         <Card>
