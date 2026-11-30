@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
-import { X } from "lucide-react"
+import { LoaderCircle, X } from "lucide-react"
 import { Button } from "./Button"
 import { subscribeModalState } from "./modalState"
 
@@ -11,6 +11,8 @@ export interface ToastProps {
   onDismiss: () => void
   variant?: "success" | "error"
   duration?: number
+  /** A pending operation stays visible until its owner replaces it. */
+  loading?: boolean
   action?: { label: string; onClick: () => void }
   /** Extra class, such as `toast--raised` to sit above another toast. */
   className?: string
@@ -68,12 +70,13 @@ const getStack = () => document.getElementById("toast-stack")
 const getServerStack = () => null
 
 /** Mount a fresh Toast (or change its key) for each new notification. */
-export function Toast({ message, onDismiss, variant = "success", duration = 5000, action, className }: ToastProps) {
+export function Toast({ message, onDismiss, variant = "success", duration = 5000, action, className, loading = false }: ToastProps) {
   const stack = useSyncExternalStore(subscribeStack, getStack, getServerStack)
   const dismissRef = useRef(onDismiss)
   const cancelTimer = useRef<() => void>(() => {})
   useEffect(() => { dismissRef.current = onDismiss }, [onDismiss])
   useEffect(() => {
+    if (loading) return
     let remaining = duration
     let started = 0
     let timer: number | undefined
@@ -100,17 +103,18 @@ export function Toast({ message, onDismiss, variant = "success", duration = 5000
       }
     })
     return () => { unsubscribe(); cancel() }
-  }, [duration])
+  }, [duration, loading])
 
   const dismiss = () => { cancelTimer.current(); onDismiss() }
 
   return stack && createPortal(
     <div className={["toast", `toast--${variant}`, className].filter(Boolean).join(" ")}>
+      {loading && <LoaderCircle className="toast__spinner" size={20} aria-hidden="true" />}
       <p className="toast__message" role={variant === "error" ? "alert" : "status"} aria-atomic="true">
         {variant === "error" && <strong>Error: </strong>}{message}
       </p>
       {action && <Button variant="ghost" size="sm" onClick={() => { action.onClick(); dismiss() }}>{action.label}</Button>}
-      <Button variant="ghost" size="sm" icon={X} aria-label="Dismiss notification" onClick={dismiss} />
+      {!loading && <Button variant="ghost" size="sm" icon={X} aria-label="Dismiss notification" onClick={dismiss} />}
     </div>, stack
   )
 }
