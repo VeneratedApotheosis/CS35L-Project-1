@@ -2,7 +2,7 @@
 
 What each screen shows and does. For the rules behind the numbers, see [the backend design](../backend/design.md#8-calculation-rules). For how the screens look, see [the frontend design](design.md). For the big picture, see [design.md](../design.md).
 
-Screens 1 to 7 are for personal habits. Shared habits are planned and described in [section 8](#8-shared-habits-planned).
+Screens 1 to 7 are for personal habits. Shared habits are implemented and described in [section 8](#8-shared-habits).
 
 ---
 
@@ -16,7 +16,7 @@ Screens 1 to 7 are for personal habits. Shared habits are planned and described 
   - [5. Create Habit](#5-create-habit)
   - [6. Badges and Habit History](#6-badges-and-habit-history)
   - [7. Settings](#7-settings)
-  - [8. Shared habits (planned)](#8-shared-habits-planned)
+  - [8. Shared habits](#8-shared-habits)
 
 ---
 ## Screens
@@ -29,7 +29,7 @@ flowchart LR
     Garden <--> Settings
     Garden --> Create[Create Habit]
     Garden --> Details[Habit Details]
-    Garden --> Shared[Shared Habit, planned]
+    Garden --> Shared[Shared Habit]
     Join[Join a habit, planned] --> Shared
     Dashboard --> Details
     Create --> Details
@@ -137,7 +137,7 @@ The three figures are in one row, and stack only when the card itself is narrow.
 
 ### 5 Create Habit
 
-The page shell supplies its margins and padding ([Page width and margin](design.md#7-layout)); the form itself is 42rem wide.
+The page uses the wide shell and the soft cards from Habit Details (#356). On laptops, numbered setup cards (name, rhythm, company) sit beside a sticky plant picker and live goal preview. On phones, the compact plant picker comes first, followed by the setup cards in one column; controls wrap and retain touch-sized targets. Review and invitation confirmation remain narrow cards. Both themes use shared surface, text and focus tokens.
 
 | Field | Details |
 | --- | --- |
@@ -146,7 +146,7 @@ The page shell supplies its margins and padding ([Page width and margin](design.
 | Goal | Target count per period (1–50) + recurring period: interval (1–365) and unit (days, weeks, or months). E.g., 3 times every 1 week. |
 | Duration | Number of periods (1–52, required). The calculated end date is shown. |
 | Start date | Today or later. Personal habits default to today and omit it from the request, so the backend uses the profile timezone. Shared habits default to tomorrow in the saved profile timezone; selecting today shows a warning because nobody else can join. A past date is rejected. |
-| Plant | Choose one of three plant types (pothos, peace lily, pilea), with a preview. Plants start at stage 1. |
+| Plant | Choose one of the ten registered plant types, with a healthy stage-1 preview. The Garden uses the same renderer and stored type; each saved habit has its own ID-based shape and pot, so previewing another shape does not save a particular random seed. |
 
 - **Goal preview:** a sentence summarizing the setup, e.g., "Go to the gym 3 times every week for 4 weeks."
 - **Confirm step:** before saving, a summary of the goal that says it can't be edited later. To fix a mistake, delete the habit and create it again.
@@ -183,9 +183,9 @@ automatically. Profile setup failures offer **Try again** and **Sign in again** 
 - **Sign out**, under Account, with the signed-in email above it. It is no longer at the bottom of the Garden. **Delete account**, under Account: the button opens a dialog that lists what is deleted (habits, activity logs, badges) and asks the user to type `DELETE`. It then calls `DELETE /me`, signs the user out and the signed-in layout sends them to the login page. If deleting fails, an error shows and the user stays signed in. The code is in `views/settings/AccountSection.tsx`.
 - **Nav:** Overall Dashboard, My Garden, Badges.
 
-### 8 Shared habits (planned)
+### 8 Shared habits
 
-Creation and invite copying (#274), joining (#275), shared habit details (#276), logging (#277), Garden cards (#279), and owner/member actions (#278) are implemented. Editing the shared habit's fields remains planned. The rules are in [the backend design](../backend/design.md#66-shared-habits-planned) and the tables are in [the database design](../database/design.md#8-shared-habits-planned).
+Creation and invite copying (#274), joining (#275), shared habit details (#276), logging (#277), Garden cards (#279), and owner/member actions (#278) are implemented. Editing shared-habit fields is available through the API but has no app form. The rules are in [the backend design](../backend/design.md#66-shared-habits) and the tables are in [the database design](../database/design.md#8-shared-habits).
 
 **Create (#274).** Create Habit (screen 5) has a choice between "Just me" and "With friends". With friends adds **Join by**, between today and the start date (default: the day before the start, or today when starting today), and **Max members**, from 2 to 50 including the owner. Shared creation uses the saved profile timezone and defaults to the next local date. It explains that joining closes after the deadline or as soon as any member reaches the start date in their saved membership timezone. Selecting today displays a warning in the form and confirmation. The confirm step says the goal and start date lock once a friend joins, and that after the start nothing can be edited. After saving, the owner sees a copyable invite link only after the server confirms it is available and has room; unavailable links are hidden and failed checks can be retried. Availability is rechecked periodically while the screen is open. Personal creation redirects to the Garden, and the invite step ends with **Go to garden**.
 
@@ -197,7 +197,7 @@ Creation and invite copying (#274), joining (#275), shared habit details (#276),
 
 The page has the same header and cards as Habit Details (screen 4), reusing the components in `views/habit/`. The member's own stats (`own_stats`, in the membership timezone given by `own_today`) stand where a personal habit's stats do, so the calendar, log and figures show the member's own days. The group's `stats` are used only where the text below says so. The layout, corners, phone and wide-screen behavior are screen 4's.
 
-- **Header:** the "← Garden" pill, the name and the description. There is no Delete button, because members cannot delete a shared habit.
+- **Header:** the "← Garden" pill, the name and the description. There is no Delete button in the header; owners can delete in Manage shared habit, while regular members cannot.
 - **Plant card:** the one shared plant, at the group's growth stage and health.
 - **"This week" card:** the group's average activities per member as the main bar and count, which can be fractional (shown to two decimals at most, never rounded in the API). Under it a smaller bar shows the member's own count. The three-figure row is the member's own overall progress ring, consistency and streak. **Log today** and **Log date** log the member's own activity, as in screen 4. Logging is disabled before the start date (shared habits cannot be logged before they start, unlike personal ones), once the member's habit has finished, and while a save runs.
 - **Activity card and activity log (#277):** the member's own days, with the same bands, outlines, day dialog and minus buttons as screen 4. Locked periods and other members have no remove controls. Bounds and expiry use `own_today` and `own_stats`, not the group date or the profile date.
@@ -205,11 +205,11 @@ The page has the same header and cards as Habit Details (screen 4), reusing the 
 - **Logging (#277):** the Undo toast is the one in screen 4. An add or remove response immediately updates the group stats and plant, the member's stats and days, and the member's row; the full detail is then refetched. A failed refetch cannot turn a saved log into an apparent failed save.
 - **Members card** (below the grid, with Invite): a row for every member with name, overall progress, current period count, streak and health. It is a table on a wide screen and a list on a phone. Exact logs are never shown. Before the start it is titled "Who has joined".
 - **Invite card:** the join deadline, the invite link and **Copy invite link**, with a manual-copy fallback, or "Joining is closed" once the link is closed. Every current member can copy the link. Replacing it updates this card; closing joining removes the link.
-- **Manage shared habit (#278):** owners choose another member and then **Remove member** or **Transfer ownership**. They also have **Get a new link**, **Close joining** (while a code exists), and **Delete shared habit**. Regular members see only **Leave habit**. Every action opens a named confirmation before sending a request. Leaving/removal keeps past logs but excludes the departed member from group averages; deletion removes the habit and all members' activity. Transfer keeps the old owner as a regular member, with Leave now available; a sole owner must invite someone before transferring, or delete the habit instead. Editing the habit's fields remains planned.
+- **Manage shared habit (#278):** owners choose another member and then **Remove member** or **Transfer ownership**. They also have **Get a new link**, **Close joining** (while a code exists), and **Delete shared habit**. Regular members see only **Leave habit**. Every action opens a named confirmation before sending a request. Leaving/removal keeps past logs but excludes the departed member from group averages; deletion removes the habit and all members' activity. Transfer keeps the old owner as a regular member, with Leave now available; a sole owner must invite someone before transferring, or delete the habit instead. Editing the habit's fields has no app form.
 - **Management limits and feedback:** invite changes are disabled once the caller or group has started. The server also checks other members' private membership timezones and any permanent start lock; a 400 explains that the invite can no longer change. Replacing a link invalidates the old one; closing can be reversed with a new link only while the backend allows invite management. Pending confirmations block duplicate requests and dismissal. Failures keep the confirmation open with retry or sign-in again; stale permissions/membership trigger a refresh. Successful changes refresh the account's shared queries and invite previews; transfer and invite changes update confirmed cache values immediately, while removal refetches backend group calculations. Leave/delete discard cached detail and return to the Garden.
 
 **Garden (#279).** Personal shelves (including their completed section) come first; the **Shared habits** section follows, with the same pots on shelves like the personal ones, but **red**, so they read as a different shelf. Shared plants are oldest first, with the ID as a tie-breaker. Each plant is at the group's stage and health. Hover shows the usual card with the caller's own integer period count (not the fractional group average) and a "N members" pill in place of the streak. Click opens the card with the member count (e.g. 3 of 5), the caller's progress (Week 2 of 8) and the buttons **View details** (to `/shared-habit?id=...`) and **Close** only: holding a shared plant does not log, and there is no Log today, Choose date or Delete here, because logging and management stay on Details. Future and finished habits show their status. Both lists paginate independently. A shared-list loading/error state does not hide personal shelves, and a personal-list failure does not hide shared plants. The all-empty message appears only after both lists are empty; shared-only accounts never get a false empty Garden. Queries are scoped per account, shared summaries refresh every 60 seconds, and shared creation/join/logging invalidate the shared query prefix. List responses contain the card summaries without detail requests.
 
-**Badges.** Each member earns their own badge from their own results. Group badges are not decided yet.
+**Badges.** Each member earns their own badge from their own results. The group has no badge; final shared results are available in the API, while completed Garden/Badges integration is tracked by #342.
 
 **Nav:** the same as the other screens.

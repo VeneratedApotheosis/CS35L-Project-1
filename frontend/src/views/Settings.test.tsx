@@ -132,7 +132,7 @@ describe("timezone settings", () => {
     expect(savedTimezone).toBe("America/Los_Angeles")
     expect(screen.queryByText("Timezone saved.")).toBeNull()
     rejectSave = false
-    fireEvent.click(screen.getByRole("button", { name: "Save timezone" }))
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }))
     await screen.findByText("Timezone saved.")
     expect(savedTimezone).toBe("UTC")
   })
@@ -274,7 +274,7 @@ describe("delete account", () => {
     expect(alert.textContent).toContain("Couldn't delete your account")
     expect(alert.textContent).toContain("still signed in")
     expect(auth.signOut).not.toHaveBeenCalled()
-    expect(confirmButton().disabled).toBe(false)
+    expect((within(dialog()).getByRole("button", { name: "Retry" }) as HTMLButtonElement).disabled).toBe(false)
   })
 
   it("offers to sign in again when the session has expired", async () => {

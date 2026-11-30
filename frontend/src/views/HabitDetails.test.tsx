@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { QueryProvider } from "@/lib/QueryProvider"
 import HabitDetails from "./HabitDetails"
@@ -48,6 +48,7 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   vi.resetAllMocks()
+  vi.useRealTimers()
 })
 
 describe("habit details", () => {
@@ -259,5 +260,44 @@ describe("the cards at the top", () => {
     fireEvent.click(screen.getByRole("button", { name: "Delete habit" }))
     await waitFor(() => expect(document.querySelector("dialog[open]")).toBeTruthy())
     expect(screen.getByText("Delete this habit?")).toBeTruthy()
+  })
+})
+
+
+describe("logging request feedback (#358)", () => {
+  it("retains the confirmed progress while slow, shows Retry on failure, and updates only after success", async () => {
+    auth.today = "2026-11-19"
+    let reject!: (error: Error) => void
+    let posts = 0
+    let saved = false
+    fetchMock.mockImplementation(async (_url: string, init?: { method?: string }) => {
+      if (init?.method === "POST") {
+        posts++
+        if (posts === 1) return new Promise<Response>((_resolve, fail) => { reject = fail })
+        saved = true
+        return json({ log: { id: "new-log", occurred_on: auth.today }, stats: { ...baseHabit.stats, stage: 3 } }, 201)
+      }
+      return habitJson(saved ? { stats: { ...baseHabit.stats, stage: 3, current_period: { ...baseHabit.stats.current_period, count: 5 } } } : {})
+    })
+    render(<QueryProvider><HabitDetails id="mine" /></QueryProvider>)
+    await screen.findByRole("heading", { name: "Read" })
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+    const log = screen.getByRole("button", { name: "Log today" }) as HTMLButtonElement
+    fireEvent.click(log)
+    await act(async () => {})
+    expect(log.disabled).toBe(true)
+    fireEvent.click(log)
+    expect(posts).toBe(1)
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    expect(screen.getByText(/taking longer than usual/)).toBeTruthy()
+    expect(screen.getByText("Peace lily · Lv. 2")).toBeTruthy()
+    expect(screen.getByText("4/3")).toBeTruthy()
+    vi.useRealTimers()
+    await act(async () => { reject(new TypeError("offline")) })
+    await screen.findByText(/Couldn't log activity/)
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }))
+    await screen.findByText("Peace lily · Lv. 3")
+    expect(posts).toBe(2)
+    expect(screen.getByText("5/3")).toBeTruthy()
   })
 })

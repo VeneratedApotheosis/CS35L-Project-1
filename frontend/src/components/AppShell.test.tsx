@@ -14,7 +14,7 @@ describe("pageWidth", () => {
   it.each([
     ["/", "full"],
     ["/habit", "wide"], ["/habit/", "wide"], ["/shared-habit", "wide"], ["/badges", "medium"], ["/history", "medium"],
-    ["/create", "medium"], ["/dashboard", "medium"], ["/settings", "medium"], ["/join", "medium"],
+    ["/create", "wide"], ["/dashboard", "medium"], ["/settings", "medium"], ["/join", "medium"],
     [null, "medium"],
   ])("gives %s the %s width", (path, width) => {
     expect(pageWidth(path)).toBe(width)
@@ -25,7 +25,7 @@ describe("AppShell width", () => {
   it.each([
     ["/", "app-shell app-shell--full"],
     ["/habit", "app-shell app-shell--wide"],
-    ["/create", "app-shell"],
+    ["/create", "app-shell app-shell--wide"],
   ])("puts the width of %s on the shell, so the top bar and the content share it", (path, className) => {
     pathname.current = path
     const { container } = render(<AppShell><main /></AppShell>)

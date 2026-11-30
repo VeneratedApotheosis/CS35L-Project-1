@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { Modal } from "@/components/Modal"
@@ -61,6 +62,7 @@ export function AccountSection({ profile }: { profile?: Profile }) {
           <Button variant="secondary" className="self-start" onClick={() => leave.mutate()} disabled={leave.isPending}>
             {leave.isPending ? "Signing out…" : "Sign out"}
           </Button>
+          <RequestFeedback pending={leave.isPending} label="Signing out…" retry={leave.isError ? () => leave.mutate() : undefined} />
           {leave.isError && <p role="alert" className="form-error">Couldn&apos;t sign out. Try again.</p>}
         </div>
       </Card>
@@ -91,6 +93,7 @@ export function AccountSection({ profile }: { profile?: Profile }) {
               spellCheck={false} disabled={remove.isPending}
               onChange={(event) => { setTyped(event.target.value); remove.reset() }} />
           </div>
+          <RequestFeedback pending={remove.isPending} label="Deleting your account…" />
           {remove.isError && (
             <div role="alert" className="stack-sm">
               <p className="form-error">
@@ -104,7 +107,7 @@ export function AccountSection({ profile }: { profile?: Profile }) {
           <div className="flex flex-wrap justify-end gap-3">
             <Button variant="secondary" onClick={close} disabled={remove.isPending}>Cancel</Button>
             <Button type="submit" variant="danger" disabled={!confirmed || remove.isPending || unauthorized}>
-              {remove.isPending ? "Deleting…" : "Delete account"}
+              {remove.isPending ? "Deleting…" : remove.isError && !unauthorized ? "Retry" : "Delete account"}
             </Button>
           </div>
         </form>

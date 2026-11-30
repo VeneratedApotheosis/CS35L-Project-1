@@ -3,6 +3,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query"
 import Link from "next/link"
 import { useAuth } from "@/auth/useAuth"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { GardenShelves } from "./garden/GardenShelves"
 import { Card } from "@/components/Card"
@@ -47,7 +48,7 @@ export default function Garden({ title = "My Garden" }: { title?: string }) {
   const sharedUnavailable = sharedUnauthorized || (sharedError instanceof ApiError && sharedError.status === 403)
   const allEmpty = !error && !pending && !sharedError && !sharedHabits.isPending && !sharedHabits.hasNextPage && rows.length === 0 && sharedRows.length === 0
   // Shared habits only get a section once there is something to show: habits, or an error to retry.
-  const showPersonal = !pending && rows.length > 0
+  const showPersonal = !unauthorized && !pending && rows.length > 0
   const showShared = Boolean(sharedError) || sharedRows.length > 0 || Boolean(sharedHabits.hasNextPage)
   const today = profile.data?.today ?? ""
 
@@ -132,6 +133,7 @@ export default function Garden({ title = "My Garden" }: { title?: string }) {
         </Card>
       )}
 
+      <RequestFeedback pending={habits.isFetchingNextPage || sharedHabits.isFetchingNextPage} label="Loading more habits…" />
       {toast}
     </main>
   )

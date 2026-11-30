@@ -7,7 +7,7 @@ import { NavBar } from "./NavBar"
 export type PageWidth = "medium" | "wide" | "full"
 
 /** Habit details, and the shared habit page that reuses its layout, are grids of cards. */
-const WIDE_PATHS = ["/habit", "/shared-habit"]
+const WIDE_PATHS = ["/habit", "/shared-habit", "/create"]
 
 /** Which vertical padding a route gets (width and side margins are the same for all). Routes not listed here are medium. See "Page width and margin" in docs/frontend/design.md. */
 export function pageWidth(pathname: string | null): PageWidth {

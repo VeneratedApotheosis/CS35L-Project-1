@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 import { useBadgeNotifier } from "@/components/BadgeNotifier"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Toast } from "@/components/Toast"
 import { ApiError } from "./api"
 import { formatDate } from "./goal"
@@ -11,7 +12,7 @@ import { habitKeys } from "./habits"
 import { addActivity, deleteActivity } from "./logs"
 import { useProfile } from "./useProfile"
 
-type Notice = { message: string; error?: boolean; undo?: () => void }
+type Notice = { message: string; error?: boolean; undo?: () => void; retry?: () => void }
 
 /**
  * Logging a personal habit from a list (the Garden, the Dashboard): one write at a time, a toast with
@@ -40,7 +41,7 @@ export function useActivityLog() {
       badges.push(result.new_badges)
       setNotice({ message: "Activity logged for today.", undo: () => { void undoLog(habitId, result.log.id) } })
     } catch (error) {
-      setNotice({ message: error instanceof ApiError && error.status === 401 ? "Your session expired. Sign in again to log activity." : "Couldn't log activity. Check your connection and try again.", error: true })
+      setNotice({ message: error instanceof ApiError && error.status === 401 ? "Your session expired. Sign in again to log activity." : "Couldn't log activity. Check your connection and try again.", error: true, retry: error instanceof ApiError && error.status === 401 ? undefined : () => { void logToday(habitId) } })
     } finally { writing.current = false; setBusy(false) }
   }
 
@@ -68,12 +69,13 @@ export function useActivityLog() {
       refresh(user.id)
       setNotice({ message: "Activity removed." })
     } catch {
-      setNotice({ message: "Couldn't undo activity. Try deleting it from habit details.", error: true })
+      setNotice({ message: "Couldn't undo activity. Try deleting it from habit details.", error: true, retry: () => { void undoLog(habitId, logId) } })
     } finally { writing.current = false; setBusy(false) }
   }
 
-  const toast = notice && <Toast key={noticeId} message={notice.message} variant={notice.error ? "error" : "success"}
-    onDismiss={() => setNotice(null)} action={!busy && notice.undo ? { label: "Undo", onClick: notice.undo } : undefined} />
+  const toast = <><RequestFeedback pending={busy} label="Saving your activity…" />{notice && <Toast key={noticeId} message={notice.message} variant={notice.error ? "error" : "success"}
+    onDismiss={() => setNotice(null)} duration={notice.error ? 30_000 : 5000}
+    action={!busy && notice.retry ? { label: "Retry", onClick: notice.retry } : !busy && notice.undo ? { label: "Undo", onClick: notice.undo } : undefined} />}</>
 
   return { logToday, logOn, busy, toast }
 }

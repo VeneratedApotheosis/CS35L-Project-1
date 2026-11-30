@@ -111,7 +111,7 @@ describe("Settings display name (#259)", () => {
     expect(input().value).toBe("Ella with friends")
     expect(saved.display_name).toBe("Ella")
     expect(screen.queryByText("Display name saved.")).toBeNull()
-    save()
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }))
     await screen.findByText("Display name saved.")
     expect(saved.display_name).toBe("Ella with friends")
   })

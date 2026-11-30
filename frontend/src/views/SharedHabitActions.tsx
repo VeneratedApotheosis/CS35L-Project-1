@@ -4,6 +4,7 @@ import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Modal } from "@/components/Modal"
 import { ApiError } from "@/lib/api"
@@ -152,6 +153,7 @@ export function SharedHabitActions({ habit, userId, busy = false }: { habit: Sha
     {notice && <p role="status">{notice}</p>}
     <Modal open={Boolean(action)} onClose={close} title={text?.title ?? "Confirm change"} description={text?.description}>
       {text && <div className="stack-md">
+        <RequestFeedback pending={mutation.isPending} label={text.pending} retry={mutation.isError && ![400, 401, 403, 404].includes(status ?? 0) ? confirm : undefined} />
         {mutation.isError && <div role="alert" className="stack-sm">
           <p className="form-error">{errorMessage}</p>
           {status === 401 && <Button onClick={() => void signOut()}>Sign in again</Button>}

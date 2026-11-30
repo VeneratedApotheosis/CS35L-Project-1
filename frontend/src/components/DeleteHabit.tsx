@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 import { ApiError } from "@/lib/api"
 import { deleteHabit, habitKeys } from "@/lib/habits"
+import { RequestFeedback } from "./RequestFeedback"
 import { Button } from "./Button"
 import { Modal } from "./Modal"
 
@@ -55,6 +56,7 @@ export function DeleteHabitDialog({ id, name, open, onClose }: {
     <Modal open={open} onClose={close} title="Delete this habit?"
       description={`“${name}” and all of its activity will be deleted. This can't be undone.`}>
       <div className="stack-md">
+        <RequestFeedback pending={remove.isPending} label="Deleting this habit…" retry={remove.isError && !unauthorized ? () => remove.mutate() : undefined} />
         {remove.isError && (
           <div role="alert" className="stack-sm">
             <p className="form-error">
