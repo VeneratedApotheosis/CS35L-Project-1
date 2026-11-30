@@ -31,9 +31,9 @@ export function remainingLine(habit: HabitWithStats, today: string): string {
   return left <= 0 ? "Ends today" : `${left} ${left === 1 ? "day" : "days"} left this ${unitWord(habit)}`
 }
 
-/** "Weekly progress" for a goal every week, day or month, and "Progress this period" otherwise. */
+/** Name single-unit periods precisely; multi-unit periods use a neutral label. */
 export function progressTitle(habit: HabitWithStats): string {
-  if (habit.interval_count !== 1) return "Progress this period"
+  if (habit.interval_count !== 1) return "Period progress"
   return { day: "Daily progress", week: "Weekly progress", month: "Monthly progress" }[habit.interval_unit]
 }
 
@@ -86,7 +86,8 @@ export function HabitCard({ habit, today, streak, members }: HabitCardProps) {
         {members === undefined && !level && streak !== undefined && streak > 0 && (
           <span className="garden-card__streak">
             <Flame size={16} aria-hidden="true" />
-            {streak} {unitWord(habit)} streak
+            <span aria-hidden="true">{streak} {unitWord(habit)}</span>
+            <span className="sr-only">{streak} {unitWord(habit)} streak</span>
           </span>
         )}
       </div>

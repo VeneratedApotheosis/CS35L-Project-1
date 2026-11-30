@@ -75,6 +75,17 @@ beforeEach(() => {
 afterEach(() => { cleanup(); client.clear(); vi.unstubAllGlobals(); vi.clearAllMocks() })
 
 describe("shared Garden cards (#279)", () => {
+  it.each([
+    [1, "week", "Weekly progress"],
+    [1, "month", "Monthly progress"],
+    [2, "week", "Period progress"],
+  ])("uses the schedule label for a shared habit with interval %i %s", async (intervalCount, intervalUnit, caption) => {
+    sharedPage = page([shared("shared-a", { interval_count: intervalCount, interval_unit: intervalUnit })])
+    setup()
+    fireEvent.click(await screen.findByRole("button", { name: /^Together shared-a,/ }), { detail: 1 })
+    expect(within(screen.getByRole("dialog", { name: "Together shared-a" })).getByText(caption)).toBeTruthy()
+  })
+
   it("stands a shared habit on a red shelf: the plant is the group's, the period is the caller's own", async () => {
     setup()
     const plant = await screen.findByRole("button", { name: "Together shared-a, 1 of 3 this period, wilted, shared habit" })

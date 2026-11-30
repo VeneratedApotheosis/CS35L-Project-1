@@ -69,6 +69,16 @@ export function gardenExtra(width: number, cols: number): number {
  */
 export const ACTIONS_WIDTH = 210
 
+/** Limit an upward card shift to the clear strip above its current bounds. */
+export function safeCardLift(card: Pick<DOMRect, "left" | "right" | "top">, obstacles: readonly Pick<DOMRect, "left" | "right" | "top" | "bottom">[], maximum = 6): number {
+  let lift = maximum
+  for (const obstacle of obstacles) {
+    if (obstacle.right <= card.left || obstacle.left >= card.right || obstacle.top >= card.top) continue
+    lift = Math.min(lift, Math.max(0, card.top - obstacle.bottom))
+  }
+  return lift
+}
+
 /**
  * Which side of a plant its card grows toward on a click: out toward the nearer edge of the wall, so
  * it covers the plants beside it as little as it can, or the other side where the near one has no

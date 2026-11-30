@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { BOARD, PLANT_VIEW, POT_SINK, plantFrame } from "@/components/shelf/geometry"
 import { MedalIcon } from "@/components/MedalIcon"
@@ -12,7 +12,7 @@ import { habitSeed } from "@/pottedPlant/habitSeed"
 import { plantTypeById } from "@/pottedPlant/plants/plantTypes"
 import { wiltForHealth } from "@/pottedPlant/plants/staged/wilt"
 import { potLookFromSeed } from "@/pottedPlant/pots"
-import { ACTIONS_WIDTH, HOVER_CARD_WIDTH } from "./gardenLayout"
+import { ACTIONS_WIDTH, HOVER_CARD_WIDTH, safeCardLift } from "./gardenLayout"
 import { HabitCard, daysBetween } from "./HabitCard"
 
 /** How long the pointer is held on a plant to log today, in milliseconds. */
@@ -110,6 +110,7 @@ export interface GardenPlantProps {
 export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, scale, side, canLog, peekOpen, actions, onPeek, onClose, onHover, onHold }: GardenPlantProps) {
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
+  const [cardLift, setCardLift] = useState(0)
   const hold = useHoldToLog(canLog ? onHold : undefined, HOLD_MS)
   // When the pointer went down, so a click that comes after a long press can be told from a real one.
   const pressedAt = useRef<number | null>(null)
@@ -118,6 +119,20 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   const plant = plantTypeById(habit.plant_type)
   // The card stays open while the plant is held and while it is open, even with the pointer gone.
   const hot = hover || focus || peekOpen || hold.holding
+
+  // Do not move a desktop card into the heading, another plant's target or a shelf above it.
+  useLayoutEffect(() => {
+    if (!hot || !card.current || !window.matchMedia?.("(min-width: 52rem) and (hover: hover) and (pointer: fine)").matches) {
+      setCardLift(0)
+      return
+    }
+    const rect = card.current.getBoundingClientRect()
+    const obstacles = Array.from(document.querySelectorAll(".garden-section__head, .garden-plant__hit, .garden-wall__svg [data-shelf]"))
+      .filter((element) => element !== trigger.current)
+      .map((element) => element.getBoundingClientRect())
+    const top = rect.top + cardLift
+    setCardLift(safeCardLift({ left: rect.left, right: rect.right, top }, obstacles, Math.min(6, Math.max(0, top))))
+  }, [hot, peekOpen, scale, side, x, shelfY, cardLift])
 
   // Open: the first button takes focus, and Escape or a press outside the card (not on a plant's own
   // button, which opens its own card or closes this one) closes it.
@@ -173,7 +188,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   const extra = peekOpen ? ACTIONS_WIDTH : 0
   const cardStyle = {
     left: x * scale - HOVER_CARD_WIDTH / 2 - (side === "left" ? extra : 0),
-    top: cardTop,
+    top: cardTop - cardLift,
     width: HOVER_CARD_WIDTH + extra,
     height: CARD_ABOVE_BOARD + BOARD.front * scale + CARD_BELOW_BOARD,
     "--card-w": `${HOVER_CARD_WIDTH}px`,
@@ -184,6 +199,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
     width: frame.width,
     height: frame.height,
     "--hold-ms": `${HOLD_MS}ms`,
+    "--ground-shadow-counter-lift": `${3 * PLANT_VIEW.width / frame.width}px`,
   } as CSSProperties
 
   return (

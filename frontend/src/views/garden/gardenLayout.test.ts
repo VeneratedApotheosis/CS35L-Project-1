@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest"
 import { SHELF_MARGIN, STAGGER } from "../login/wall/layouts"
-import { GARDEN_MAX_COLS, GARDEN_PITCH, GARDEN_SCALE, gardenCols, gardenExtra, gardenLayout, gardenScale, peekSide } from "./gardenLayout"
+import { GARDEN_MAX_COLS, GARDEN_PITCH, GARDEN_SCALE, gardenCols, gardenExtra, gardenLayout, gardenScale, peekSide, safeCardLift } from "./gardenLayout"
+
+describe("safe card lift", () => {
+  const card = { left: 100, right: 350, top: 200 }
+  it("uses the available space without crossing a heading or shelf", () => {
+    expect(safeCardLift(card, [])).toBe(6)
+    expect(safeCardLift(card, [{ left: 0, right: 400, top: 170, bottom: 197 }])).toBe(3)
+    expect(safeCardLift(card, [{ left: 0, right: 400, top: 190, bottom: 210 }])).toBe(0)
+    expect(safeCardLift(card, [{ left: 400, right: 500, top: 190, bottom: 210 }])).toBe(6)
+  })
+})
 
 describe("how many pots fit across", () => {
   it("never scales the pots: a narrower wall just holds fewer", () => {
