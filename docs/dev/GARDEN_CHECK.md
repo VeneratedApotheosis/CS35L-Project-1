@@ -114,3 +114,44 @@ as do physical touch devices and assistive-technology testing. Horizontal overfl
 was observed on the 390px Garden and is recorded here for #346; no unrelated
 Garden layout redesign was made under #347. Live OAuth, real two-account RLS and
 destructive database actions were not exercised by this mock-data audit.
+
+
+## Full width/theme matrix — #346 (November 29, 2026)
+
+The local Chrome 158 audit visited all requested screens at 360, 390, 430,
+1280 and 1920 CSS pixels in light and dark themes. History was included too:
+**100 screen states** at 900px viewport height. Representative accounts included
+personal/shared, active/finished habits; Create was checked with With friends
+fields visible. All account/API responses were isolated mocks, not live DB writes.
+Full-page screenshots were captured; overflow was measured from the rendered
+DOM and visually confirmed on the phone Garden. This is a browser viewport
+check, not a physical-device or real-account end-to-end test.
+
+Each cell covers **both light and dark**. The recorded state results are in
+[LAYOUT_346_RESULTS.json](LAYOUT_346_RESULTS.json).
+
+| Screen | 360px | 390px | 430px | 1280px | 1920px |
+| --- | --- | --- | --- | --- | --- |
+| Login | OK | OK | OK | OK | OK |
+| Garden | #428 | #428 | #428 | OK | OK |
+| Create habit | OK | OK | OK | OK | OK |
+| Habit details | OK | OK | OK | OK | OK |
+| Shared habit | OK | OK | OK | OK | OK |
+| Join | OK | OK | OK | OK | OK |
+| Dashboard | OK | OK | OK | OK | OK |
+| Badges | OK | OK | OK | OK | OK |
+| History | OK | OK | OK | OK | OK |
+| Settings | OK | OK | OK | OK | OK |
+
+**Filed bug:** [#428 — Garden shelves overflow phone viewports at 360–430px](https://github.com/VeneratedApotheosis/CS35L-Project-1/issues/428).
+With an active personal plant and the Add pot, the document extends to roughly
+630px. The right side of the first shelf and Add control are outside the viewport.
+The same issue accounts for all six failing states; it is not six separate bugs.
+The other 94 states had no document-level horizontal overflow. The axe scan had
+zero reported WCAG A/AA violations across the matrix. Long scrolling on phone
+Details/Badges is expected; content remains in one column and reachable.
+
+The previously noted #347 Garden overflow is now tracked by #428. This ticket
+records it; fixing that layout belongs to the separate numbered bug. The #348
+lazy-dialog change subsequently received a focused phone/laptop browser smoke
+check; it changes when the calendar loads, not the page layout.

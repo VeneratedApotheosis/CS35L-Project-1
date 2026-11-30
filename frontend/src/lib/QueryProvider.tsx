@@ -5,7 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 
 function AccountQueries({ children }: { children: ReactNode }) {
-  const [client] = useState(() => new QueryClient())
+  // Briefly reuse fresh data on remount/focus. Explicit invalidation and minute
+  // polling still refresh immediately when their purpose requires it.
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }))
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>
 }
 

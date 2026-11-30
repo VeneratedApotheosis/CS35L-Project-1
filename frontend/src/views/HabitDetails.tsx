@@ -11,7 +11,7 @@ import { Toast } from "@/components/Toast"
 import { ApiError } from "@/lib/api"
 import { getHabit, habitKeys } from "@/lib/habits"
 import { useProfile } from "@/lib/useProfile"
-import { LogDayDialog } from "./garden/LogDayDialog"
+import { LazyLogDayDialog as LogDayDialog } from "./garden/LazyLogDayDialog"
 import { HabitHeader } from "./habit/HabitHeader"
 import { ActivityCalendar } from "./habit/ActivityCalendar"
 import { ActivityLog } from "./habit/ActivityLog"
@@ -85,8 +85,8 @@ export default function HabitDetails({ id }: { id: string }) {
               <ActivityLog habit={habit.data} today={today} busy={logging.busy} onRemove={logging.removeLog} />
             </div>
           </div>
-          <LogDayDialog habit={logDateOpen ? habit.data : null} today={today ?? ""} onSave={logging.logOn}
-            onClose={() => setLogDateOpen(false)} />
+          {logDateOpen && <LogDayDialog habit={habit.data} today={today ?? ""} onSave={logging.logOn}
+            onClose={() => setLogDateOpen(false)} />}
           <DeleteHabitDialog id={habit.data.id} name={habit.data.name} open={deleteOpen} onClose={() => setDeleteOpen(false)} />
         </>
       ) : null}

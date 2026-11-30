@@ -1,0 +1,223 @@
+{
+  "date": "2026-11-29",
+  "method": "Production static builds, unique JS script assets in exported route HTML; standalone gzip level 9. Browser request counts use the same isolated mock accounts/API; no real Render timings. Baseline includes #343 before #348 optimization.",
+  "before": {
+    "bundles": [
+      {
+        "route": "/",
+        "initial_js_files": 14,
+        "js_raw_bytes": 1102374,
+        "js_gzip_bytes": 330440
+      },
+      {
+        "route": "/login",
+        "initial_js_files": 10,
+        "js_raw_bytes": 933433,
+        "js_gzip_bytes": 275356
+      },
+      {
+        "route": "/create",
+        "initial_js_files": 12,
+        "js_raw_bytes": 1014493,
+        "js_gzip_bytes": 302551
+      },
+      {
+        "route": "/habit",
+        "initial_js_files": 14,
+        "js_raw_bytes": 1099571,
+        "js_gzip_bytes": 328925
+      },
+      {
+        "route": "/shared-habit",
+        "initial_js_files": 14,
+        "js_raw_bytes": 1109560,
+        "js_gzip_bytes": 331403
+      },
+      {
+        "route": "/join",
+        "initial_js_files": 10,
+        "js_raw_bytes": 882925,
+        "js_gzip_bytes": 260767
+      },
+      {
+        "route": "/dashboard",
+        "initial_js_files": 13,
+        "js_raw_bytes": 1022041,
+        "js_gzip_bytes": 305504
+      },
+      {
+        "route": "/badges",
+        "initial_js_files": 12,
+        "js_raw_bytes": 1010017,
+        "js_gzip_bytes": 301887
+      },
+      {
+        "route": "/history",
+        "initial_js_files": 12,
+        "js_raw_bytes": 1006970,
+        "js_gzip_bytes": 300990
+      },
+      {
+        "route": "/settings",
+        "initial_js_files": 12,
+        "js_raw_bytes": 934222,
+        "js_gzip_bytes": 278886
+      }
+    ],
+    "requests": {
+      "label": "before",
+      "initial": [
+        {
+          "path": "/me",
+          "method": "GET",
+          "ms": 522
+        },
+        {
+          "path": "/me/badges/unseen",
+          "method": "GET",
+          "ms": 523
+        },
+        {
+          "path": "/habits",
+          "method": "GET",
+          "ms": 540
+        },
+        {
+          "path": "/me",
+          "method": "GET",
+          "ms": 541
+        },
+        {
+          "path": "/shared-habits",
+          "method": "GET",
+          "ms": 542
+        }
+      ],
+      "finishedHover": [
+        {
+          "path": "/habits/f",
+          "method": "GET",
+          "ms": 1714
+        }
+      ],
+      "freshFocus": [],
+      "sharedMinute": [
+        {
+          "path": "/me",
+          "method": "GET",
+          "ms": 62818
+        },
+        {
+          "path": "/shared-habits/s",
+          "method": "GET",
+          "ms": 62823
+        }
+      ],
+      "notes": "Isolated production static build, mock accounts/API. Counts are synthetic browser requests; not real Render latency."
+    }
+  },
+  "after": {
+    "bundles": [
+      {
+        "route": "/",
+        "initial_js_files": 15,
+        "js_raw_bytes": 1036776,
+        "js_gzip_bytes": 311865
+      },
+      {
+        "route": "/login",
+        "initial_js_files": 11,
+        "js_raw_bytes": 933591,
+        "js_gzip_bytes": 275815
+      },
+      {
+        "route": "/create",
+        "initial_js_files": 13,
+        "js_raw_bytes": 1014693,
+        "js_gzip_bytes": 303038
+      },
+      {
+        "route": "/habit",
+        "initial_js_files": 14,
+        "js_raw_bytes": 1033825,
+        "js_gzip_bytes": 310159
+      },
+      {
+        "route": "/shared-habit",
+        "initial_js_files": 15,
+        "js_raw_bytes": 1043928,
+        "js_gzip_bytes": 312774
+      },
+      {
+        "route": "/join",
+        "initial_js_files": 11,
+        "js_raw_bytes": 883125,
+        "js_gzip_bytes": 261249
+      },
+      {
+        "route": "/dashboard",
+        "initial_js_files": 14,
+        "js_raw_bytes": 1022241,
+        "js_gzip_bytes": 305991
+      },
+      {
+        "route": "/badges",
+        "initial_js_files": 13,
+        "js_raw_bytes": 1010217,
+        "js_gzip_bytes": 302374
+      },
+      {
+        "route": "/history",
+        "initial_js_files": 13,
+        "js_raw_bytes": 1007170,
+        "js_gzip_bytes": 301477
+      },
+      {
+        "route": "/settings",
+        "initial_js_files": 13,
+        "js_raw_bytes": 934422,
+        "js_gzip_bytes": 279372
+      }
+    ],
+    "requests": {
+      "label": "after",
+      "initial": [
+        {
+          "path": "/me",
+          "method": "GET",
+          "ms": 436
+        },
+        {
+          "path": "/me/badges/unseen",
+          "method": "GET",
+          "ms": 437
+        },
+        {
+          "path": "/habits",
+          "method": "GET",
+          "ms": 458
+        },
+        {
+          "path": "/shared-habits",
+          "method": "GET",
+          "ms": 458
+        }
+      ],
+      "finishedHover": [],
+      "freshFocus": [],
+      "sharedMinute": [
+        {
+          "path": "/me",
+          "method": "GET",
+          "ms": 61851
+        },
+        {
+          "path": "/shared-habits/s",
+          "method": "GET",
+          "ms": 61857
+        }
+      ],
+      "notes": "Isolated production static build, mock accounts/API. Counts are synthetic browser requests; not real Render latency."
+    }
+  }
+}

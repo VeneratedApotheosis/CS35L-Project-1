@@ -275,3 +275,7 @@ button.habit-day:focus-visible { outline: var(--line-medium) solid var(--color-l
   .habit-calendar__grid { min-width: 0; }
   .habit-calendar__grid td { padding: calc(var(--space-1) / 2); }
 }
+.past-periods { list-style: none; margin: 0; padding: 0; }
+.past-periods > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-3); border-bottom: var(--line-thin) solid var(--color-border); }
+.past-periods > li:last-child { border-bottom: 0; }
+.past-periods p, .past-periods h3 { margin: 0; }

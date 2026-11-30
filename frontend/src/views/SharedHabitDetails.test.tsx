@@ -299,3 +299,42 @@ describe("shared habit details (#276, #337)", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("http://api.test/shared-habits/a%20b%26c")
   })
 })
+
+describe("caller-only shared period history (#343)", () => {
+  it.each(["not_started", "active", "expired"] as const)("shows the caller's completed counts when %s", async (state) => {
+    const habit = fixture()
+    habit.own_stats.state = state
+    habit.own_stats.periods = [
+      { number: 1, start: "2026-11-08", end: "2026-11-15", count: 4, target: 3, met: true, status: state === "not_started" ? "upcoming" : "completed" },
+      { number: 2, start: "2026-11-15", end: "2026-11-22", count: 1, target: 3, met: false, status: state === "expired" ? "completed" : state === "active" ? "current" : "upcoming" },
+    ]
+    habit.stats.current_period.count = 99 // Group counts must never be substituted.
+    fetchMock.mockResolvedValueOnce(json(habit))
+    setup()
+    const section = await screen.findByRole("region", { name: "Past periods" })
+    if (state === "not_started") {
+      expect(within(section).getByText("Your past periods will appear after your first period ends.")).toBeTruthy()
+      expect(within(section).queryByRole("list")).toBeNull()
+    } else {
+      const rows = within(section).getAllByRole("listitem")
+      expect(rows).toHaveLength(state === "active" ? 1 : 2)
+      expect(within(section).getByText("4/3 activities")).toBeTruthy()
+      expect(within(section).getByText("Target met")).toBeTruthy()
+      expect(within(section).getByText("Nov 14, 2026")).toBeTruthy() // Inclusive final day, not the exclusive Nov 15 boundary.
+      if (state === "expired") expect(rows[0].textContent).toContain("1/3 activities")
+      expect(section.textContent).not.toContain("99")
+      expect(within(section).queryByRole("button", { name: /Remove|Delete|Log/ })).toBeNull()
+    }
+  })
+  it("expands a long history without requesting another member's data", async () => {
+    const habit = fixture()
+    habit.own_stats.periods = Array.from({ length: 5 }, (_, index) => ({ number: index + 1, start: "2026-11-01", end: "2026-11-08", count: index, target: 3, met: index >= 3, status: "completed" as const }))
+    fetchMock.mockResolvedValueOnce(json(habit))
+    setup()
+    const section = await screen.findByRole("region", { name: "Past periods" })
+    expect(within(section).getAllByRole("listitem")).toHaveLength(4)
+    fireEvent.click(within(section).getByRole("button", { name: "Show all 5 periods" }))
+    expect(within(section).getAllByRole("listitem")).toHaveLength(5)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
