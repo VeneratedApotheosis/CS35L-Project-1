@@ -38,6 +38,8 @@ flowchart LR
 
 Every main screen links to the others through the navigation bar.
 
+**Phone decision status (#371):** The phone decisions below reflect the user's choices and existing screen behavior. Team agreement is still required before treating the decisions as approved for the implementation issues. Items described as current behavior are already implemented; proposed changes remain follow-up work.
+
 ### 1 Login
 
 - The words take the left third: app name and logo, a title, a short description, and **Sign in with Google**.
@@ -88,6 +90,10 @@ The Dashboard is the garden's to-do list and report: what is due this period, wh
 
 **Recently finished.** The 3 habits that ended most recently. Each tile has the habit's plant at its final stage with the level's medal on the pot, as on the Garden (`MedalIcon`, dashed for no badge), then the name (a link), the end date, and the final progress and consistency. The badge (Gold, Silver or Bronze badge, or "No badge") is said to screen readers only. A habit under 60% of its target has no badge: a dashed, muted tile with a short encouraging note. "See all in History" links to History. With none, a message says final results will appear here.
 
+**Unresolved product follow-up:** The current Dashboard labels and backend per-habit result levels conflict with the clarified direction that finishing an individual habit does not award it a badge, and that badges are separate achievements. The history plan distinguishes result levels from achievement badges, while other documentation calls the result a badge. Also, the current Completed garden shows each expired plant at its calculated final growth stage, which is not necessarily fully grown. Reconcile these differences separately; #371 does not change the terminology, result rules or Completed garden behavior.
+
+**Phone decisions (#371; implementation follow-up #375):** Keep the redesigned Goals met, Garden health and Last 4 weeks sections, including the three labeled figures and activity calendar. Below them keep This period, attention, streaks and recently finished information in compact, readable rows or tiles with accessible logging and links. Reduce excess spacing and scrolling without hiding important information. The per-habit result terminology and its relationship to achievements remain unresolved as noted above; this phone-layout decision does not change them.
+
 **States.**
 
 - **New user:** with no active habits, "Current streaks" is replaced by a card with a **Create a habit** link. If there are finished habits it reads "No active habits".
@@ -102,6 +108,8 @@ Shared habits are not on the Dashboard; they are on the Garden and their own pag
 A header and five soft cards, in a grid that fits one laptop screen (one column on a phone). The page uses the shared page margins and less padding above and below ([Page width and margin](design.md#7-layout)). On a phone the cards stack (plant, this week, activity, overall, activity log), the calendar's squares and gaps get smaller, and the page keeps clear of the notch above and the bottom bar below. The three figures in a card stack only when the card itself is narrow. Everything comes from `GET /habits/:id`.
 
 **Header:** a "← Garden" pill, the habit's name as the title, its description if it has one (two lines at most) and **Delete**.
+
+**Phone decisions (#371; implementation follow-up #372):** Keep the header, plant, current-period progress and logging actions, calendar, overall figures and activity log. Stack the cards in the order above; keep all seven calendar columns visible. Keep the activity log's latest four dates visible and the remaining dates behind **Show all**. Show a long description as two lines with **Show more** to reveal the full text. Keep **Delete** visible in the top-right corner of the header instead of giving it a separate full-width line; retain its confirmation. No other content is removed. These header refinements are user-approved and not yet implemented; team agreement remains pending.
 
 **Plant card:** the plant alone at its real stage ([8.7](../backend/design.md#87-plant-growth)) and health ([8.8](../backend/design.md#88-plant-health)), with a pill under it: plant type, level and the health word.
 
@@ -170,6 +178,8 @@ The Badges page (`/badges`, `views/Badges.tsx`) is laid out the way osu! lays ou
 - **Empty state:** every achievement is listed as locked.
 - **Nav:** Overall Dashboard, My Garden, Settings.
 
+**Badges on phones (#371; implementation follow-up #381):** Arrange three badges per row, with comfortably tappable badge targets and no horizontal overflow. Keep achievement groups expanded by default and allow each group to be collapsed and reopened. The current groups are always expanded; the user-approved collapse control is not yet implemented, and team agreement remains pending.
+
 ### 7 Settings
 
 The current `/settings` page implements the timezone field (saved through
@@ -184,6 +194,8 @@ automatically. Profile setup failures offer **Try again** and **Sign in again** 
 - **Sign out**, under Account, with the signed-in email above it. It is no longer at the bottom of the Garden. **Delete account**, under Account: the button opens a dialog that lists what is deleted (habits, activity logs, badges) and asks the user to type `DELETE`. The backend transfers any owned shared habits to their earliest remaining member (or deletes a group with nobody else), then removes the user's personal data and shared logs/memberships. It calls `DELETE /me`, signs the user out and the signed-in layout sends them to the login page. If deleting fails, an error shows and the user stays signed in. The code is in `views/settings/AccountSection.tsx`.
 - **Nav:** Overall Dashboard, My Garden, Badges.
 
+**Phone decisions (#371; implementation follow-up #376):** Preserve the existing Timezone → Appearance → Account order and overall layout. Keep controls readable and easy to tap, with compact spacing; make only minor spacing or responsiveness improvements if needed. Keep **Delete account** visible in Account with its existing typed confirmation. Do not add collapsible sections or menus solely for the phone layout.
+
 ### 8 Shared habits
 
 Creation and invite copying (#274), joining (#275), shared habit details (#276), logging (#277), Garden cards (#279), and owner/member actions (#278) are implemented. Editing shared-habit fields is available through the API but has no app form. The rules are in [the backend design](../backend/design.md#66-shared-habits) and the tables are in [the database design](../database/design.md#8-shared-habits).
@@ -194,9 +206,13 @@ Creation and invite copying (#274), joining (#275), shared habit details (#276),
 
 **Join (`/join?code=...`, #275).** Signing in is required before fetching the preview, and Google sign-in returns here with the invite code. The page shows the name, the goal as a sentence, the start date, the owner's name and how many places are left. It says that other members will see your display name. A wrong, closed or expired link shows one message that does not say which. A full habit and an ended joining window each have their own message, including when the state changes between preview and Join. Network failures offer a retry, and expired sessions offer sign-in again. Successful joining shows a confirmation and a **View shared habit** link (#276); creation has the same link. Rejoining uses the backend's idempotent operation, which does not add duplicate membership. The preview does not currently expose an already-member flag or habit ID, so it cannot automatically skip this page for existing members.
 
+**Join on phones (#371; implementation follow-up #374):** Keep the invite details and display-name privacy notice visible, arranged compactly, followed by a natural-width **Join** button with an accessible touch target. Keep **Back to Garden** below the invite card. Preserve the existing loading, sign-in, error, retry and success states. Do not collapse or remove important invite information.
+
+Across phone screens, favor compact buttons with accessible touch targets rather than full-width buttons by default. Reduce excessive padding, gaps, whitespace and card height while preserving readable text and a clear hierarchy. Organize important information efficiently instead of hiding it just to save space.
+
 **Shared habit page (`/shared-habit?id=...`, #276, redesigned in #337).** Uses `GET /shared-habits/:id`, with account-specific query keys and a 60-second refresh. Unavailable or inaccessible habits show a generic error, network failures can be retried, and a background network failure keeps the last loaded values visible. A refreshed 401/404 hides cached details. Group dates and state come from the backend.
 
-The page has the same header and cards as Habit Details (screen 4), reusing the components in `views/habit/`. The member's own stats (`own_stats`, in the membership timezone given by `own_today`) stand where a personal habit's stats do, so the calendar, log and figures show the member's own days. The group's `stats` are used only where the text below says so. The layout, corners, phone and wide-screen behavior are screen 4's.
+The page has the same header and cards as Habit Details (screen 4), reusing the components in `views/habit/`. The member's own stats (`own_stats`, in the membership timezone given by `own_today`) stand where a personal habit's stats do, so the calendar, log and figures show the member's own days. The group's `stats` are used only where the text below says so. The layout and corners follow screen 4, except for the shared-specific phone decisions and open questions below.
 
 - **Header:** the "← Garden" pill, the name and the description. There is no Delete button in the header; owners can delete in Manage shared habit, while regular members cannot.
 - **Plant card:** the one shared plant, at the group's growth stage and health.
@@ -209,6 +225,8 @@ The page has the same header and cards as Habit Details (screen 4), reusing the 
 - **Invite card:** the join deadline, the invite link and **Copy invite link**, with a manual-copy fallback, or "Joining is closed" once the link is closed. Every current member can copy the link. Replacing it updates this card; closing joining removes the link.
 - **Manage shared habit (#278):** owners choose another member and then **Remove member** or **Transfer ownership**. They also have **Get a new link**, **Close joining** (while a code exists), and **Delete shared habit**. Regular members see only **Leave habit**. Every action opens a named confirmation before sending a request. Leaving/removal keeps past logs but excludes the departed member from group averages; deletion removes the habit and all members' activity. Transfer keeps the old owner as a regular member, with Leave now available; a sole owner must invite someone before transferring, or delete the habit instead. Editing the habit's fields has no app form.
 - **Management limits and feedback:** invite changes are disabled once the caller or group has started. The server also checks other members' private membership timezones and any permanent start lock; a 400 explains that the invite can no longer change. Replacing a link invalidates the old one; closing can be reversed with a new link only while the backend allows invite management. Pending confirmations block duplicate requests and dismissal. Failures keep the confirmation open with retry or sign-in again; stale permissions/membership trigger a refresh. Successful changes refresh the account's shared queries and invite previews; transfer and invite changes update confirmed cache values immediately, while removal refetches backend group calculations. Leave/delete discard cached detail and return to the Garden.
+
+**Phone decisions (#371; implementation follow-up #373):** Keep the members' phone list, but initially show four members and provide **Show all** for the rest. Place Invite and shared-habit management below Members, with the existing Past periods section between Invite and management. Show long shared descriptions as two lines with **Show more**, as on personal habits. The shortened member list and expandable description are user-approved, not current behavior; today the list shows every member and descriptions are truncated. Team agreement remains pending.
 
 **Garden (#279).** Personal shelves (including their completed section) come first; the **Shared habits** section follows, with the same pots on shelves like the personal ones, but **red**, so they read as a different shelf. Shared plants are oldest first, with the ID as a tie-breaker. Each plant is at the group's stage and health. Hover shows the usual card with the caller's own integer period count (not the fractional group average) and a "N members" pill in place of the streak. Click opens the card with the member count (e.g. 3 of 5), the caller's progress (Week 2 of 8) and the buttons **View details** (to `/shared-habit?id=...`) and **Close** only: holding a shared plant does not log, and there is no Log today, Choose date or Delete here, because logging and management stay on Details. Future and finished habits show their status. Both lists paginate independently. A shared-list loading/error state does not hide personal shelves, and a personal-list failure does not hide shared plants. The all-empty message appears only after both lists are empty; shared-only accounts never get a false empty Garden. Queries are scoped per account, shared summaries refresh every 60 seconds, and shared creation/join/logging invalidate the shared query prefix. List responses contain the card summaries without detail requests.
 
