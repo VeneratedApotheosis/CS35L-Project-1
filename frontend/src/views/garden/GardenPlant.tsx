@@ -256,7 +256,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
           aria-label={peekOpen ? habit.name : undefined}
           style={cardStyle}
         >
-          <HabitCard habit={habit} today={today} streak={streak} members={shared?.members} />
+          <HabitCard habit={habit} today={today} streak={streak} members={shared?.members} open={peekOpen} />
           {peekOpen && actions}
         </div>
       )}

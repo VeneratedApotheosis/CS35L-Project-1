@@ -32,8 +32,7 @@ it("counteracts the plant lift only for the Garden ground shadow and respects re
   expect(reduced).toBe(true)
 })
 
-// A touch device can be wider than a phone. Keep the sheet and the hiding of the hover card in the
-// same media rule so a hover card and a sheet cannot appear together.
+// A phone uses a sheet; wider touch devices use the same card as desktop.
 describe("garden touch sheet styles", () => {
   it("places phone sheet facts beside the main actions and keeps the footer full width", () => {
     const css = postcss.parse(readFileSync("src/styles/components/garden.css", "utf8"))
@@ -54,6 +53,26 @@ describe("garden touch sheet styles", () => {
     expect(declarations['.garden-card[data-open="true"] .garden-card__foot']["grid-column"]).toBe("1 / -1")
   })
 
+  it("stacks the actions on very narrow screens and limits desktop name height", () => {
+    const css = postcss.parse(readFileSync("src/styles/components/garden.css", "utf8"))
+    let stacked = false
+    let contained = false
+    css.walkAtRules("media", (media) => {
+      if (media.params !== "(width < 22rem)") return
+      media.walkRules('.garden-card[data-open="true"] .garden-card__side', (rule) => {
+        rule.walkDecls("display", (decl) => { stacked = decl.value === "flex" })
+      })
+    })
+    css.walkRules('.garden-card[data-open="true"] .garden-card__name', (rule) => {
+      if (rule.parent?.type !== "root") return
+      const values: Record<string, string> = {}
+      rule.walkDecls((decl) => { values[decl.prop] = decl.value })
+      contained = values["max-height"] === "6.25em" && values["overflow-y"] === "auto"
+    })
+    expect(stacked).toBe(true)
+    expect(contained).toBe(true)
+  })
+
   it("gives names the full first row and shows full names in an open card", () => {
     const css = postcss.parse(readFileSync("src/styles/components/garden.css", "utf8"))
     const values: Record<string, string> = {}
@@ -61,7 +80,7 @@ describe("garden touch sheet styles", () => {
     css.walkRules(".garden-card__name", (rule) => {
       if (rule.parent?.type === "root") {
         rule.walkDecls((decl) => { values[decl.prop] = decl.value })
-      } else if (rule.parent?.type === "atrule" && rule.parent.params.includes("(hover: none)") && rule.parent.params.includes("(pointer: coarse)")) {
+      } else if (rule.parent?.type === "atrule" && rule.parent.params === "(--phone)") {
         const values: Record<string, string> = {}
         rule.walkDecls((decl) => { values[decl.prop] = decl.value })
         touch = values["white-space"] === "normal" && values["overflow-wrap"] === "anywhere"
@@ -110,11 +129,21 @@ describe("garden touch sheet styles", () => {
       })
       if (!fixedSheet) return
       checked = true
-      expect(media.params).toContain("(--phone)")
-      expect(media.params).toContain("(hover: none)")
-      expect(media.params).toContain("(pointer: coarse)")
+      expect(media.params).toBe("(--phone)")
       expect(hiddenSurface && hiddenUntilOpen).toBe(true)
     })
     expect(checked).toBe(true)
+  })
+
+  it("keeps touch targets on the wider desktop-style card", () => {
+    const css = postcss.parse(readFileSync("src/styles/components/garden.css", "utf8"))
+    let target = false
+    css.walkAtRules("media", (media) => {
+      if (media.params !== "(--not-phone) and ((hover: none) or (pointer: coarse))") return
+      media.walkRules('.garden-card[data-open="true"] .garden-card__actions .button', (rule) => {
+        rule.walkDecls("min-height", (decl) => { target = decl.value === "var(--touch-target)" })
+      })
+    })
+    expect(target).toBe(true)
   })
 })

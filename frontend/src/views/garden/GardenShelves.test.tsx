@@ -318,7 +318,10 @@ describe("touch interactions", () => {
     const button = screen.getByRole("button", { name: new RegExp(`^${name},`) })
     fireEvent.click(button, { detail: 1 })
     const card = screen.getByRole("dialog", { name })
-    expect(within(card).getByRole("heading", { name })).toBeTruthy()
+    const heading = within(card).getByRole("heading", { name })
+    expect(heading.tabIndex).toBe(0)
+    heading.focus()
+    expect(document.activeElement).toBe(heading)
     expect(await within(card).findByText("2 week streak")).toBeTruthy()
   })
 

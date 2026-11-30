@@ -54,6 +54,7 @@ export interface HabitCardProps {
   streak: number | undefined
   /** For a shared habit: how many people are in it, in the pill where a personal habit has its streak. */
   members?: number
+  open?: boolean
 }
 
 /**
@@ -61,7 +62,7 @@ export interface HabitCardProps {
  * this period's progress as pills. The soft card behind it is drawn by the parent, behind the plant;
  * this is the writing on top. A click adds the buttons beside it (see GardenPlant).
  */
-export function HabitCard({ habit, today, streak, members }: HabitCardProps) {
+export function HabitCard({ habit, today, streak, members, open = false }: HabitCardProps) {
   const { count, target } = habit.stats.current_period
   const remaining = remainingLine(habit, today)
   const level = habit.stats.state === "expired" ? (habit.stats.badge ?? null) : null
@@ -69,7 +70,7 @@ export function HabitCard({ habit, today, streak, members }: HabitCardProps) {
     <div className="garden-card__content">
       <div className="garden-card__header">
         <div className="garden-card__title">
-          <h3 className="garden-card__name" title={habit.name}>{habit.name}</h3>
+          <h3 className="garden-card__name" title={habit.name} tabIndex={open ? 0 : undefined}>{habit.name}</h3>
           {remaining && (
             <p className={level ? "garden-card__sub garden-card__sub--level" : "garden-card__sub"}>
               {level && <LevelPill level={level} />}
