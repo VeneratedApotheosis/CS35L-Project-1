@@ -70,6 +70,9 @@
   overflow-wrap: anywhere;
 }
 
+.toast__spinner { flex: none; animation: toast-spin 1s linear infinite; }
+@keyframes toast-spin { to { transform: rotate(360deg); } }
+
 [data-theme="dark"] .modal,
 [data-theme="dark"] .toast--success {
   background: var(--color-surface-secondary);
@@ -135,7 +138,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modal[open], .toast { animation: none; }
+  .modal[open], .toast, .toast__spinner { animation: none; }
 }
 /* Action feedback is static: slow servers need clear text, not extra motion. */
 .request-feedback { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-secondary); color: var(--color-text); font-size: var(--font-size-sm); }

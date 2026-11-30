@@ -1,10 +1,10 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 import { useBadgeNotifier } from "@/components/BadgeNotifier"
-import { RequestFeedback } from "@/components/RequestFeedback"
+import { SLOW_REQUEST_MS } from "@/components/RequestFeedback"
 import { Toast } from "@/components/Toast"
 import { ApiError } from "./api"
 import { formatDate } from "./goal"
@@ -73,9 +73,18 @@ export function useActivityLog() {
     } finally { writing.current = false; setBusy(false) }
   }
 
-  const toast = <><RequestFeedback pending={busy} label="Saving your activity…" />{notice && <Toast key={noticeId} message={notice.message} variant={notice.error ? "error" : "success"}
+  const toast = busy ? <PendingActivityToast /> : notice && <Toast key={noticeId} message={notice.message} variant={notice.error ? "error" : "success"}
     onDismiss={() => setNotice(null)} duration={notice.error ? 30_000 : 5000}
-    action={!busy && notice.retry ? { label: "Retry", onClick: notice.retry } : !busy && notice.undo ? { label: "Undo", onClick: notice.undo } : undefined} />}</>
+    action={notice.retry ? { label: "Retry", onClick: notice.retry } : notice.undo ? { label: "Undo", onClick: notice.undo } : undefined} />
 
   return { logToday, logOn, busy, toast }
+}
+
+function PendingActivityToast() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), SLOW_REQUEST_MS)
+    return () => window.clearTimeout(timer)
+  }, [])
+  return <Toast loading message={slow ? "Saving your activity… This is taking longer than usual. The server may be waking up. Please wait." : "Saving your activity…"} onDismiss={() => {}} />
 }

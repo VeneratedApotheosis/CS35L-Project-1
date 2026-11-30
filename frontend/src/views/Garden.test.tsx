@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { QueryProvider } from "@/lib/QueryProvider"
 import type { HabitWithStats } from "@/lib/habits"
@@ -217,6 +217,58 @@ it("logs today's profile date from the panel and undoes only that log", async ()
   fireEvent.click(screen.getByRole("button", { name: "Undo" }))
   await screen.findByText("Activity removed.")
   expect(fetchMock.mock.calls.find(([, init]) => init?.method === "DELETE")?.[0]).toContain("/habits/habit-1/logs/new-log")
+})
+
+it("keeps hold-to-log feedback visible while saving and prevents a second submission", async () => {
+  let finish!: (response: Response) => void
+  const pending = new Promise<Response>((resolve) => { finish = resolve })
+  fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+    if (url.includes("/shared-habits?")) return Promise.resolve(json(page([])))
+    if (url.endsWith("/me")) return Promise.resolve(json({ id: "user-a", timezone: "UTC" }))
+    if (init?.method === "POST") return pending
+    return Promise.resolve(json(page([habit()])))
+  })
+  render(<QueryProvider><Garden /></QueryProvider>)
+  const plant = await plantNamed("Read")
+  vi.useFakeTimers()
+  fireEvent.pointerDown(plant, { button: 0, isPrimary: true, clientX: 10, clientY: 10 })
+  await act(async () => { vi.advanceTimersByTime(600); await Promise.resolve() })
+  const status = screen.getByText("Saving your activity…").closest('[role="status"]')!
+  expect(status.closest("#toast-stack")).toBeTruthy()
+  expect(status.closest(".toast")?.querySelector(".toast__spinner")).toBeTruthy()
+  expect(screen.queryByText("Activity logged for today.")).toBeNull()
+  fireEvent.pointerDown(plant, { button: 0, isPrimary: true, clientX: 10, clientY: 10 })
+  await act(async () => { vi.advanceTimersByTime(5000); await Promise.resolve() })
+  expect(status.textContent).toContain("taking longer than usual")
+  expect(screen.getAllByText(/Saving your activity/)).toHaveLength(1)
+  expect(screen.queryByRole("button", { name: "Dismiss notification" })).toBeNull()
+  act(() => vi.advanceTimersByTime(30_000))
+  expect(screen.getByText(/Saving your activity/)).toBeTruthy()
+  expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1)
+  await act(async () => { finish(json({ log: { id: "new-log", habit_id: "habit-1", occurred_on: "2026-11-06" }, stats: habit().stats })); await pending })
+  expect(screen.queryByText("Saving your activity…")).toBeNull()
+  expect(screen.getByText("Activity logged for today.")).toBeTruthy()
+  expect(screen.getByRole("button", { name: "Undo" })).toBeTruthy()
+})
+
+it("replaces the pending toast with the existing error and Retry on failure", async () => {
+  let finish!: (response: Response) => void
+  const pending = new Promise<Response>((resolve) => { finish = resolve })
+  fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+    if (url.includes("/shared-habits?")) return Promise.resolve(json(page([])))
+    if (url.endsWith("/me")) return Promise.resolve(json({ id: "user-a", timezone: "UTC" }))
+    if (init?.method === "POST") return pending
+    return Promise.resolve(json(page([habit()])))
+  })
+  render(<QueryProvider><Garden /></QueryProvider>)
+  fireEvent.click(await plantNamed("Read"), { detail: 1 })
+  fireEvent.click(within(screen.getByRole("dialog", { name: "Read" })).getByRole("button", { name: "Log today" }))
+  await screen.findByText("Saving your activity…")
+  await act(async () => { finish(json({ message: "Unavailable" }, 500)); await pending })
+  expect(screen.queryByText(/Saving your activity/)).toBeNull()
+  expect(screen.getByRole("alert").textContent).toContain("Couldn't log activity")
+  expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy()
+  expect(screen.queryByRole("button", { name: "Undo" })).toBeNull()
 })
 
 it("shows a failed log without offering Undo", async () => {
