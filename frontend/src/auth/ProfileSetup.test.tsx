@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { profileKeys } from "@/lib/profile"
+import { useProfile } from "@/lib/useProfile"
 import { ProfileSetup } from "./ProfileSetup"
 
 const auth = vi.hoisted(() => {
@@ -26,7 +27,7 @@ beforeEach(() => {
   fetchMock.mockImplementation(async () => serverError())
   vi.stubGlobal("fetch", fetchMock)
 })
-afterEach(() => { cleanup(); client.clear(); vi.unstubAllGlobals(); vi.clearAllMocks() })
+afterEach(() => { cleanup(); client.clear(); vi.unstubAllGlobals(); vi.clearAllMocks(); vi.useRealTimers() })
 
 describe("profile sign-in recovery (#187)", () => {
   it.each(["network", "server"])("offers retry and sign-in again after a %s failure", async (failure) => {
@@ -85,5 +86,36 @@ describe("profile sign-in recovery (#187)", () => {
     expect(screen.getByText("Signed-in content")).toBeTruthy()
     expect(screen.queryByRole("button", { name: "Sign in again" })).toBeNull()
     expect(auth.signOut).not.toHaveBeenCalled()
+  })
+})
+
+
+function ProfileConsumer({ label }: { label: string }) {
+  const profile = useProfile()
+  return <p>{label}: {profile.data?.today ?? "pending"}</p>
+}
+
+describe("shared profile request policy (#348)", () => {
+  it("reads a fresh profile once for several consumers and keeps one poll across midnight", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] })
+    vi.setSystemTime(new Date("2026-11-29T23:59:30Z"))
+    fetchMock.mockImplementation(async () => profile())
+    render(<QueryClientProvider client={client}><ProfileSetup>
+      <ProfileConsumer label="Garden" /><ProfileConsumer label="Logging" /><ProfileConsumer label="Settings" />
+    </ProfileSetup></QueryClientProvider>)
+    await screen.findByText("Settings: 2026-11-29")
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })
+    await screen.findByText("Settings: 2026-11-30")
+    expect(screen.getByText("Garden: 2026-11-30")).toBeTruthy()
+    expect(screen.getByText("Logging: 2026-11-30")).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+  it("refreshes explicitly invalidated profile data even within the fresh-data window", async () => {
+    fetchMock.mockImplementation(async () => profile())
+    setup()
+    await screen.findByText("Signed-in content")
+    await act(() => client.invalidateQueries({ queryKey: profileKeys.user("user-a") }))
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })

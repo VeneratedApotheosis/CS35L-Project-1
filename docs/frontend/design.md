@@ -121,16 +121,46 @@ Plant types the app offers: **pothos**, **peace lily**, **pilea**, **snake plant
 
 ### Page character
 
-Each page gets a few small details in the garden's own vocabulary, so the pages don't all look alike (#411, #412). The plants stay the one bold thing.
+Decision #412: use subtle details from the existing plants, pots and medals. The
+habit data and the main plant stay prominent. This is the design specification
+for later page-detail tickets; it does not claim those decorations are built.
 
-- **Allowed:** the habit's own plant drawn small, the medal (`MedalIcon`), and simple data graphics (rings, bars, a day calendar) in flat fills. Colours come from the theme's link colour and the pot palette tokens (`--pot-*`).
-- **Quiet:** details are decorative (`aria-hidden`) and every one has text beside it, so nothing is said by colour or drawing alone. They work in both themes; a small mark that is too dark on the dark theme uses a theme token (`--color-pot-mark`).
-- **Too much:** more than one kind of detail per row, a detail with no meaning, or decoration that turns list rows into cards.
+- **Allowed motifs:** existing procedural plants and pots, leaves, the existing
+  `MedalIcon`/badge medals, and meaningful rings, bars and calendar shapes. Use
+  flat fills from the pot palettes and semantic theme tokens. Illustration has
+  no outlines, gradients or textures; UI controls retain their borders and focus
+  rings. Reuse the registered renderers instead of adding a new illustration style.
+- **Volume:** at most one small spot illustration in a page header (72–112px on
+  a laptop), plus the data graphics the page needs. It must not compete with the
+  habit's main plant, title or primary action. No decorative background scene or
+  extra card for decoration. Repeated plants in data rows communicate that row's
+  result and stay smaller than its text column.
+- **Quiet areas:** forms, member summaries, activity logs and error messages use
+  normal surfaces and text. Decoration never sits behind text or reduces its
+  contrast. One motif per row is enough; repeating a motif without meaning is too
+  much. Every status has a label or icon as well as color.
+- **Themes:** accents resolve through the named tokens below. Text uses semantic
+  text/link tokens; bright medal fills are illustration colors, not small-text
+  colors. Shared shelves can be red while their labels remain normal readable text.
+- **Phones:** shrink header art to 32–48px, or hide it if it crowds the title or
+  actions (especially below 390px). Keep the same page identity through the title
+  and labeled icon. Important data graphics remain, wrapping into one column.
+- **Accessible meaning:** spot illustrations are decorative and `aria-hidden`;
+  headings and status labels carry the information. Do not reveal locked secret
+  badges through decoration. Honor reduced motion; no new animation is needed.
 
-| Page | Motif | Accent | Status |
-| --- | --- | --- | --- |
-| Dashboard | A goals ring with per-habit pills and a health bar on the hero, a 4-week calendar, wilted plants on attention rows, plants with their medal on finished rows | Link teal for data; sage, gold and terracotta for health | Built (#414) |
-| Habit details, Shared habit, Join, Settings, Badges | | | To decide (#412) |
+| Page | Motif | Accent token(s) | Spot illustration | Build status |
+| --- | --- | --- | --- | --- |
+| Dashboard | Goals ring, per-habit pills, health bar, 4-week activity and result plants | `--color-link`; `--color-health-*` for labeled health | Existing small habit plant on attention/finished rows | Existing data graphics built (#414); no additional scene |
+| Habit details | One growing plant and calendar rhythm | `--color-link`, normal surfaces | A small version of the habit's own registered plant, with the same stable ID seed | Header detail specified for #415; existing main plant remains |
+| Shared habit | A group growing together | `--color-shelf-shared` for decorative wood; `--color-link` for data | Two or three existing pots beside the group plant; never another member's log dates | Specified for #416 |
+| Join | A quiet invitation to grow together | `--color-link`; `--color-health-healthy` for a decorative sprout | Two existing pots, one with a small healthy sprout | Specified for #417 |
+| Settings | A calm place to tend the account | `--color-pot-mark`, neutral surfaces | One small Pilea in an existing pot, paired with labeled account/timezone controls | Specified for #418 |
+| Badges | Existing medals and finishing results | `--badge-bronze`, `--badge-silver`, `--badge-gold`, `--badge-platinum`; semantic text | A recently earned visible medal, or a neutral pot when none are earned | Existing collection built; later header detail follows #413/#411 |
+
+`docs/frontend/screens.md` changes only when an actual page implementation ships,
+not for this specification. Later detail tickets use these decisions as their
+starting point and preserve the accessible labels and focus behavior.
 
 ---
 
@@ -310,3 +340,19 @@ Initial page loading is handled separately in #357. Once a page is open, actions
 - Invite confirmation keeps a successfully checked link visible during periodic rechecks, and hides it if the new response or the owner's local date makes it unavailable. A failed first check still offers no unchecked link.
 
 Automated coverage includes the five-second boundary, timer reset, creation duplicate prevention, logging unchanged while pending, failure/retry and retained form input. The real Render cold-start browser check remains a manual acceptance check: after Render has been idle, load the app, trigger a save/log, verify the pending state and five-second message if slow, confirm that one activity is saved, then exercise Retry with the browser offline and verify the entered values remain. Do this in light/dark mode at laptop and phone widths. Simulated slow requests do not prove the deployed cold-start experience.
+
+
+## 15. Data freshness and deferred calendar (#348)
+
+Account query clients reuse fresh data for 30 seconds across page mounts/focus.
+Mutation invalidation and manual Retry still refetch immediately; invite previews
+keep zero stale time. `ProfileSetup` owns one minute profile poll, while ordinary
+`useProfile()` consumers share cached data without their own timers. This keeps
+today/timezone current without duplicate reads. Shared summaries/detail retain
+minute refreshes for other members' activity and pause normal polling while hidden.
+
+Garden and Details defer the log-date calendar bundle until the action opens it.
+Opening is announced with a short status and the native modal retains its focus
+behavior. A finished personal plant does not fetch a hidden streak just on hover.
+Before/after route sizes, request counts, limitations and PR-ready numbers are in
+[PERFORMANCE_348.md](../dev/PERFORMANCE_348.md).

@@ -326,14 +326,14 @@ describe("touch interactions", () => {
     expect(screen.queryByRole("dialog", { name: "Read" })).toBeNull()
   })
 
-  it("opens the date action after a tap and lets the user cancel it", () => {
+  it("opens the date action after a tap and lets the user cancel it", async () => {
     show([read])
     const button = plant(/^Read,/)
     fireEvent.pointerDown(button, { pointerType: "touch", button: 0, isPrimary: true })
     fireEvent.pointerUp(button, { pointerType: "touch" })
     fireEvent.click(button, { detail: 1 })
     fireEvent.click(within(screen.getByRole("dialog", { name: "Read" })).getByRole("button", { name: "Choose date" }))
-    expect(openDialog()).toBeTruthy()
+    expect(await screen.findByRole("dialog", { name: "Log another day" })).toBeTruthy()
     expect(screen.queryByRole("dialog", { name: "Read" })).toBeNull()
   })
 

@@ -12,7 +12,7 @@ import { formatDate } from "@/lib/goal"
 import type { HabitDetail } from "@/lib/habits"
 import { sharedInviteUrl } from "@/lib/paths"
 import { getSharedHabit, sharedHabitKeys, type SharedHabitDetail } from "@/lib/sharedHabits"
-import { LogDayDialog } from "./garden/LogDayDialog"
+import { LazyLogDayDialog as LogDayDialog } from "./garden/LazyLogDayDialog"
 import { ActivityCalendar } from "./habit/ActivityCalendar"
 import { ActivityLog } from "./habit/ActivityLog"
 import { HabitHeader } from "./habit/HabitHeader"
@@ -21,6 +21,7 @@ import { OverallCard } from "./habit/OverallCard"
 import { ThisPeriodCard } from "./habit/ThisPeriodCard"
 import { useHabitLogging } from "./habit/useHabitLogging"
 import { SharedHabitActions } from "./SharedHabitActions"
+import { PastPeriods } from "./habit/PastPeriods"
 
 const healthLabels = { healthy: "Healthy", slightly_wilted: "Slightly wilted", wilted: "Wilted" }
 const percent = (value: number | null) => value === null ? "—" : new Intl.NumberFormat(undefined, {
@@ -86,8 +87,9 @@ function SharedHabitContent({ habit, userId, refreshFailed }: { habit: SharedHab
       <SharedMembers habit={habit} userId={userId} />
       <SharedInvite key={habit.join_code} habit={habit} />
     </div>
+    <PastPeriods periods={habit.own_stats.periods} />
     <SharedHabitActions habit={habit} userId={userId} busy={logging.busy} />
-    <LogDayDialog habit={logDateOpen ? own : null} today={today} onSave={logging.logOn} onClose={() => setLogDateOpen(false)} />
+    {logDateOpen && <LogDayDialog habit={own} today={today} onSave={logging.logOn} onClose={() => setLogDateOpen(false)} />}
     {logging.feedback}
     {logging.notice && <Toast key={logging.noticeId} message={logging.notice.message}
       variant={logging.notice.error ? "error" : "success"} onDismiss={logging.dismiss}

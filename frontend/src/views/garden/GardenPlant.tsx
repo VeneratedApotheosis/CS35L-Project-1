@@ -149,7 +149,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   const detail = useQuery({
     queryKey: habitKeys.detail(userId, habit.id),
     queryFn: () => getHabit(habit.id),
-    enabled: hot && !shared,
+    enabled: hot && !shared && habit.stats.state !== "expired",
     retry: false,
     staleTime: 30_000,
   })

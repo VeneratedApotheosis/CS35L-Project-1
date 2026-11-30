@@ -1,0 +1,807 @@
+{
+  "date": "2026-11-29",
+  "scope": "#346; local Chrome 158 with mock account/API; includes History as an extra screen",
+  "bug": "https://github.com/VeneratedApotheosis/CS35L-Project-1/issues/428",
+  "states": [
+    {
+      "route": "/login",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "bug #428",
+      "horizontal_overflow": true,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "light",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/login",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "bug #428",
+      "horizontal_overflow": true,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "light",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/login",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "bug #428",
+      "horizontal_overflow": true,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "light",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/login",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "light",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/login",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "light",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/login",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "bug #428",
+      "horizontal_overflow": true,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "dark",
+      "viewport_width": 360,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/login",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "bug #428",
+      "horizontal_overflow": true,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "dark",
+      "viewport_width": 390,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/login",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "bug #428",
+      "horizontal_overflow": true,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "dark",
+      "viewport_width": 430,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/login",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "dark",
+      "viewport_width": 1280,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/login",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/create",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/habit?id=a",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/shared-habit?id=s",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/join?code=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/dashboard",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/badges",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/history",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    },
+    {
+      "route": "/settings",
+      "theme": "dark",
+      "viewport_width": 1920,
+      "result": "OK",
+      "horizontal_overflow": false,
+      "automated_accessibility_violations": 0
+    }
+  ]
+}

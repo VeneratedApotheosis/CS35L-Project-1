@@ -22,7 +22,7 @@ import {
 import { GardenPlant, type SharedInfo } from "./GardenPlant"
 import { GardenSection } from "./GardenSection"
 import { HabitActions } from "./HabitActions"
-import { LogDayDialog } from "./LogDayDialog"
+import { LazyLogDayDialog as LogDayDialog } from "./LazyLogDayDialog"
 
 /** The habits shared with other people: their own section of the Garden, on red shelves. */
 export interface SharedShelves {
@@ -238,7 +238,7 @@ export function GardenShelves({ showPersonal = true, habits, habitsFooter, share
         </GardenSection>
       )}
 
-      <LogDayDialog habit={logDay} today={today} onSave={onLogOn} onClose={() => setLogDayId(null)} />
+      {logDay && <LogDayDialog habit={logDay} today={today} onSave={onLogOn} onClose={() => setLogDayId(null)} />}
       <DeleteHabitDialog id={doomed?.id ?? ""} name={doomed?.name ?? ""} open={doomed !== null} onClose={() => setDeleteId(null)} />
     </div>
   )

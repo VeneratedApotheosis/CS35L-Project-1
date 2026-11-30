@@ -8,7 +8,7 @@ import { Button } from "@/components/Button"
 
 /** Wait for the user's timezone before enabling date-sensitive actions. */
 export function ProfileSetup({ children }: { children: ReactNode }) {
-  const profile = useProfile()
+  const profile = useProfile({ poll: true })
   const { signOut } = useAuth()
   const [retrying, setRetrying] = useState(false)
 

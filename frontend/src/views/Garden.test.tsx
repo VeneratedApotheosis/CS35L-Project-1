@@ -45,7 +45,6 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 })
 const page = (habits: HabitWithStats[], total = habits.length, offset = 0) => ({ habits, total, limit: 50, offset })
 
-const openDialog = () => document.querySelector<HTMLElement>("dialog[open]")!
 const plantNamed = (name: string) => screen.findByRole("button", { name: new RegExp(`^${name},`) })
 
 function respondWithHabits(response: () => Response | Promise<Response>) {
@@ -247,7 +246,7 @@ it("logs another day from the panel and offers Undo for that log", async () => {
   render(<QueryProvider><Garden /></QueryProvider>)
   fireEvent.click(await plantNamed("Read"), { detail: 1 })
   fireEvent.click(within(screen.getByRole("dialog", { name: "Read" })).getByRole("button", { name: "Choose date" }))
-  const dialog = openDialog()
+  const dialog = await screen.findByRole("dialog", { name: "Log another day" })
   fireEvent.click(dialog.querySelector('[data-day="2026-11-11"] button')!)
   fireEvent.submit(within(dialog).getByLabelText("Day").closest("form")!)
   await screen.findByText(/Activity logged for .*11/)
