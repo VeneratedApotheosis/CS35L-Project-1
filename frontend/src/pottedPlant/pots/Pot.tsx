@@ -30,6 +30,7 @@ export function Pot({
   return (
     <g>
       <ellipse
+        className="pot__ground-shadow"
         cx={S.shadow.cx}
         cy={S.shadow.cy - (look.shadowLift ?? 0)}
         rx={S.shadow.rx}

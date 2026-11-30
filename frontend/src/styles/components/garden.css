@@ -109,6 +109,8 @@
 .garden-plant[data-hot="true"] .garden-plant__art {
   transform: translateY(-3px);
 }
+.garden-plant__art .pot__ground-shadow { transition: transform 0.18s ease-out; }
+.garden-plant[data-hot="true"] .pot__ground-shadow { transform: translateY(var(--ground-shadow-counter-lift)); }
 
 .garden-plant__hit {
   position: absolute;
@@ -219,7 +221,7 @@
   justify-content: space-between;
   padding: var(--card-pad);
 }
-/* The name and the streak pill share the top row; the time left is on one line under both. */
+/* Give the name the full first row; the time left and streak share the second. */
 .garden-card__header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -227,26 +229,32 @@
   column-gap: var(--space-3);
 }
 .garden-card__title { display: contents; }
-.garden-card__name { grid-column: 1; }
-.garden-card__streak { grid-column: 2; grid-row: 1; }
+.garden-card__name { grid-column: 1 / -1; grid-row: 1; }
+.garden-card__streak { grid-column: 2; grid-row: 2; justify-self: end; }
 .garden-card__name {
   margin: 0;
   overflow: hidden;
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 .garden-card__sub {
-  grid-column: 1 / -1;
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
   margin: var(--space-1) 0 0;
   overflow: hidden;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
+.garden-card[data-open="true"] .garden-card__name { display: block; -webkit-line-clamp: unset; line-clamp: none; max-height: 6.25em; overflow-y: auto; }
+.garden-card__name:focus-visible { outline: var(--line-medium) solid var(--color-focus); outline-offset: var(--focus-offset); }
 /* The pill in the corner is as far from the card's edge as the padding, so its corner is the card's minus that. */
 .garden-card__streak {
   display: inline-flex;
@@ -262,8 +270,9 @@
 }
 .garden-card__progress { display: grid; gap: var(--space-1); }
 /* The bar's own title and count, larger, as in the card's design. */
-.garden-card .habit-progress__caption { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
-.garden-card .habit-progress__count { color: var(--color-link); font-size: var(--font-size-xl); }
+.garden-card .habit-progress__caption { gap: var(--space-2); font-size: var(--font-size-md); font-weight: var(--font-weight-bold); white-space: nowrap; }
+.garden-card .habit-progress__caption > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.garden-card .habit-progress__count { color: var(--color-link); font-size: var(--font-size-base); }
 
 /*
  * What a click adds to the card: a column of buttons beside the plant's part, on the side the card
@@ -348,10 +357,10 @@
 }
 
 /*
- * On a phone or a touch screen there is no hover, and no room around a plant: the card is shown
- * only once tapped, as a sheet at the bottom of the screen, with its own background.
+ * On a phone there is no room around a plant: the card is shown only once tapped,
+ * as a sheet at the bottom of the screen, with its own background.
  */
-@media (--phone), (hover: none), (pointer: coarse) {
+@media (--phone) {
   .garden-card__surface, .garden-card:not([data-open="true"]) { display: none; }
   .garden-card[data-open="true"] {
     position: fixed;
@@ -374,6 +383,7 @@
   .garden-card[data-open="true"] { flex-direction: column !important; }
   /* A long name wraps in the sheet instead of being cut off (a touch screen has no hover to read it). */
   .garden-card__name { white-space: normal; overflow-wrap: anywhere; }
+  .garden-card[data-open="true"] .garden-card__name { max-height: none; overflow: visible; }
   .garden-card[data-open="true"] .garden-card__content { width: auto; height: auto; gap: var(--phone-card-gap); }
   .garden-card[data-open="true"] .garden-card__side { padding: 0 var(--card-pad) var(--card-pad); }
   /* Fingers need the touch target the desktop sizes above are smaller than. */
@@ -381,16 +391,17 @@
 }
 
 @media (--not-phone) and ((hover: none) or (pointer: coarse)) {
-  .garden-card[data-open="true"] {
-    bottom: var(--space-4);
-    max-height: calc(100dvh - var(--space-8));
-  }
+  .garden-card[data-open="true"], .garden-card__surface { max-height: calc(100dvh - 2 * var(--space-2)); }
+  .garden-card[data-open="true"] { overflow-y: auto; overscroll-behavior: contain; }
+  .garden-card[data-open="true"] .garden-card__side { min-height: max-content; }
+  .garden-card[data-open="true"] .garden-card__actions .button { min-height: var(--touch-target); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .garden-plant__art, .garden-plant__ring, .garden-plant__level { transition: none; }
+  .garden-plant__art, .garden-plant__ring, .garden-plant__level, .garden-plant__art .pot__ground-shadow { transition: none; }
   .garden-plant[data-hot="true"] .garden-plant__art,
-  .garden-plant[data-hot="true"] .garden-plant__level { transform: none; }
+  .garden-plant[data-hot="true"] .garden-plant__level,
+  .garden-plant[data-hot="true"] .pot__ground-shadow { transform: none; }
   .garden-plant[data-holding="true"] .garden-plant__ring { animation: none; --garden-hold: 100%; }
   .garden-card__surface, .garden-card { animation: none; }
 }
@@ -405,6 +416,7 @@
 /* Each part of the Garden is a title at the left (a softer colour than the page title), then its content. */
 .garden-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   padding-top: var(--space-6);
 }
@@ -436,7 +448,7 @@
   line-height: 1;
 }
 .garden-section__action { margin-left: auto; align-self: center; }
-.garden-section__body { display: grid; gap: var(--space-4); min-width: 0; }
+.garden-section__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
 
 /* Phone: the Garden's spacing comes from the --phone-* tokens (tokens/spacing.css). */
 @media (--phone) {
@@ -445,6 +457,31 @@
   .garden-section, .garden-section__body { grid-template-columns: minmax(0, 1fr); }
   .garden-section { padding-top: var(--phone-section-gap); }
   .garden-card__side { gap: var(--phone-card-gap); }
+  /* Keep the facts beside the main actions, with the smaller controls across the bottom. */
+  .garden-card[data-open="true"] .garden-card__side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+    align-items: start;
+  }
+  .garden-card[data-open="true"] .garden-card__facts {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    grid-template-rows: subgrid;
+    align-self: stretch;
+    row-gap: var(--phone-card-gap);
+    min-width: 0;
+  }
+  .garden-card[data-open="true"] .garden-card__facts > div { align-content: center; }
+  .garden-card[data-open="true"] .garden-card__actions { display: contents; }
+  .garden-card[data-open="true"] .garden-card__actions > .button { grid-column: 2; }
+  .garden-card[data-open="true"] .garden-card__foot { grid-column: 1 / -1; }
+}
+
+/* At very narrow widths, keep action labels readable instead of squeezing two columns. */
+@media (width < 22rem) {
+  .garden-card[data-open="true"] .garden-card__side { display: flex; }
+  .garden-card[data-open="true"] .garden-card__facts { grid-template-rows: none; row-gap: var(--space-2); }
+  .garden-card[data-open="true"] .garden-card__actions { display: grid; }
 }
 
 /* A finished habit's card: its level pill, then "Finished". */

@@ -185,7 +185,9 @@ describe("hover", () => {
     expect(encouragement(habit("e", "A", { stats: { ...read.stats, current_period: { ...base, count: 3 } } }))).toBe("Goal reached. Nice work!")
     expect(encouragement(habit("f", "B", { stats: { ...read.stats, current_period: { ...base, count: 0, target: 4 } } }))).toBe("4 more to reach your goal")
     expect(progressTitle(read)).toBe("Weekly progress")
-    expect(progressTitle(habit("g", "C", { interval_count: 2 }))).toBe("Progress this period")
+    expect(progressTitle(habit("g", "C", { interval_count: 2 }))).toBe("Period progress")
+    expect(progressTitle(habit("h", "D", { interval_unit: "month" }))).toBe("Monthly progress")
+    expect(progressTitle(habit("i", "E", { interval_unit: "day" }))).toBe("Daily progress")
     expect(remainingLine(read, "2026-11-20")).toBe("1 day left this week")
     expect(remainingLine(read, "2026-11-21")).toBe("Ends today")
     expect(remainingLine(walk, "2026-11-16")).toBe("Finished")
@@ -308,6 +310,21 @@ describe("hold", () => {
 })
 
 describe("touch interactions", () => {
+  it("keeps the full long name and streak available in the opened card", async () => {
+    const name = "A long habit name with plenty of detail that should remain accessible when the plant card opens"
+    const longHabit = habit("long", name)
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ ...longHabit, stats: { ...longHabit.stats, streak: 2 } }), { status: 200, headers: { "Content-Type": "application/json" } }))
+    show([longHabit])
+    const button = screen.getByRole("button", { name: new RegExp(`^${name},`) })
+    fireEvent.click(button, { detail: 1 })
+    const card = screen.getByRole("dialog", { name })
+    const heading = within(card).getByRole("heading", { name })
+    expect(heading.tabIndex).toBe(0)
+    heading.focus()
+    expect(document.activeElement).toBe(heading)
+    expect(await within(card).findByText("2 week streak")).toBeTruthy()
+  })
+
   it("explains tap and hold and shows the hover information in the tapped card", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ ...read, stats: { ...read.stats, streak: 2 } }), { status: 200, headers: { "Content-Type": "application/json" } }))
     show([read])
