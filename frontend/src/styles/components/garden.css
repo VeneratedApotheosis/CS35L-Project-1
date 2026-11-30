@@ -442,6 +442,7 @@
 @media (--phone) {
   .garden-card__surface, .garden-card { --card-pad: var(--phone-card-pad); }
   .garden-list, .garden-shelves, .garden-finished, .garden-section, .garden-section__body { gap: var(--phone-block-gap); }
+  .garden-section, .garden-section__body { grid-template-columns: minmax(0, 1fr); }
   .garden-section { padding-top: var(--phone-section-gap); }
   .garden-card__side { gap: var(--phone-card-gap); }
 }

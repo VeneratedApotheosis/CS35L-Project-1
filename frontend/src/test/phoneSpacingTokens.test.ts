@@ -38,8 +38,8 @@ describe("phone spacing tokens", () => {
     }
   })
 
-  it("has a fixed 16px side space", () => {
-    expect(tokens()["--phone-side"]).toBe("1rem")
+  it("has a fixed 20px side space", () => {
+    expect(tokens()["--phone-side"]).toBe("1.25rem")
   })
 
   it("reads every token somewhere", () => {
@@ -60,6 +60,15 @@ describe("phone spacing tokens", () => {
       const edge = decl.prop.slice("padding-".length)
       expect(decl.value).toBe(`max(var(--phone-side), env(safe-area-inset-${edge}, 0px))`)
     }
+  })
+
+  it("aligns standalone Join with app pages without doubling the signed-in inset", () => {
+    const join = phoneDecls().filter((decl) => decl.selector === ".join-page--standalone")
+    for (const edge of ["left", "right"]) {
+      expect(join.find((decl) => decl.prop === `padding-${edge}`)?.value)
+        .toBe(`max(var(--phone-side), env(safe-area-inset-${edge}, 0px))`)
+    }
+    expect(phoneDecls().find((decl) => decl.selector === ".join-page--embedded" && decl.prop === "padding-inline")?.value).toBe("0")
   })
 
   it("keeps the Garden's bottom sheet margins on the tokens", () => {
