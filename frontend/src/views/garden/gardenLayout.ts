@@ -69,6 +69,13 @@ export function gardenExtra(width: number, cols: number): number {
  */
 export const ACTIONS_WIDTH = 210
 
+/** Move a card into the visible viewport, leaving a small edge gutter. */
+export function viewportCardOffset(rect: Pick<DOMRect, "left" | "right" | "top" | "bottom">, width: number, height: number, gutter = 8) {
+  const x = rect.left < gutter ? gutter - rect.left : Math.min(0, width - gutter - rect.right)
+  const y = rect.top < gutter ? gutter - rect.top : Math.min(0, height - gutter - rect.bottom)
+  return { x, y }
+}
+
 /** Limit an upward card shift to the clear strip above its current bounds. */
 export function safeCardLift(card: Pick<DOMRect, "left" | "right" | "top">, obstacles: readonly Pick<DOMRect, "left" | "right" | "top" | "bottom">[], maximum = 6): number {
   let lift = maximum

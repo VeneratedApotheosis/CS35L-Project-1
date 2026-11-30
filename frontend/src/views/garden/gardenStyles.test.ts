@@ -138,12 +138,20 @@ describe("garden touch sheet styles", () => {
   it("keeps touch targets on the wider desktop-style card", () => {
     const css = postcss.parse(readFileSync("src/styles/components/garden.css", "utf8"))
     let target = false
+    let scroll = false
+    let limitedHeight = false
     css.walkAtRules("media", (media) => {
       if (media.params !== "(--not-phone) and ((hover: none) or (pointer: coarse))") return
       media.walkRules('.garden-card[data-open="true"] .garden-card__actions .button', (rule) => {
         rule.walkDecls("min-height", (decl) => { target = decl.value === "var(--touch-target)" })
       })
+      media.walkRules((rule) => {
+        if (!rule.selectors.includes('.garden-card[data-open="true"]')) return
+        rule.walkDecls("overflow-y", (decl) => { scroll = decl.value === "auto" })
+        rule.walkDecls("max-height", (decl) => { limitedHeight = decl.value.includes("100dvh") })
+      })
     })
     expect(target).toBe(true)
+    expect(scroll && limitedHeight).toBe(true)
   })
 })

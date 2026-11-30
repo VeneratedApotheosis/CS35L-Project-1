@@ -12,7 +12,7 @@ import { habitSeed } from "@/pottedPlant/habitSeed"
 import { plantTypeById } from "@/pottedPlant/plants/plantTypes"
 import { wiltForHealth } from "@/pottedPlant/plants/staged/wilt"
 import { potLookFromSeed } from "@/pottedPlant/pots"
-import { ACTIONS_WIDTH, HOVER_CARD_WIDTH, safeCardLift } from "./gardenLayout"
+import { ACTIONS_WIDTH, HOVER_CARD_WIDTH, safeCardLift, viewportCardOffset } from "./gardenLayout"
 import { HabitCard, daysBetween } from "./HabitCard"
 
 /** How long the pointer is held on a plant to log today, in milliseconds. */
@@ -111,6 +111,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
   const [cardLift, setCardLift] = useState(0)
+  const [touchOffset, setTouchOffset] = useState({ x: 0, y: 0 })
   const hold = useHoldToLog(canLog ? onHold : undefined, HOLD_MS)
   // When the pointer went down, so a click that comes after a long press can be told from a real one.
   const pressedAt = useRef<number | null>(null)
@@ -119,6 +120,22 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   const plant = plantTypeById(habit.plant_type)
   // The card stays open while the plant is held and while it is open, even with the pointer gone.
   const hot = hover || focus || peekOpen || hold.holding
+
+  useLayoutEffect(() => {
+    if (!peekOpen || !card.current || !window.matchMedia?.("(min-width: 52rem) and ((hover: none) or (pointer: coarse))").matches) {
+      setTouchOffset((old) => old.x || old.y ? { x: 0, y: 0 } : old)
+      return
+    }
+    const fit = () => {
+      if (!card.current) return
+      const rect = card.current.getBoundingClientRect()
+      const offset = viewportCardOffset({ left: rect.left - touchOffset.x, right: rect.right - touchOffset.x, top: rect.top - touchOffset.y, bottom: rect.bottom - touchOffset.y }, window.innerWidth, window.innerHeight)
+      setTouchOffset((old) => old.x === offset.x && old.y === offset.y ? old : offset)
+    }
+    fit()
+    window.addEventListener("resize", fit)
+    return () => window.removeEventListener("resize", fit)
+  }, [peekOpen, scale, side, x, shelfY, touchOffset.x, touchOffset.y])
 
   // Do not move a desktop card into the heading, another plant's target or a shelf above it.
   useLayoutEffect(() => {
@@ -187,8 +204,8 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   // Open, it is wider by the buttons' column, which is on the side the card grows toward: the plant's part stays put.
   const extra = peekOpen ? ACTIONS_WIDTH : 0
   const cardStyle = {
-    left: x * scale - HOVER_CARD_WIDTH / 2 - (side === "left" ? extra : 0),
-    top: cardTop - cardLift,
+    left: x * scale - HOVER_CARD_WIDTH / 2 - (side === "left" ? extra : 0) + touchOffset.x,
+    top: cardTop - cardLift + touchOffset.y,
     width: HOVER_CARD_WIDTH + extra,
     height: CARD_ABOVE_BOARD + BOARD.front * scale + CARD_BELOW_BOARD,
     "--card-w": `${HOVER_CARD_WIDTH}px`,

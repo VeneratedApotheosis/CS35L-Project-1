@@ -391,6 +391,9 @@
 }
 
 @media (--not-phone) and ((hover: none) or (pointer: coarse)) {
+  .garden-card[data-open="true"], .garden-card__surface { max-height: calc(100dvh - 2 * var(--space-2)); }
+  .garden-card[data-open="true"] { overflow-y: auto; overscroll-behavior: contain; }
+  .garden-card[data-open="true"] .garden-card__side { min-height: max-content; }
   .garden-card[data-open="true"] .garden-card__actions .button { min-height: var(--touch-target); }
 }
 
