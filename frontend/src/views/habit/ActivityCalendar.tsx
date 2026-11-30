@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Modal } from "@/components/Modal"
 import { computeEndDate, formatDate } from "@/lib/goal"
@@ -112,6 +113,7 @@ export function ActivityCalendar({ habit, today, busy, onRemove }: ActivityCalen
 
       <Modal open={openDate !== null && openLogs.length > 0} onClose={() => setOpenDate(null)}
         title={openDate ? formatDate(openDate) : "Activity"} description="Remove an activity logged on this day.">
+        {openDate && <RequestFeedback pending={busy} label="Removing your activity…" />}
         <ul className="habit-calendar__logs">
           {openLogs.map((log, index) => (
             <li key={log.id}>

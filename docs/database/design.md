@@ -13,14 +13,14 @@ What the database stores, who can read and change it, and how changes are record
 - [5. Migrations](#5-migrations)
 - [6. Decisions](#6-decisions)
 - [7. Open items](#7-open-items)
-- [8. Shared habits (planned)](#8-shared-habits-planned)
+- [8. Shared habits](#8-shared-habits)
 
 ---
 
 ## 1. Overview
 
 - **Supabase Postgres**, with Supabase Auth for sign-in (Google).
-- **Three tables** for personal habits: `profiles`, `habits`, `activity_logs`. Shared habits add three more tables, which are planned and described in [section 8](#8-shared-habits-planned).
+- **Three tables** for personal habits: `profiles`, `habits`, `activity_logs`. Shared habits add three more tables, implemented in migrations and described in [section 8](#8-shared-habits).
 - **Store facts, compute stats.** Progress, streaks, health, growth and the per-habit Bronze, Silver and Gold results are not stored. The backend calculates them from habits and logs. The one exception is achievement badges: `user_badges` records which ones a user has earned, because earned badges are permanent ([section 2.4](#24-user_badges)).
 - **Row Level Security (RLS) is on for every table.** The backend uses the signed-in user's token, so RLS applies to it as well. It is a safety net behind the backend's own checks.
 
@@ -121,7 +121,7 @@ One row per achievement badge a user has earned. Added by `20261124_01_user_badg
 
 The badge rules are not in the database either. The insert policy only checks that the row is yours, so a user could award themselves a badge with a direct insert. Badges are personal with no leaderboard, so this is accepted. Stopping it would need an admin key in the backend or the rules written in SQL.
 
-The logging rules are **not** in the database: only the current period, nothing in the future, today only before the start, and nothing after the end (see [the backend design](../backend/design.md#81-periods-and-logging)). The policies only check that the habit is yours, so a direct insert with your token could add a log for any date. The backend enforces the rules. The policies for the planned shared habit tables are in [section 8.3](#83-row-level-security).
+The logging rules are **not** in the database: only the current period, nothing in the future, today only before the start, and nothing after the end (see [the backend design](../backend/design.md#81-periods-and-logging)). The policies only check that the habit is yours, so a direct insert with your token could add a log for any date. The backend enforces the rules. The policies for the shared habit tables are in [section 8.3](#83-row-level-security).
 
 ### 3.2 Column grants
 
@@ -149,7 +149,7 @@ Re-run the revokes whenever a new table is added.
 
 `security definer` means a function runs with its owner's permissions, so it can do what the caller cannot. Always pair it with a fixed `search_path`.
 
-The planned functions for shared habits are in [section 8.4](#84-functions-and-triggers).
+The implemented functions for shared habits are in [section 8.4](#84-functions-and-triggers).
 
 ---
 
@@ -168,9 +168,9 @@ The planned functions for shared habits are in [section 8.4](#84-functions-and-t
 
 | Decision | Why |
 | --- | --- |
-| Shared habits are separate tables, not a flag on `habits` (planned) | Personal habits, their policies and the code already built stay untouched |
-| Shared habit logs have no foreign key to the members table (planned) | Leaving removes the membership but keeps past logs, and a cascade would delete them |
-| Shared habit access goes through `security definer` functions (planned) | Everything runs as the signed-in user with no admin key, so a non-member cannot join or read other members' data any other way |
+| Shared habits are separate tables, not a flag on `habits` | Personal habits, their policies and the code already built stay untouched |
+| Shared habit logs have no foreign key to the members table | Leaving removes the membership but keeps past logs, and a cascade would delete them |
+| Shared habit access goes through `security definer` functions | Everything runs as the signed-in user with no admin key, so a non-member cannot join or read other members' data any other way |
 | Table is `profiles`, not `users` | Avoids confusion with `auth.users` |
 | Profile row is created by a trigger, not an insert policy | Works for every sign-in method with no frontend code |
 | No `habits` column can be updated, enforced with column grants | Accountability comes before flexibility: a habit is a commitment. RLS can't restrict columns, and a grant is an allow-list |
@@ -193,9 +193,9 @@ The planned functions for shared habits are in [section 8.4](#84-functions-and-t
 
 ---
 
-## 8. Shared habits (planned)
+## 8. Shared habits
 
-A design that has not been built or run on Supabase yet. For what a shared habit is, see [design.md](../design.md#5-shared-habits-planned). For the rules behind the group numbers, see [the backend design](../backend/design.md#66-shared-habits-planned).
+The shared tables, RLS policies, RPCs and triggers are implemented in `supabase/migrations/`, with backend HTTP tests and local database checks. This describes the shipped implementation; live migration verification is recorded separately in [DATABASE_MIGRATIONS.md](../dev/DATABASE_MIGRATIONS.md). For what a shared habit is, see [design.md](../design.md#5-shared-habits). For the rules behind the group numbers, see [the backend design](../backend/design.md#66-shared-habits).
 
 ```mermaid
 erDiagram
@@ -236,8 +236,8 @@ The goal columns copy `habits`, with the same limits, so the backend's calculati
 | `num_periods` | int | 1 to 52, **not null**. A shared habit always has an end |
 | `start_date` | date | Required |
 | `join_by` | date | Required. Must be on or before `start_date` |
-| `max_members` | int | Required. At least 2 and at most the system maximum (proposed 50) |
-| `join_code` | text | Unique. Defaults to 32 random characters. **Null means joining is closed.** The owner regenerates it by setting a new value |
+| `max_members` | int | Required. At least 2 and at most 50 |
+| `join_code` | text | Unique. Defaults to 32 random hexadecimal characters. **Null means joining is closed.** The owner regenerates it by setting a new value |
 | `management_locked` | boolean | Set by the membership deletion trigger when a member who has reached the start departs; not directly editable by authenticated users |
 | `created_at` | timestamptz | Defaults to now |
 
@@ -333,20 +333,23 @@ The owner cannot leave: the membership deletion RPC rejects it. Migration `20261
 
 Then the user is deleted as before. The `on delete restrict` on `owner_id` is a backstop: if a path skipped the step, the delete fails and nothing is lost. A member who deletes their account loses their own membership and logs, so the group's average changes, as when someone leaves.
 
-### 8.6 Migration plan
+### 8.6 Implemented migrations
 
-One file per concern, named `<date>_<number>_<name>.sql` and written to be re-run:
+The implementation is split across re-runnable migration files:
 
-1. The tables, indexes and checks.
-2. RLS, policies and column grants, with `is_shared_habit_member`.
-3. The functions and triggers.
-4. The new `delete_my_account()`.
+- `20261117_01_shared_habit_tables.sql`: tables, indexes and constraints.
+- `20261117_02_shared_habit_policies.sql`: RLS, column grants and the membership helper.
+- `20261117_03_shared_habit_functions.sql`: preview/join, member summaries and counts, ownership and member operations.
+- `20261117_04_delete_account_shared_habits.sql`: account deletion transfers or removes owned groups.
+- `20261119_01_serialize_shared_membership.sql`: serializes membership, transfer and account deletion on habit locks.
+- `20261120_01_shared_habit_management.sql`: guarded editing and invite management, start locks, and matching preview/join boundaries.
 
-Test each with two or more throwaway users, as in section 5.
+Local checks are in `supabase/tests/` and `backend/scripts/shared-habit-*.mjs`. They are distinct from verifying which migrations a live project has applied; use [DATABASE_MIGRATIONS.md](../dev/DATABASE_MIGRATIONS.md) for that audit.
 
-### 8.7 Open items
+### 8.7 Current decisions and limits
 
-- Whether leaving deletes the member row (proposed) or keeps it with a `left_at` column, which a later "badges for everyone who finished" would need.
-- The system maximum for `max_members` (proposed 50).
-- Rate limiting wrong codes. Postgres cannot do it, so it belongs to the backend.
-- The row limit on the member logs function, if a group's logs get large.
+- Leaving deletes the membership row and retains past logs. Only current members contribute to group averages and can access the habit.
+- The system member cap is 50, including the owner.
+- Express limits invite attempts per authenticated user; the process-local limiter is not shared across replicas or enforced for direct RPC calls.
+- The backend pages through daily counts returned by the member-log RPC. Aggregate reads still scale with accessible logs.
+- The member-log RPC is directly callable by authenticated members and exposes daily dates/counts. Express hides other members' dates, but the stronger database privacy guarantee needs a follow-up; see [backend limitations](../backend/design.md#66-shared-habits).

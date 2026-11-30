@@ -3,6 +3,7 @@
 import { useRef, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { useBadgeNotifier } from "@/components/BadgeNotifier"
 import { ApiError } from "@/lib/api"
 import { formatDate } from "@/lib/goal"
@@ -14,6 +15,7 @@ export interface LoggingNotice {
   message: string
   error?: boolean
   undo?: () => void
+  retry?: () => void
 }
 
 /** What a save changed in the caller's own logs, so the shared page can show it before the refetch lands. */
@@ -92,7 +94,7 @@ export function useHabitLogging(habitId: string, today: string | undefined, shar
       await removeRemote(logId)
       setNotice({ message: "Activity removed." })
     } catch {
-      setNotice({ message: "Couldn't undo activity. Try again in a moment.", error: true })
+      setNotice({ message: "Couldn't undo activity. Try again in a moment.", error: true, retry: () => { void undo(logId) } })
     } finally { writing.current = false; setBusy(false) }
   }
 
@@ -131,6 +133,7 @@ export function useHabitLogging(habitId: string, today: string | undefined, shar
           ? "Your session expired. Sign in again to log activity."
           : "Couldn't log activity. Check your connection and try again.",
         error: true,
+        retry: error instanceof ApiError && error.status === 401 ? undefined : () => { void logToday() },
       })
     } finally { writing.current = false; setBusy(false) }
   }
@@ -160,10 +163,11 @@ export function useHabitLogging(habitId: string, today: string | undefined, shar
           ? "Your session expired. Sign in again to change your activity."
           : "Couldn't remove the activity. Check your connection and try again.",
         error: true,
+        retry: error instanceof ApiError && error.status === 401 ? undefined : () => { void removeLog(logId).catch(() => undefined) },
       })
       throw error
     } finally { writing.current = false; setBusy(false) }
   }
 
-  return { busy, notice, noticeId, dismiss: () => setNotice(null), logToday, logOn, removeLog }
+  return { feedback: <RequestFeedback pending={busy} label="Saving your activity…" />, busy, notice, noticeId, dismiss: () => setNotice(null), logToday, logOn, removeLog }
 }

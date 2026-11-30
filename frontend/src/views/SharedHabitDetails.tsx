@@ -88,9 +88,12 @@ function SharedHabitContent({ habit, userId, refreshFailed }: { habit: SharedHab
     </div>
     <SharedHabitActions habit={habit} userId={userId} busy={logging.busy} />
     <LogDayDialog habit={logDateOpen ? own : null} today={today} onSave={logging.logOn} onClose={() => setLogDateOpen(false)} />
+    {logging.feedback}
     {logging.notice && <Toast key={logging.noticeId} message={logging.notice.message}
       variant={logging.notice.error ? "error" : "success"} onDismiss={logging.dismiss}
-      action={!logging.busy && logging.notice.undo ? { label: "Undo", onClick: logging.notice.undo } : undefined} />}
+      duration={logging.notice.error ? 30_000 : 5000}
+        action={!logging.busy && logging.notice.retry ? { label: "Retry", onClick: logging.notice.retry }
+          : !logging.busy && logging.notice.undo ? { label: "Undo", onClick: logging.notice.undo } : undefined} />}
   </>
 }
 

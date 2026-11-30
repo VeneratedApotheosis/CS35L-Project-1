@@ -6,6 +6,7 @@ import { UserRound } from "lucide-react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 import { useBadgeNotifier } from "@/components/BadgeNotifier"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { ApiError } from "@/lib/api"
 import { profileKeys, profileWithToday, updateDisplayName, type Profile } from "@/lib/profile"
@@ -84,9 +85,10 @@ export function ProfileDetails({ profile }: { profile: Profile }) {
             : "Couldn't save your display name. Check your connection and try again."}</p>
         {unauthorized && <Button className="self-start" onClick={() => void signOut()}>Sign in again</Button>}
       </div>}
+      <RequestFeedback pending={save.isPending} label="Saving your display name…" />
       {save.isSuccess && <p role="status">Display name saved.</p>}
       <Button type="submit" className="self-start" disabled={!user || save.isPending || unauthorized}>
-        {save.isPending ? "Saving display name…" : "Save display name"}
+        {save.isPending ? "Saving display name…" : save.isError && !unauthorized ? "Retry" : "Save display name"}
       </Button>
     </form>
   </div>

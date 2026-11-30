@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 import { ProfileSetup } from "@/auth/ProfileSetup"
 import { AppShell } from "@/components/AppShell"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { ApiError } from "@/lib/api"
@@ -96,6 +97,7 @@ function InvitePreview({ code, userId }: { code: string; userId: string }) {
 
   const error = join.error ?? preview.error
   const failure = error ? inviteError(error) : null
+  const previewUnavailable = preview.error instanceof ApiError && [401, 403, 404].includes(preview.error.status)
   const habit = preview.data
   return (
     <main className="stack-lg" style={{ maxWidth: "42rem", margin: "0 auto", padding: "var(--page-padding) var(--page-margin)" }}>
@@ -107,6 +109,7 @@ function InvitePreview({ code, userId }: { code: string; userId: string }) {
           <Link href={sharedHabitHref(joinedId)} className="button button--primary button--md self-start">View shared habit</Link>
         </Card>
       ) : <>
+        <RequestFeedback pending={join.isPending} label="Joining this habit…" />
         {preview.isPending && <p role="status">Loading invite…</p>}
         {failure && <div className="stack-sm" role="alert">
           <p>{failure.message}</p>
@@ -115,7 +118,7 @@ function InvitePreview({ code, userId }: { code: string; userId: string }) {
             : failure.retry && <Button className="self-start" disabled={preview.isFetching || join.isPending}
                 onClick={() => { join.reset(); void preview.refetch() }}>Try again</Button>}
         </div>}
-        {habit && !preview.error && <Card className="stack-md">
+        {habit && !previewUnavailable && <Card className="stack-md">
           <h2 className="text-h2">{habit.name}</h2>
           <p>{goalSentence({ name: habit.name, targetCount: habit.target_count,
             intervalCount: habit.interval_count, intervalUnit: habit.interval_unit, numPeriods: habit.num_periods })}</p>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { QueryProvider } from "@/lib/QueryProvider"
 import CreateHabit from "./CreateHabit"
@@ -13,7 +13,7 @@ vi.mock("@/auth/useAuth", () => ({ useAuth: () => ({ user: { id: "user-a" } }) }
 vi.mock("@/lib/useProfile", () => ({ useProfile: () => ({ data: { today: mocks.today, timezone: "Pacific/Kiritimati" } }) }))
 vi.mock("@/lib/supabase", () => ({ supabase: { auth: { getSession: mocks.getSession } } }))
 vi.mock("@/pottedPlant/plants/plantTypes", () => {
-  const plant = { id: "pothos", label: "Pothos", blurb: "A leafy plant", Preview: () => null }
+  const plant = { id: "pothos", label: "Pothos", blurb: "A leafy plant", Preview: ({ stage, wilt }: { stage: number; wilt: number }) => <svg data-testid="create-plant" data-stage={stage} data-wilt={wilt} /> }
   return { DEFAULT_PLANT_TYPE: "pothos", PLANT_TYPES: [plant], plantTypeById: () => plant }
 })
 
@@ -352,7 +352,7 @@ describe("create shared habit (#274)", () => {
     setup()
     review()
     create()
-    expect((await screen.findByRole("status")).textContent).toContain("Your habit was saved, but no invite link was returned")
+    expect(await screen.findByText("Your habit was saved, but no invite link was returned.")).toBeTruthy()
     expect(screen.queryByRole("button", { name: "Create habit" })).toBeNull()
     expect(screen.queryByRole("button", { name: "Copy invite link" })).toBeNull()
   })
@@ -364,5 +364,50 @@ describe("create shared habit (#274)", () => {
     create()
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/login"))
     expect(screen.queryByLabelText("Invite link")).toBeNull()
+  })
+})
+
+
+describe("Create habit redesign (#356)", () => {
+  it("groups setup into named cards and starts the selected plant as a healthy sprout", () => {
+    setup(false)
+    for (const name of ["1 Name your habit", "2 Set your rhythm", "3 Choose your company"]) expect(screen.getByRole("region", { name })).toBeTruthy()
+    const preview = screen.getByTestId("create-plant")
+    expect(preview.getAttribute("data-stage")).toBe("1")
+    expect(preview.getAttribute("data-wilt")).toBe("0")
+    expect(screen.getByRole("complementary", { name: "Plant" })).toBeTruthy()
+    expect(document.querySelector(".create-grid")!.firstElementChild?.tagName).toBe("ASIDE")
+  })
+  it("keeps entered fields when moving back from review", () => {
+    setup()
+    change("Description (optional)", "Read a chapter")
+    change("Max members", "6")
+    review()
+    fireEvent.click(screen.getByRole("button", { name: "Back" }))
+    expect(field("Name").value).toBe("Read")
+    expect(field("Description (optional)").value).toBe("Read a chapter")
+    expect(field("Max members").value).toBe("6")
+    expect(field("Number of periods").value).toBe("4")
+  })
+})
+
+describe("creating during slow requests (#358)", () => {
+  it("blocks duplicate saves, keeps the review visible, and explains a five-second wait", async () => {
+    setup(false)
+    review()
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] })
+    let resolve!: (response: Response) => void
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((done) => { resolve = done }))
+    create()
+    await act(async () => {})
+    const pending = screen.getByRole("button", { name: "Creating…" }) as HTMLButtonElement
+    expect(pending.disabled).toBe(true)
+    fireEvent.click(pending)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+    expect(screen.getByText(/taking longer than usual/)).toBeTruthy()
+    expect(screen.getByText(/Read 1 time/)).toBeTruthy()
+    await act(async () => { resolve(json(saved)) })
+    expect(mocks.replace).toHaveBeenCalledWith("/")
   })
 })

@@ -71,7 +71,7 @@ A rule lives in one place: business rules are here, not copied into the frontend
 - **Client.** A per-request Supabase client built with the publishable key and the user's token, so RLS applies.
 - **No admin client.** The secret key is not used. One would be added only for a real job with no user, such as a scheduled task, and each use would need a comment saying why RLS can't be used.
 - **Delete account** is a database function (`delete_my_account`), called as the user.
-- **Shared habits** need a few `security definer` database functions (join, member names, member log dates), because a non-member cannot read a habit and a member cannot read other members' logs under RLS. The backend still calls them as the user. See [the database design](../database/design.md#8-shared-habits-planned).
+- **Shared habits** need a few `security definer` database functions (join, member names, member log dates), because a non-member cannot read a habit and a member cannot read other members' logs under RLS. The backend still calls them as the user. See [the database design](../database/design.md#8-shared-habits).
 - **Edge functions** are on hold.
 - **Only `lib/supabase.ts` creates clients.**
 
@@ -239,7 +239,7 @@ metadata in batches, then loads logs only for the requested page.
 
 ### 6.6 Shared habits
 
-Create, list and detail (#268), invite preview and joining (#269), logging (#270), leave, removal and transfer (#271), and editing, invite management and deletion (#272) are built. All routes need a token and return the error shape in section 7. The tables and functions behind them are in [the database design](../database/design.md#8-shared-habits-planned), and the group rules are in [8.11](#811-shared-habits).
+Create, list and detail (#268), invite preview and joining (#269), logging (#270), leave, removal and transfer (#271), and editing, invite management and deletion (#272) are built. All routes need a token and return the error shape in section 7. The tables and functions behind them are in [the database design](../database/design.md#8-shared-habits), and the group rules are in [8.11](#811-shared-habits).
 
 | Route | Purpose |
 | --- | --- |
@@ -492,7 +492,7 @@ The rules for the group numbers. Each member's own numbers use sections 8.2 to 8
 - **Group progress** is the average of the members' overall progress, each already capped at 100%. A member who never logs counts as 0. The growth stage uses the thresholds in 8.7.
 - **Group health** is the average of the members' health rates (met periods over completed periods, over the last four), turned into a state with the thresholds in 8.8. The three labels are not averaged.
 - **Leaving.** A member who leaves drops out of the averages and their past logs are kept, so the stage can rise or fall when someone leaves.
-- **Completion.** The habit expires when the group's `today` reaches the end date. Each member gets their own badge from their own progress and consistency (8.9). Group badges are not decided yet.
+- **Completion.** The habit expires when the group's `today` reaches the end date. Each member gets their own badge from their own progress and consistency (8.9). The group has no badge.
 - **Visibility.** Members see names and progress summaries. The exact log dates of other members are used for the calculation and never returned by Express. Direct RPC access currently violates the stronger intended privacy guarantee; see section 6.6.
 
 ### 8.12 Achievement badges

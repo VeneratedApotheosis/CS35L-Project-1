@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 import { ArrowLeft, Dices } from "lucide-react"
 import { useBadgeNotifier } from "@/components/BadgeNotifier"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { ApiError } from "@/lib/api"
@@ -107,7 +108,7 @@ export default function CreateHabit() {
     (inviteError.status === 404 ||
       (inviteError.status === 400 && inviteError.code === "shared_habit_join_ended") ||
       (inviteError.status === 409 && inviteError.code === "shared_habit_full"))
-  const inviteAvailable = !inviteEndedLocally && !invitePreview.isFetching &&
+  const inviteAvailable = !inviteEndedLocally &&
     !invitePreview.isError && !!invitePreview.data && invitePreview.data.places_left > 0
 
   // Only a date other than today is sent. Otherwise the backend picks today in
@@ -211,6 +212,7 @@ export default function CreateHabit() {
 
   function handleReview(event: React.FormEvent) {
     event.preventDefault()
+    if (submittingRef.current) return
     const found = validate()
     setErrors(found)
     if (Object.keys(found).length === 0) {
@@ -290,38 +292,75 @@ export default function CreateHabit() {
   }
 
   return (
-    <main>
-      <Button
-        variant="ghost"
-        size="sm"
-        icon={ArrowLeft}
-        onClick={() => router.push("/")}
-      >
-        Garden
-      </Button>
-
-      <h1
-        className="text-display"
-        style={{ margin: "var(--space-4) 0 var(--space-6)" }}
-      >
-        Create a habit
-      </h1>
+    <main className="create-page">
+      <header className="habit-head">
+        <Link href="/" className="habit-head__back"><ArrowLeft size={18} aria-hidden="true" />Garden</Link>
+        <div><h1 className="habit-head__name">Create a habit</h1>
+          <p className="create-page__intro">Choose a plant, set a rhythm, and give it room to grow.</p></div>
+      </header>
 
       {step === "edit" ? (
         <form className="form" onSubmit={handleReview} noValidate>
+          <fieldset disabled={submitting} className="create-edit-fields">
           <div className="create-grid">
+          <aside className="create-grid__plant habit-card" aria-labelledby="habit-plant-label">
+            <div className="field">
+              <span className="field__label" id="habit-plant-label">
+                Plant
+              </span>
+              <div
+                className="plant-picker"
+                role="group"
+                aria-labelledby="habit-plant-label"
+              >
+                {PLANT_TYPES.map((plant) => (
+                  <Button
+                    key={plant.id}
+                    variant={plant.id === plantType ? "primary" : "secondary"}
+                    size="sm"
+                    aria-pressed={plant.id === plantType}
+                    aria-label={`${plant.label}. ${plant.blurb}`}
+                    onClick={() => setPlantType(plant.id)}
+                  >
+                    {plant.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {selected && (
+              <div className="plant-hero">
+                <div className="plant-hero__art">
+                  <selected.Preview seed={seed} stage={1} wilt={0} />
+                </div>
+              </div>
+            )}
+            <div className="plant-generate">
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={Dices}
+                onClick={() => setSeed(randomSeed())}
+              >
+                Preview another shape
+              </Button>
+            </div>
+            <p className="field__hint">A healthy sprout to start with. Your garden uses this plant type, with its own shape and pot.</p>
+          {sentence && (
+            <Card variant="muted">
+              <p className="goal-preview">{sentence}</p>
+              {endDate && (
+                <p className="goal-preview__dates">
+                  Ends {formatDate(endDate)}.
+                </p>
+              )}
+            </Card>
+          )}
+
+          </aside>
           <div className="create-grid__fields">
-          <fieldset className="field sharing-choice">
-            <legend className="field__label">Who is this habit for?</legend>
-            <label>
-              <input type="radio" name="habit-sharing" checked={!withFriends}
-                onChange={() => setWithFriends(false)} /> Just me
-            </label>
-            <label>
-              <input type="radio" name="habit-sharing" checked={withFriends}
-                onChange={() => setWithFriends(true)} /> With friends
-            </label>
-          </fieldset>
+          <section className="habit-card stack-lg" aria-labelledby="habit-about-heading">
+            <h2 id="habit-about-heading" className="create-step"><span>1</span> Name your habit</h2>
           <div className="field">
             <label className="field__label" htmlFor="habit-name">
               Name
@@ -366,6 +405,9 @@ export default function CreateHabit() {
             )}
           </div>
 
+          </section>
+          <section className="habit-card stack-lg" aria-labelledby="habit-rhythm-heading">
+            <h2 id="habit-rhythm-heading" className="create-step"><span>2</span> Set your rhythm</h2>
           <div className="field">
             <label className="field__label" htmlFor="habit-target">
               Target per period
@@ -502,6 +544,20 @@ export default function CreateHabit() {
             </div>
           </div>
 
+          </section>
+          <section className="habit-card stack-lg" aria-labelledby="habit-together-heading">
+            <h2 id="habit-together-heading" className="create-step"><span>3</span> Choose your company</h2>
+          <fieldset className="field sharing-choice">
+            <legend className="field__label">Who is this habit for?</legend>
+            <label>
+              <input type="radio" name="habit-sharing" checked={!withFriends}
+                onChange={() => setWithFriends(false)} /> Just me
+            </label>
+            <label>
+              <input type="radio" name="habit-sharing" checked={withFriends}
+                onChange={() => setWithFriends(true)} /> With friends
+            </label>
+          </fieldset>
           {withFriends && (
             <div className="field-row">
               <div className="field">
@@ -527,22 +583,11 @@ export default function CreateHabit() {
             </div>
           )}
 
-          {sentence && (
-            <Card variant="muted">
-              <p className="goal-preview">{sentence}</p>
-              {endDate && (
-                <p className="goal-preview__dates">
-                  Ends {formatDate(endDate)}.
-                </p>
-              )}
-            </Card>
-          )}
+          </section>
 
-          {submitError && (
-            <p className="form-error" role="alert">
-              {submitError}
-            </p>
-          )}
+          {submitError && <div className="stack-sm"><p className="form-error" role="alert">{submitError}</p>
+            <RequestFeedback pending={submitting} retry={() => void handleCreate()} />
+          </div>}
 
           <div className="form-actions">
             <Button type="submit" variant="primary">
@@ -558,54 +603,14 @@ export default function CreateHabit() {
           </div>
           </div>
 
-          <aside className="create-grid__plant">
-            <div className="field">
-              <span className="field__label" id="habit-plant-label">
-                Plant
-              </span>
-              <div
-                className="plant-picker"
-                role="group"
-                aria-labelledby="habit-plant-label"
-              >
-                {PLANT_TYPES.map((plant) => (
-                  <Button
-                    key={plant.id}
-                    variant={plant.id === plantType ? "primary" : "secondary"}
-                    size="sm"
-                    aria-pressed={plant.id === plantType}
-                    aria-label={`${plant.label}. ${plant.blurb}`}
-                    onClick={() => setPlantType(plant.id)}
-                  >
-                    {plant.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
 
-            {selected && (
-              <div className="plant-hero">
-                <div className="plant-hero__art">
-                  <selected.Preview seed={seed} />
-                </div>
-              </div>
-            )}
-            <div className="plant-generate">
-              <Button
-                variant="ghost"
-                size="sm"
-                icon={Dices}
-                onClick={() => setSeed(randomSeed())}
-              >
-                Generate another
-              </Button>
-            </div>
-          </aside>
           </div>
+          </fieldset>
+          <RequestFeedback pending={submitting} label="Creating your habit…" />
         </form>
       ) : step === "invite" && createdShared ? (
         <div className="form" style={{ maxWidth: "42rem" }}>
-          <Card>
+          <Card className="habit-card">
             <h2 className="text-heading">Your shared habit is ready</h2>
             <p>{createdShared.name} has been saved. You are its first member.</p>
             <p>Joining closes after {formatDate(createdShared.join_by)}, or earlier when the first member reaches the start date in their saved timezone.</p>
@@ -622,7 +627,7 @@ export default function CreateHabit() {
             ) : inviteEndedLocally || inviteUnavailable || (invitePreview.data && invitePreview.data.places_left <= 0) ? (
               <p role="status">This invitation is no longer available.</p>
             ) : invitePreview.isError ? (
-              <div role="alert"><p>Could not check the invite. Try again.</p><Button onClick={() => void invitePreview.refetch()}>Retry invite check</Button></div>
+              <div role="alert"><p>Could not check the invite. Try again.</p><Button disabled={invitePreview.isFetching} onClick={() => void invitePreview.refetch()}>{invitePreview.isFetching ? "Checking…" : "Retry invite check"}</Button></div>
             ) : (
               <p role="status">Checking invite availability…</p>
             )}
@@ -632,7 +637,7 @@ export default function CreateHabit() {
         </div>
       ) : (
         <div className="form" style={{ maxWidth: "42rem" }}>
-          <Card>
+          <Card className="habit-card">
             <p className="goal-preview">{sentence}</p>
             <dl className="confirm-summary" style={{ marginTop: "var(--space-4)" }}>
               <div>
@@ -663,12 +668,11 @@ export default function CreateHabit() {
               : "Goal, period, and duration can't be changed after you create the habit. To fix a mistake, delete the habit and create it again."}
           </p>
 
-          {submitError && (
-            <p className="form-error" role="alert">
-              {submitError}
-            </p>
-          )}
+          {submitError && <div className="stack-sm"><p className="form-error" role="alert">{submitError}</p>
+            <RequestFeedback pending={submitting} retry={() => void handleCreate()} />
+          </div>}
 
+          <RequestFeedback pending={submitting} label="Creating your habit…" />
           <div className="form-actions">
             <Button
               type="button"

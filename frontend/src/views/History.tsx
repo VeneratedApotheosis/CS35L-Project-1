@@ -5,6 +5,7 @@ import { useMemo } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { ApiError } from "@/lib/api"
@@ -105,7 +106,8 @@ export default function History() {
       </header>
       <LookBackTabs current="/history" />
 
-      {query.isError && (
+      <RequestFeedback pending={query.isFetchingNextPage} label="Loading more history…" retry={query.isFetchNextPageError ? () => { void query.fetchNextPage() } : undefined} />
+      {query.isError && (!query.data || unauthorized) && (
         <Card className="stack-md">
           <div role="alert" className="stack-sm">
             <h2 className="text-h3">{unauthorized ? "Sign in to see your history" : "Couldn't load your history"}</h2>
@@ -123,11 +125,15 @@ export default function History() {
         </Card>
       )}
 
+      {query.isError && query.data && !unauthorized && !query.isFetchNextPageError && <div className="stack-sm">
+        <p role="alert" className="text-body-sm">Couldn&apos;t refresh. Your last saved history is still shown.</p>
+        <Button variant="secondary" className="self-start" disabled={query.isFetching} onClick={() => void query.refetch()}>Retry</Button>
+      </div>}
       {query.isPending && !query.isError && (
         <p role="status" className="text-body text-secondary">Loading your history…</p>
       )}
 
-      {summary && summary.finished === 0 && (
+      {!unauthorized && summary && summary.finished === 0 && (
         <Card className="stack-md">
           <h2 className="text-h3">No finished habits yet</h2>
           <p className="text-body text-secondary">
@@ -138,7 +144,7 @@ export default function History() {
         </Card>
       )}
 
-      {summary && summary.finished > 0 && (
+      {!unauthorized && summary && summary.finished > 0 && (
         <>
           <Summary summary={summary} />
 

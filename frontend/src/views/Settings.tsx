@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
 import { ApiError } from "@/lib/api"
@@ -95,9 +96,10 @@ export default function Settings() {
                 {unauthorized && <Button className="self-start" onClick={() => void signOut()}>Sign in again</Button>}
               </div>
             )}
+            <RequestFeedback pending={save.isPending} label="Saving your timezone…" />
             {save.isSuccess && <p role="status" className="text-body">Timezone saved.</p>}
             <Button type="submit" className="self-start" disabled={save.isPending || unauthorized}>
-              {save.isPending ? "Saving…" : "Save timezone"}
+              {save.isPending ? "Saving…" : save.isError && !unauthorized ? "Retry" : "Save timezone"}
             </Button>
           </form>
         </Card>

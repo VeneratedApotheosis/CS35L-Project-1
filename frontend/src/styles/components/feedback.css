@@ -137,3 +137,7 @@
 @media (prefers-reduced-motion: reduce) {
   .modal[open], .toast { animation: none; }
 }
+/* Action feedback is static: slow servers need clear text, not extra motion. */
+.request-feedback { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-secondary); color: var(--color-text); font-size: var(--font-size-sm); }
+.request-feedback p { margin: 0; }
+.request-feedback p + p { margin-top: var(--space-2); color: var(--color-text-secondary); }

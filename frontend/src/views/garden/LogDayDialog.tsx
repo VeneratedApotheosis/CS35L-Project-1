@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
+import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Modal } from "@/components/Modal"
 import { ApiError } from "@/lib/api"
@@ -90,10 +91,11 @@ export function LogDayDialog({ habit, today, onSave, onClose }: LogDayDialogProp
             footer={date ? `Selected ${formatDate(date)}` : "Choose a day to log."}
           /></div>}
         </div>
+        <RequestFeedback pending={saving} label="Saving your activity…" />
         {error && <p role="alert" className="form-error">{error}</p>}
         <div className="flex flex-wrap justify-end gap-3">
           <Button variant="secondary" onClick={close} disabled={saving}>Cancel</Button>
-          <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Log activity"}</Button>
+          <Button type="submit" disabled={saving}>{saving ? "Saving…" : error ? "Retry" : "Log activity"}</Button>
         </div>
       </form>
     </Modal>

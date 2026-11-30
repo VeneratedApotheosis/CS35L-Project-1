@@ -30,7 +30,7 @@ export default function Dashboard() {
         <h1 className="text-h1">Dashboard</h1>
       </header>
 
-      {query.isError && (
+      {query.isError && (!query.data || unauthorized) && (
         <Card className="stack-md">
           <div role="alert" className="stack-sm">
             <h2 className="text-h3">{unauthorized ? "Sign in to see your dashboard" : "Couldn't load your dashboard"}</h2>
@@ -48,11 +48,16 @@ export default function Dashboard() {
         </Card>
       )}
 
+      {query.isError && query.data && !unauthorized && <div className="stack-sm">
+        <p role="alert" className="text-body-sm">Couldn&apos;t refresh. Your last saved values are still shown.</p>
+        <Button variant="secondary" className="self-start" disabled={query.isFetching} onClick={() => void query.refetch()}>Retry</Button>
+      </div>}
+
       {query.isPending && (
         <p role="status" className="text-body text-secondary">Loading your dashboard…</p>
       )}
 
-      {data && (
+      {data && !unauthorized && (
         <DashboardView data={data} today={profile.data?.today ?? ""} loggingDisabled={busy}
           onLogToday={(id) => { void logToday(id) }} />
       )}

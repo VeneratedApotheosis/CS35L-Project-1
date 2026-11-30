@@ -35,7 +35,7 @@ export default function Badges() {
       </header>
       <LookBackTabs current="/badges" />
 
-      {query.isError && (
+      {query.isError && (!query.data || unauthorized) && (
         <Card className="stack-md">
           <div role="alert" className="stack-sm">
             <h2 className="text-h3">{unauthorized ? "Sign in to see your badges" : "Couldn't load your badges"}</h2>
@@ -53,11 +53,16 @@ export default function Badges() {
         </Card>
       )}
 
+      {query.isError && query.data && !unauthorized && <div className="stack-sm">
+        <p role="alert" className="text-body-sm">Couldn&apos;t refresh. Your last saved values are still shown.</p>
+        <Button variant="secondary" className="self-start" disabled={query.isFetching} onClick={() => void query.refetch()}>Retry</Button>
+      </div>}
+
       {query.isPending && !query.isError && (
         <p role="status" className="text-body text-secondary">Loading your badges…</p>
       )}
 
-      {groups && <BadgeCollection groups={groups} />}
+      {groups && !unauthorized && <BadgeCollection groups={groups} />}
     </main>
   )
 }
