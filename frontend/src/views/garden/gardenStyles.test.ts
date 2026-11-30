@@ -2,6 +2,21 @@ import { readFileSync } from "node:fs"
 import postcss from "postcss"
 import { describe, expect, it } from "vitest"
 
+it("lets the shelf measurement shrink to the phone section's available width", () => {
+  const css = postcss.parse(readFileSync("src/styles/components/garden.css", "utf8"))
+  const constrained = new Set<string>()
+  css.walkAtRules("media", (media) => {
+    if (media.params !== "(--phone)") return
+    media.walkRules((rule) => {
+      rule.walkDecls("grid-template-columns", (decl) => {
+        if (decl.value === "minmax(0, 1fr)") rule.selectors.forEach((selector) => constrained.add(selector))
+      })
+    })
+  })
+  expect(constrained.has(".garden-section")).toBe(true)
+  expect(constrained.has(".garden-section__body")).toBe(true)
+})
+
 // A touch device can be wider than a phone. Keep the sheet and the hiding of the hover card in the
 // same media rule so a hover card and a sheet cannot appear together.
 describe("garden touch sheet styles", () => {
