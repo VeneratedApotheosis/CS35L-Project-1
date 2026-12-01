@@ -100,6 +100,10 @@ one under Issues in the PR. Everything else follows the steps above.
   - `frontend/`: React app (React + TBD)
   - `backend/`: Node.js server (Node.js + TBD)
 - **Database and auth:** Supabase.
+- **Line endings:** `.gitattributes` sets LF in the repo and in checkouts, so you
+  do not need to change `core.autocrlf`. On an old clone that shows many modified
+  files, run `git add --renormalize .` (or delete the clone and clone again).
+  Backend `.prettierrc.json` uses `endOfLine: auto`, so Prettier accepts either.
 
 ---
 
