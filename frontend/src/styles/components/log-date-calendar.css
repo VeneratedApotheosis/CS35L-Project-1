@@ -40,7 +40,17 @@
 .log-date-calendar .rdp-day_button:focus-visible,
 .log-date-calendar .rdp-button_previous:focus-visible,
 .log-date-calendar .rdp-button_next:focus-visible { outline: var(--line-medium) solid var(--color-focus); outline-offset: calc(-1 * var(--focus-offset)); }
-.log-date-calendar .rdp-selected .rdp-day_button { background: var(--color-primary); color: var(--color-primary-text); border-color: transparent; }
+.log-date-calendar .rdp-selected .rdp-day_button {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  border-color: transparent;
+  animation: calendar-select 200ms ease-out;
+}
+@keyframes calendar-select {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
 .log-date-calendar .rdp-today:not(.rdp-selected) .rdp-day_button { border: var(--line-medium) solid var(--color-link); }
 .log-date-calendar .rdp-disabled { color: var(--color-text-muted); }
 .log-date-calendar .rdp-footer {

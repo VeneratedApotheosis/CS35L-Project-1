@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent, type MouseEvent } from "react"
 
 /** Keep ordinary clicks intact; consume the click generated after a completed hold. */
-export function useHoldToLog(action?: () => void, duration = 1000) {
+export function useHoldToLog(action?: () => void, duration = 400) {
   const [holding, setHolding] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const origin = useRef<{ x: number; y: number } | null>(null)

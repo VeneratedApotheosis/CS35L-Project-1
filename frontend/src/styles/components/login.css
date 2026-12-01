@@ -73,6 +73,18 @@
   font-weight: 700;
 }
 
+.login__error--shake {
+  animation: login-shake 300ms ease-out;
+}
+
+@keyframes login-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
 /* The wall: sage plaster with the shelves drawn on it. The picture is placed from the middle and keeps its pixel size. */
 .wall {
   grid-area: wall;
