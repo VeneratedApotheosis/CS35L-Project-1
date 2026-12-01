@@ -111,7 +111,10 @@ describe("PATCH /me", () => {
 
 describe("DELETE /me", () => {
   it("deletes the account through delete_my_account and returns 204", async () => {
-    fakeSupabase.setResult("delete_my_account", "select", { data: null, error: null });
+    fakeSupabase.setResult("delete_my_account", "select", {
+      data: null,
+      error: null,
+    });
 
     const res = await request(app).delete("/me").set("Authorization", auth);
 

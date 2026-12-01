@@ -46,7 +46,7 @@ Read this file to understand why we use this process, how the pieces fit togethe
 - **GitHub Project board:** use this to view and manage the ticketing system. See status and who has what.
 - **Contribution:** how code gets into `main`. Open issues, make branches and PRs, follow the naming rules.
 - **Commit conventions:** one format for PR titles and commits, so history is readable.
-- **Repo rules and automation:** guardrails that run on their own. Branch protection, squash-only merging, auto-closing issues, the PR title check.
+- **Repo rules and automation:** guardrails that run on their own. Branch protection, squash-only merging, auto-closing issues, the PR title check, CI (lint, typecheck, tests and build, see [CONTRIBUTOR.md](CONTRIBUTOR.md)).
 - **Support docs:** [UNDOING.md](UNDOING.md) and [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for mistakes, [ONBOARDING.md](ONBOARDING.md) for setup, `project/plan.md` for what we're building.
 
 ---

@@ -21,7 +21,9 @@ describe("FRONTEND_ORIGIN", () => {
   });
 
   it("drops a trailing slash, which would never match a browser's origin", () => {
-    expect(originFor("http://localhost:5173/")).toEqual(["http://localhost:5173"]);
+    expect(originFor("http://localhost:5173/")).toEqual([
+      "http://localhost:5173",
+    ]);
   });
 
   it("drops several trailing slashes and surrounding spaces", () => {
