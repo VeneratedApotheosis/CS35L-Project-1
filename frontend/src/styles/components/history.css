@@ -75,6 +75,8 @@
 
 /* Phones: the plant, name and level, then the four numbers in a 2 x 2 grid. */
 @media (--phone) {
+  .look-back-tabs__link, .habit-finishes__more { min-height: var(--touch-target); }
+  .habit-finishes__more { display: inline-flex; align-items: center; align-self: flex-start; }
   .history-row__link { grid-template-columns: 3rem minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
   .history-row__plant { width: 3rem; height: 3rem; }
   .history-row__stats { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); }

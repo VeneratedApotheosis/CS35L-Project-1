@@ -100,6 +100,10 @@
 .dashboard-activity__day[data-level="4"] { background: var(--color-link); }
 .dashboard-activity__day--future { background: none; border: var(--line-thin) dashed var(--color-border); }
 .dashboard-activity__day[data-today] { outline: var(--line-medium) solid var(--color-text); outline-offset: var(--line-thin); }
+button.dashboard-activity__day { padding: 0; border: 0; cursor: pointer; }
+.dashboard-activity__day[aria-pressed="true"] { outline: var(--line-medium) solid var(--color-link); outline-offset: var(--line-medium); }
+.dashboard-activity__day:focus-visible { outline: var(--line-medium) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.dashboard-activity__readout { display: none; margin: var(--space-2) 0 0; min-height: 1.5em; }
 .dashboard-activity__legend { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); color: var(--color-text-secondary); }
 .dashboard-activity__legend .dashboard-activity__day { width: 0.75rem; height: 0.75rem; border-radius: 0.2rem; }
 .dashboard-activity__calendar { display: flex; flex-direction: column; align-items: flex-end; }
@@ -225,7 +229,18 @@
   /* One column, and the habit list under the ring. Here, after the rules they change. */
   .dashboard-hero { grid-template-columns: minmax(0, 1fr); }
   .dashboard-goals { flex-wrap: wrap; justify-content: center; }
-  .dashboard-goals__scroll { flex-basis: 100%; }
+  /* The habit list shows in full: a scroller inside the page scrolls would trap a touch. */
+  .dashboard-goals__scroll { flex-basis: 100%; max-height: none; overflow-y: visible; padding-right: 0; }
+  .dashboard-goal { padding-block: 0; }
+  .dashboard-goal__name { display: block; line-height: var(--touch-target); }
+  .dashboard-stat__note .garden-link {
+    display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: top;
+    line-height: var(--touch-target);
+  }
+  /* The heat-map: 1.5rem days to tap, and the chosen day's count written under the chart. */
+  .dashboard-activity__day { width: 1.5rem; height: 1.5rem; }
+  .dashboard-activity__legend .dashboard-activity__day { width: 0.75rem; height: 0.75rem; }
+  .dashboard-activity__readout { display: block; }
   /* The numbers as rows: the label on the left, the number on the right, a thin line between. */
   .dashboard-activity__stats { grid-template-columns: minmax(0, 1fr); }
   .dashboard-activity__main { text-align: left; }
