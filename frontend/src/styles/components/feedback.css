@@ -137,8 +137,26 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes feedback-exit {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes toast-exit {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(0.5rem); }
+}
+
+.modal[data-closing] {
+  animation: feedback-exit var(--transition-fast) ease-in forwards;
+}
+
+.toast[data-exiting] {
+  animation: toast-exit var(--transition-fast) ease-in forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .modal[open], .toast, .toast__spinner { animation: none; }
+  .modal[open], .modal[data-closing], .toast, .toast[data-exiting], .toast__spinner { animation: none; }
 }
 /* Action feedback is static: slow servers need clear text, not extra motion. */
 .request-feedback { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-surface-secondary); color: var(--color-text); font-size: var(--font-size-sm); }

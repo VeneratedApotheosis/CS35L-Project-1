@@ -13,19 +13,19 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 
-it("preserves short taps and logs once after one second without opening details", () => {
+it("preserves short taps and logs once after hold duration without opening details", () => {
   const log = vi.fn(), open = vi.fn()
   render(<Example log={log} open={open} />)
   const plant = screen.getByRole("button")
   fireEvent.pointerDown(plant, { button: 0 })
-  act(() => vi.advanceTimersByTime(500))
+  act(() => vi.advanceTimersByTime(300))
   fireEvent.pointerUp(plant)
   fireEvent.click(plant, { detail: 1 })
   expect(log).not.toHaveBeenCalled()
   expect(open).toHaveBeenCalledTimes(1)
   fireEvent.pointerDown(plant, { button: 0 })
   expect(plant.textContent).toBe("Holding")
-  act(() => vi.advanceTimersByTime(2000))
+  act(() => vi.advanceTimersByTime(500))
   fireEvent.pointerUp(plant)
   fireEvent.click(plant, { detail: 1 })
   expect(log).toHaveBeenCalledTimes(1)

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
 import { LoaderCircle, X } from "lucide-react"
 import { Button } from "./Button"
@@ -72,9 +72,32 @@ const getServerStack = () => null
 /** Mount a fresh Toast (or change its key) for each new notification. */
 export function Toast({ message, onDismiss, variant = "success", duration = 5000, action, className, loading = false }: ToastProps) {
   const stack = useSyncExternalStore(subscribeStack, getStack, getServerStack)
-  const dismissRef = useRef(onDismiss)
   const cancelTimer = useRef<() => void>(() => {})
-  useEffect(() => { dismissRef.current = onDismiss }, [onDismiss])
+  const [exiting, setExiting] = useState(false)
+  const toastRef = useRef<HTMLDivElement>(null)
+  const onDismissRef = useRef(onDismiss)
+  useEffect(() => { onDismissRef.current = onDismiss }, [onDismiss])
+
+  const dismiss = useCallback(() => {
+    cancelTimer.current()
+    // Skip animation if reduced motion is preferred or in test environment (jsdom doesn't fire animationend)
+    const el = toastRef.current
+    const skipAnimation = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+      typeof process !== "undefined" && process.env?.NODE_ENV === "test"
+    if (skipAnimation) { onDismissRef.current(); return }
+    if (!el) { onDismissRef.current(); return }
+    setExiting((prev) => {
+      if (prev) return prev
+      const done = () => onDismissRef.current()
+      el.addEventListener("animationend", done, { once: true })
+      setTimeout(done, 150) // fallback if animation event is missed
+      return true
+    })
+  }, [])
+
+  const dismissRef = useRef(dismiss)
+  useEffect(() => { dismissRef.current = dismiss }, [dismiss])
+
   useEffect(() => {
     if (loading) return
     let remaining = duration
@@ -105,10 +128,8 @@ export function Toast({ message, onDismiss, variant = "success", duration = 5000
     return () => { unsubscribe(); cancel() }
   }, [duration, loading])
 
-  const dismiss = () => { cancelTimer.current(); onDismiss() }
-
   return stack && createPortal(
-    <div className={["toast", `toast--${variant}`, className].filter(Boolean).join(" ")}>
+    <div ref={toastRef} className={["toast", `toast--${variant}`, className].filter(Boolean).join(" ")} data-exiting={exiting || undefined}>
       {loading && <LoaderCircle className="toast__spinner" size={20} aria-hidden="true" />}
       <p className="toast__message" role={variant === "error" ? "alert" : "status"} aria-atomic="true">
         {variant === "error" && <strong>Error: </strong>}{message}

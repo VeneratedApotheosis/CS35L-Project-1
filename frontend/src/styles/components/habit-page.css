@@ -13,7 +13,7 @@
   --card-radius: calc(var(--card-pad) + var(--inner-radius));
   margin: 0;
   padding: var(--card-pad);
-  border: var(--line-thin) solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  border: var(--line-thin) solid var(--color-border-soft);
   border-radius: var(--card-radius);
   background: var(--color-surface-elevated);
   box-shadow: var(--shadow-card);

@@ -10,6 +10,13 @@
   --shadow-popover: 0 0.75rem 2rem rgba(52, 47, 41, 0.16);
   --shadow-button: 0 0.25rem 0.75rem rgba(52, 47, 41, 0.12);
 
+  /* Overlay shadows: backdrops, dark-mode shadows, and drop-shadows. */
+  --shadow-overlay: rgb(0 0 0 / 0.5);
+  --shadow-overlay-light: rgb(0 0 0 / 0.45);
+  --shadow-overlay-heavy: rgb(0 0 0 / 0.7);
+  --shadow-overlay-subtle: rgb(0 0 0 / 0.2);
+  --shadow-overlay-soft: rgb(0 0 0 / 0.3);
+
   --transition-fast: 120ms ease;
   --transition-normal: 160ms ease;
   --transition-slow: 240ms ease;

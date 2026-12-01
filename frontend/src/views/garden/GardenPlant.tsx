@@ -16,13 +16,13 @@ import { ACTIONS_WIDTH, HOVER_CARD_WIDTH, safeCardLift, viewportCardOffset } fro
 import { HabitCard, daysBetween } from "./HabitCard"
 
 /** How long the pointer is held on a plant to log today, in milliseconds. */
-export const HOLD_MS = 600
+export const HOLD_MS = 400
 
 /**
  * A press that lasts longer than this, in milliseconds, is a hold and not a click: it never opens the
  * card, whether or not it was long enough to log (a finished habit cannot be logged, but is still held).
  */
-export const CLICK_MAX_MS = 400
+export const CLICK_MAX_MS = 250
 
 /** The share of the plant picture's width the plant's button covers: less than the gap between pots, so neighbours never overlap. */
 const HIT_WIDTH = 0.62
@@ -209,6 +209,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
     width: HOVER_CARD_WIDTH + extra,
     height: CARD_ABOVE_BOARD + BOARD.front * scale + CARD_BELOW_BOARD,
     "--card-w": `${HOVER_CARD_WIDTH}px`,
+    "--actions-w": `${ACTIONS_WIDTH}px`,
   } as CSSProperties
   const plantStyle = {
     left: frame.x,

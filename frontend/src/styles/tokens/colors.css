@@ -61,4 +61,7 @@
   --danger: var(--danger-red);
   --warning: var(--yellow);
   --info: var(--teal);
+
+  /* Soft border for elevated cards */
+  --color-border-soft: color-mix(in srgb, var(--color-border) 70%, transparent);
 }

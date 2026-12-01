@@ -211,7 +211,7 @@ button.dashboard-activity__day { padding: 0; border: 0; cursor: pointer; }
 /* Recently finished: the plant with its medal on the pot, then the name, the end date and the final numbers. */
 .dashboard-result { align-items: center; padding-block: var(--space-2); }
 .dashboard-result__picture { position: relative; flex-shrink: 0; }
-.dashboard-result__medal { position: absolute; right: -0.25rem; bottom: 0.1rem; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.2)); }
+.dashboard-result__medal { position: absolute; right: -0.25rem; bottom: 0.1rem; filter: drop-shadow(0 1px 1px var(--shadow-overlay-subtle)); }
 .dashboard-result__main { display: flex; flex-direction: column; gap: var(--space-1); flex: 1; min-width: 0; }
 .dashboard-result__main p { margin: 0; }
 .dashboard-result--no-badge { border-style: dashed; background: var(--color-surface-secondary); }

@@ -146,7 +146,7 @@
   aspect-ratio: 1;
   translate: -50% -39%;
   overflow: visible;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  filter: drop-shadow(0 1px 1px var(--shadow-overlay-soft));
   pointer-events: none;
   transition: transform 0.18s ease-out;
 }
@@ -183,7 +183,7 @@
   opacity: 1;
 }
 .garden-plant[data-holding="true"] .garden-plant__ring {
-  animation: garden-hold var(--hold-ms, 600ms) linear forwards;
+  animation: garden-hold var(--hold-ms, 400ms) linear forwards;
 }
 @keyframes garden-hold {
   from { --garden-hold: 0%; }
@@ -197,18 +197,21 @@
 .garden-card__surface {
   position: absolute;
   z-index: 3;
-  border: var(--line-thin) solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  border: var(--line-thin) solid var(--color-border-soft);
   border-radius: var(--card-radius);
   background: var(--color-surface-elevated);
   box-shadow: var(--shadow-card);
   pointer-events: none;
   animation: garden-card-in 0.16s ease-out;
+  transition: width 0.11s ease-in-out, left 0.11s ease-in-out;
 }
 .garden-card {
   position: absolute;
   z-index: 6;
+  overflow: clip;
   pointer-events: none;
   animation: garden-card-in 0.16s ease-out;
+  transition: width 0.11s ease-in-out, left 0.11s ease-in-out;
 }
 @keyframes garden-card-in {
   from { opacity: 0; }
@@ -279,16 +282,16 @@
  * grows toward (--card-w is the plant's part, set with the card's size). Only the text and the
  * buttons take the pointer while it is open: the middle of the card is the plant's, so it can still be held or clicked.
  */
-.garden-card[data-open="true"] { display: flex; }
-.garden-card[data-open="true"][data-side="left"] { flex-direction: row-reverse; }
-.garden-card[data-open="true"] .garden-card__content { flex: none; width: var(--card-w); }
+.garden-card { display: flex; }
+.garden-card[data-side="left"] { flex-direction: row-reverse; }
+.garden-card .garden-card__content { flex: none; width: var(--card-w); }
 .garden-card[data-open="true"] .garden-card__header,
 .garden-card[data-open="true"] .garden-card__progress { pointer-events: auto; }
 /* The column: the facts at the top, in line with the card's name, and the buttons at the bottom, in line with its progress. */
 .garden-card__side {
   display: flex;
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  width: var(--actions-w);
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-4);
@@ -362,6 +365,7 @@
  */
 @media (--phone) {
   .garden-card__surface, .garden-card:not([data-open="true"]) { display: none; }
+  .garden-card__side { flex: 1; width: auto; animation: none; }
   .garden-card[data-open="true"] {
     position: fixed;
     top: auto !important;
@@ -374,7 +378,7 @@
     max-height: max(0px, calc(100dvh - var(--phone-nav-height) - env(safe-area-inset-bottom, 0px) - var(--phone-sheet-top)));
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: var(--line-thin) solid color-mix(in srgb, var(--color-border) 70%, transparent);
+    border: var(--line-thin) solid var(--color-border-soft);
     border-radius: var(--card-radius);
     background: var(--color-surface-elevated);
     box-shadow: var(--shadow-popover);
@@ -489,4 +493,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+
+/* Animation for action panel sliding in when card expands */
+.garden-card__side {
+  animation: garden-side-in 0.1s ease-out 0.11s;
+  animation-fill-mode: backwards;
+}
+@keyframes garden-side-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

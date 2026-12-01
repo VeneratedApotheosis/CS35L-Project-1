@@ -71,7 +71,7 @@ function LoginWords({ pending, error, onSignIn }: { pending: boolean; error: str
             <GoogleIcon />
             {pending ? "Connecting to Google…" : "Sign in with Google"}
           </Button>
-          {error && <p role="alert" className="login__error text-body-sm">{error}</p>}
+          {error && <p role="alert" className="login__error login__error--shake text-body-sm">{error}</p>}
         </div>
       </div>
     </>
