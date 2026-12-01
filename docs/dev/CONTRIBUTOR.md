@@ -98,7 +98,11 @@ gh pr create --base main --title "feat: add habit form" --body-file pr.md
 - Link only the issues this PR finishes.
 - **Small change with no issue:** write `none` under Issues in the PR description. The title check, squash merge and cleanup are the same.
 - In VS Code use the GitHub Pull Requests extension. Other tools: figure out the equivalent.
-- Before asking for review, check the "Done when" items are met. Tests and lint: **TBD.**
+- Before asking for review, check the "Done when" items are met. - **CI:** `.github/workflows/ci.yml` runs on every pull request and on push to `main`, with one job for the backend and one for the frontend. Run the same checks locally before you push (from `backend/` or `frontend/`, after `npm ci`):
+  - Backend: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, `npm run build`.
+  - Frontend: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. The build needs `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set (any value works for a local check).
+  - The jobs use dummy values, never real secrets. Making them required to merge is an admin step done after they pass on `main` (#306).
+  - On Windows, `format:check` ignores line endings (`endOfLine: auto` in `backend/.prettierrc.json`), so it gives the same answer as CI.
 
 
 ### 2.5 Review (optional)
