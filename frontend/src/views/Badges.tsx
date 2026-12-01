@@ -30,7 +30,7 @@ export default function Badges() {
 
   return (
     <main className="stack-lg">
-      <header className="stack-sm">
+      <header className="page-header stack-sm">
         <h1 className="text-h1">Badges</h1>
         <p className="text-body text-secondary">Everything you have earned by showing up for your habits.</p>
       </header>

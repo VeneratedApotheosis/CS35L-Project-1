@@ -100,7 +100,7 @@ export default function History() {
 
   return (
     <main className="stack-lg">
-      <header className="stack-sm">
+      <header className="page-header stack-sm">
         <h1 className="text-h1">History</h1>
         <p className="text-body text-secondary">Every habit you have finished, and how it went.</p>
       </header>

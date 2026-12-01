@@ -15,6 +15,15 @@ describe("NavBar", () => {
     expect(markup).not.toContain('aria-disabled="true"')
   })
 
+  it("keeps five distinctly named destinations and account actions out of the bar", () => {
+    const markup = renderToStaticMarkup(<NavBar currentPath="/" />)
+    for (const label of ["My Garden", "Dashboard", "Badges", "Settings", "Add Habit"]) {
+      expect(markup).toContain(`aria-label="${label}"`)
+    }
+    expect(markup).not.toContain("Sign out")
+    expect(markup.match(/<li\b/g)).toHaveLength(5)
+  })
+
   it("marks only Add Habit as current on the creation route", () => {
     const markup = renderToStaticMarkup(<NavBar currentPath="/create" />)
     expect(markup.match(/aria-current="page"/g)).toHaveLength(1)

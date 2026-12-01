@@ -9,7 +9,7 @@ import type { HabitDetail } from "@/lib/habits"
  */
 export function HabitHeader({ habit, onDelete }: { habit: Pick<HabitDetail, "name" | "description">; onDelete?: () => void }) {
   return (
-    <header className="habit-head">
+    <header className="habit-head page-header">
       <Link href="/" className="habit-head__back" aria-label="Back to Garden">
         <ArrowLeft size={18} aria-hidden="true" />
         Garden

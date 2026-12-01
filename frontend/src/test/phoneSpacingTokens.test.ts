@@ -40,6 +40,12 @@ describe("phone spacing tokens", () => {
 
   it("has a fixed 20px side space", () => {
     expect(tokens()["--phone-side"]).toBe("1.25rem")
+    expect(tokens()["--phone-page-top-garden"]).toBe("var(--phone-page-top)")
+  })
+
+  it("uses the shared section gap and a shrinkable header on phone pages", () => {
+    expect(phoneDecls().find((decl) => decl.selector === ".app-shell__content main.stack-lg" && decl.prop === "gap")?.value).toBe("var(--phone-section-gap)")
+    expect(phoneDecls().find((decl) => decl.selector === ".page-header" && decl.prop === "min-width")?.value).toBe("0")
   })
 
   it("reads every token somewhere", () => {

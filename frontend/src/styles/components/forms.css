@@ -228,7 +228,7 @@
   .create-page .plant-hero__art { width: 19rem; }
 }
 @media (--phone) {
-  .create-page { gap: var(--phone-space-5, 1.25rem); }
+  .create-page { gap: var(--phone-section-gap); }
   .create-page .habit-card { --card-pad: var(--phone-card-pad); }
   .create-page .sharing-choice label + label { margin: 0; }
   .create-page .confirm-summary div { flex-wrap: wrap; }

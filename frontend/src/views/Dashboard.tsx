@@ -26,7 +26,7 @@ export default function Dashboard() {
 
   return (
     <main className="dashboard stack-lg">
-      <header>
+      <header className="page-header">
         <h1 className="text-h1">Dashboard</h1>
       </header>
 

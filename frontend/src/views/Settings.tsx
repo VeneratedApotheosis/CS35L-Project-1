@@ -59,7 +59,7 @@ export default function Settings() {
 
   return (
     <main className="stack-lg">
-      <h1 className="text-h1">Settings</h1>
+      <header className="page-header"><h1 className="text-h1">Settings</h1></header>
       {profile.isPending ? (
         <p role="status" className="text-body text-secondary">Loading your settings…</p>
       ) : !profile.data ? (
