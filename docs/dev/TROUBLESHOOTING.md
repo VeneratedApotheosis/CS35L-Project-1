@@ -112,10 +112,10 @@ If you do use PowerShell:
   ```
   gh pr create --body-file pr.md
   ```
-- **Line endings:** Windows uses CRLF, so git may warn "LF will be replaced by
-  CRLF". On Windows, you can run:
+- **Line endings:** the repo has a `.gitattributes` that sets LF, so you do not need
+  to change `core.autocrlf`. If an old clone shows many modified files, run:
   ```
-  git config --global core.autocrlf true
+  git add --renormalize .
   ```
 - **Paths use backslashes** on Windows (`src\app\page.tsx`).
 
