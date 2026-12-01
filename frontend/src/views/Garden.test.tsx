@@ -84,6 +84,15 @@ describe("Garden", () => {
     expect(screen.getByRole("link", { name: "Create your first habit" }).getAttribute("href")).toBe("/create")
   })
 
+  it("leaves the name tags off the shelf when they are turned off in Settings", async () => {
+    localStorage.setItem("garden-name-tags", "off")
+    respondWithHabits(() => json(page([habit()])))
+    render(<QueryProvider><Garden /></QueryProvider>)
+    await plantNamed("Read")
+    expect(document.querySelector(".garden-nametag")).toBeNull()
+    localStorage.removeItem("garden-name-tags")
+  })
+
   it("shows every habit as a plant on a shelf, each with its own seed and stage, and a pot that adds a habit", async () => {
     respondWithHabits(() => json(page([
       habit(),
@@ -92,8 +101,9 @@ describe("Garden", () => {
     render(<QueryProvider><Garden /></QueryProvider>)
     await plantNamed("Read")
     expect(screen.getByRole("button", { name: "Read, 4 of 3 this period, slightly wilted" })).toBeTruthy()
-    // The name is not on the shelf: it comes with the card on hover.
-    expect(screen.queryByText("Walk")).toBeNull()
+    // The name is on a tag under each plant, and the card with its details comes on hover.
+    expect(Array.from(document.querySelectorAll(".garden-nametag")).map((tag) => tag.textContent)).toEqual(["Read", "Walk"])
+    expect(document.querySelector(".garden-card")).toBeNull()
     const previews = screen.getAllByTestId("plant-preview")
     expect(previews.map((preview) => preview.getAttribute("data-stage"))).toEqual(["3", "1"])
     expect(previews[0].getAttribute("data-seed")).not.toBe(previews[1].getAttribute("data-seed"))

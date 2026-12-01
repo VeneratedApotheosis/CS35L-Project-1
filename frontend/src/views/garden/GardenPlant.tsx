@@ -14,6 +14,8 @@ import { wiltForHealth } from "@/pottedPlant/plants/staged/wilt"
 import { potLookFromSeed } from "@/pottedPlant/pots"
 import { ACTIONS_WIDTH, HOVER_CARD_WIDTH, safeCardLift, viewportCardOffset } from "./gardenLayout"
 import { HabitCard, daysBetween } from "./HabitCard"
+import { useNameTags } from "@/lib/useNameTags"
+import { pointerHasMoved, watchPointerMoved } from "./pointerMoved"
 
 /** How long the pointer is held on a plant to log today, in milliseconds. */
 export const HOLD_MS = 400
@@ -36,6 +38,14 @@ const HIT_TOP = { 1: 0.55, 2: 0.4, 3: 0.25, 4: 0.12 } as const
  */
 const CARD_ABOVE_BOARD = 300
 const CARD_BELOW_BOARD = 92
+/** Pixels between the front of the board and the name tag under it. Negative, so the tag tucks up over the board's bottom edge. */
+const NAME_TAG_GAP = -6
+/**
+ * How wide a name tag may be, in pixels, the same at every screen size: a short name still gets a tag this wide, and a
+ * longer name is cut with an ellipsis at the maximum, which is under the space between two pots so neighbours never touch.
+ */
+const NAME_TAG_MIN_WIDTH = 60
+const NAME_TAG_MAX_WIDTH = 180
 
 const healthWords = { healthy: "healthy", slightly_wilted: "slightly wilted", wilted: "wilted" } as const
 
@@ -111,6 +121,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
   const [cardLift, setCardLift] = useState(0)
+  const [showNameTags] = useNameTags()
   const [touchOffset, setTouchOffset] = useState({ x: 0, y: 0 })
   const hold = useHoldToLog(canLog ? onHold : undefined, HOLD_MS)
   // When the pointer went down, so a click that comes after a long press can be told from a real one.
@@ -120,6 +131,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
   const plant = plantTypeById(habit.plant_type)
   // The card stays open while the plant is held and while it is open, even with the pointer gone.
   const hot = hover || focus || peekOpen || hold.holding
+  useEffect(watchPointerMoved, [])
 
   useLayoutEffect(() => {
     if (!peekOpen || !card.current || !window.matchMedia?.("(min-width: 52rem) and ((hover: none) or (pointer: coarse))").matches) {
@@ -220,8 +232,17 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
     "--ground-shadow-counter-lift": `${3 * PLANT_VIEW.width / frame.width}px`,
   } as CSSProperties
 
+  // The name tag hangs under the front of the board, in the middle of the pot. The plant's button already has the name.
+  const tagStyle = {
+    left: x * scale,
+    top: boardTop + BOARD.front * scale + NAME_TAG_GAP,
+    minWidth: NAME_TAG_MIN_WIDTH,
+    maxWidth: NAME_TAG_MAX_WIDTH,
+  } as CSSProperties
+
   return (
     <>
+      {showNameTags && <span className="garden-nametag" style={tagStyle} aria-hidden="true"><span>{habit.name}</span></span>}
       {hot && <div className="garden-card__surface" style={cardStyle} aria-hidden="true" />}
       <div
         className="garden-plant"
@@ -254,8 +275,15 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
             if (!held) onPeek()
           }}
           onPointerEnter={(event) => {
-            setHover(event.pointerType !== "touch")
-            if (event.pointerType !== "touch") onHover()
+            // A cursor that has not moved since the page loaded is not hovering yet (see pointerMoved).
+            const over = event.pointerType !== "touch" && pointerHasMoved()
+            setHover(over)
+            if (over) onHover()
+          }}
+          onPointerMove={(event) => {
+            if (hover || event.pointerType === "touch" || !pointerHasMoved()) return
+            setHover(true)
+            onHover()
           }}
           onPointerLeave={() => { setHover(false); hold.handlers.onPointerLeave() }}
           onFocus={(event) => {

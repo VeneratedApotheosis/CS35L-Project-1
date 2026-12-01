@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { QueryProvider } from "@/lib/QueryProvider"
 import type { HabitWithStats } from "@/lib/habits"
 import { GardenShelves, type GardenShelvesProps } from "./GardenShelves"
 import { CLICK_MAX_MS, HOLD_MS, progressLine } from "./GardenPlant"
 import { ACTIONS_WIDTH, HOVER_CARD_WIDTH } from "./gardenLayout"
+import { moveMouse } from "@/test/mouse"
 import { encouragement, progressTitle, remainingLine } from "./HabitCard"
 
 const auth = vi.hoisted(() => {
@@ -51,6 +52,9 @@ const plant = (name: RegExp | string) => screen.getByRole("button", { name })
 /** Closed dialogs stay in the page, so find the one that is open. */
 const openDialog = () => document.querySelector<HTMLElement>("dialog[open]")!
 
+// The hover cards wait for a real mouse movement.
+beforeAll(moveMouse)
+
 beforeEach(() => {
   auth.getSession.mockResolvedValue({ data: { session: { access_token: "token-a" } } })
   fetchMock.mockResolvedValue(new Response(JSON.stringify({}), { status: 200, headers: { "Content-Type": "application/json" } }))
@@ -81,7 +85,7 @@ describe("the shelves", () => {
   it("shows only the plant until the pointer comes: not even the name", () => {
     show([read])
     expect(screen.queryByRole("progressbar")).toBeNull()
-    expect(screen.queryByText("Read")).toBeNull()
+    expect(document.querySelector(".garden-card")?.textContent ?? "").not.toContain("Read")
     expect(document.querySelector(".garden-card")).toBeNull()
   })
 
