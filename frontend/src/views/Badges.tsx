@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/LoadingSkeleton"
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
@@ -59,9 +60,7 @@ export default function Badges() {
         <Button variant="secondary" className="self-start" disabled={query.isFetching} onClick={() => void query.refetch()}>Retry</Button>
       </div>}
 
-      {query.isPending && !query.isError && (
-        <p role="status" className="text-body text-secondary">Loading your badges…</p>
-      )}
+      {query.isPending && !query.isError && <LoadingSkeleton label="Loading your badges…" />}
 
       {groups && !unauthorized && <BadgeCollection groups={groups} />}
       {groups && !unauthorized && <HabitFinishes />}

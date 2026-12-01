@@ -132,7 +132,7 @@ export function Toast({ message, onDismiss, variant = "success", duration = 5000
     <div ref={toastRef} className={["toast", `toast--${variant}`, className].filter(Boolean).join(" ")} data-exiting={exiting || undefined}>
       {loading && <LoaderCircle className="toast__spinner" size={20} aria-hidden="true" />}
       <p className="toast__message" role={variant === "error" ? "alert" : "status"} aria-atomic="true">
-        {variant === "error" && <strong>Error: </strong>}{message}
+        {message}
       </p>
       {action && <Button variant="ghost" size="sm" onClick={() => { action.onClick(); dismiss() }}>{action.label}</Button>}
       {!loading && <Button variant="ghost" size="sm" icon={X} aria-label="Dismiss notification" onClick={dismiss} />}

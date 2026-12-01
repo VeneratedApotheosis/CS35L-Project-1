@@ -31,9 +31,8 @@ export default function Login() {
     try {
       await signInWithGoogle()
       // Success sends the browser to Google, so the button stays disabled.
-    } catch (caught) {
-      const reason = caught instanceof Error && caught.message ? " (" + caught.message + ")" : ""
-      setError("Google sign-in didn't start" + reason + ". Check your connection and try again.")
+    } catch {
+      setError("Google sign-in didn't start. Check your connection and try again.")
       setPending(false)
     }
   }
@@ -44,6 +43,7 @@ export default function Login() {
   return (
     <main className="login">
       <ShelfWall />
+      {authLoading && <p role="status" className="sr-only">Checking sign-in…</p>}
       {ready && <LoginWords pending={pending} error={error} onSignIn={() => void handleSignIn()} />}
     </main>
   )

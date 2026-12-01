@@ -64,7 +64,7 @@ describe("Login", () => {
     render(<Login />)
     fireEvent.click(screen.getByRole("button", { name: /Sign in with Google/ }))
     const alert = await screen.findByRole("alert")
-    expect(alert.textContent).toContain("Google sign-in didn't start (offline)")
+    expect(alert.textContent).toContain("Google sign-in didn't start. Check your connection")
     expect((screen.getByRole("button", { name: /Sign in with Google/ }) as HTMLButtonElement).disabled).toBe(false)
   })
 

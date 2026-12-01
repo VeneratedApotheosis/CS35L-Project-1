@@ -16,6 +16,8 @@ export function ProfileSetup({ children }: { children: ReactNode }) {
     setRetrying(true)
     try {
       await profile.refetch()
+    } catch {
+      // The error state is shown from the query itself.
     } finally {
       setRetrying(false)
     }

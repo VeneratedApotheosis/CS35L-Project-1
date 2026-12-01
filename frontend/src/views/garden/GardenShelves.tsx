@@ -210,6 +210,8 @@ export function GardenShelves({ showPersonal = true, habits, habitsFooter, share
   const logDay = byId(logDayId)
   const doomed = byId(deleteId)
 
+  const showSharedSection = Boolean(sharedHabits && (sharedActive.length > 0 || sharedHabits.footer))
+
   return (
     <div className="garden-shelves">
       {showPersonal && (
@@ -221,20 +223,20 @@ export function GardenShelves({ showPersonal = true, habits, habitsFooter, share
           {habitsFooter}
         </GardenSection>
       )}
-      {(finished.length > 0 || sharedFinished.length > 0) && (
-        <GardenSection title="Completed garden" meta={`${finished.length + sharedFinished.length}`}>
-          <div ref={!showPersonal && sharedActive.length === 0 ? wall : undefined}>
-            {finished.length > 0 && <ShelfGroup habits={finished} withAdd={false} shared={shared} />}
-            {sharedFinished.length > 0 && <ShelfGroup habits={sharedFinished} withAdd={false} shared={shared} shares={shares} />}
-          </div>
-        </GardenSection>
-      )}
       {sharedHabits && (sharedActive.length > 0 || sharedHabits.footer) && (
         <GardenSection title="Shared habits" meta={sharedHabits.meta === undefined ? undefined : `${sharedActive.length}`}>
           <div ref={showPersonal ? undefined : wall}>
             {sharedActive.length > 0 && <ShelfGroup habits={sharedActive} withAdd={false} shared={shared} shares={shares} />}
           </div>
           {sharedHabits.footer}
+        </GardenSection>
+      )}
+      {(finished.length > 0 || sharedFinished.length > 0) && (
+        <GardenSection title="Completed garden" meta={`${finished.length + sharedFinished.length}`}>
+          <div ref={!showPersonal && !showSharedSection ? wall : undefined}>
+            {finished.length > 0 && <ShelfGroup habits={finished} withAdd={false} shared={shared} />}
+            {sharedFinished.length > 0 && <ShelfGroup habits={sharedFinished} withAdd={false} shared={shared} shares={shares} />}
+          </div>
         </GardenSection>
       )}
 

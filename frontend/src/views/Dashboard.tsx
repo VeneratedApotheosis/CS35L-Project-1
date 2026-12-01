@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadingSkeleton } from "@/components/LoadingSkeleton"
 import { useQuery } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 import { Button } from "@/components/Button"
@@ -53,9 +54,7 @@ export default function Dashboard() {
         <Button variant="secondary" className="self-start" disabled={query.isFetching} onClick={() => void query.refetch()}>Retry</Button>
       </div>}
 
-      {query.isPending && (
-        <p role="status" className="text-body text-secondary">Loading your dashboard…</p>
-      )}
+      {query.isPending && <LoadingSkeleton label="Loading your dashboard…" />}
 
       {data && !unauthorized && (
         <DashboardView data={data} today={profile.data?.today ?? ""} loggingDisabled={busy}

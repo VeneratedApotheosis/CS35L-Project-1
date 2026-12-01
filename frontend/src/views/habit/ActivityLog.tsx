@@ -52,6 +52,7 @@ export function ActivityLog({ habit, today, busy, onRemove }: ActivityLogProps) 
                 {last && (
                   <Button variant="secondary" size="sm" icon={Minus} disabled={busy}
                     aria-label={`Remove one activity on ${formatDate(day.date)}`}
+                    // onRemove shows its own error toast and then rethrows, so there is nothing more to show here.
                     onClick={() => { onRemove(last.id).catch(() => {}) }} />
                 )}
               </li>
