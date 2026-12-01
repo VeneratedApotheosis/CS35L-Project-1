@@ -21,7 +21,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: { default: "Habit Garden", template: "%s | Habit Garden" },
   description: "A habit tracker where every habit is a plant.",
-  icons: { icon: `${BASE_PATH}/favicon.svg` },
+  icons: { icon: `${BASE_PATH}/favicon.svg`, apple: `${BASE_PATH}/apple-touch-icon.png` },
   openGraph: {
     title: "Habit Garden",
     description: "A habit tracker where every habit is a plant.",
