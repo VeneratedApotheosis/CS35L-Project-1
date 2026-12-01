@@ -35,6 +35,6 @@ export function HabitFinishes() {
       {habits.map((habit) => <HistoryRow key={`${habit.shared ? "shared" : "personal"}:${habit.id}`} habit={habit} currentYear={new Date().getFullYear()} />)}
     </ul>}
     {!query.isPending && !query.isError && habits.length === 0 && <p>Keep growing. Your first finished habit will appear here.</p>}
-    <Link href="/history">View all habit history</Link>
+    <Link className="habit-finishes__more" href="/history">View all habit history</Link>
   </section>
 }

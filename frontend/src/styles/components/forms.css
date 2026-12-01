@@ -173,11 +173,14 @@
 }
 
 .confirm-summary dt {
+  flex-shrink: 0;
   color: var(--color-text-secondary);
 }
 
 .confirm-summary dd {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
   font-weight: var(--font-weight-medium);
   text-align: right;
 }

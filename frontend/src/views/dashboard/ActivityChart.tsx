@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import Link from "next/link"
 import type { DashboardSummary } from "@/lib/dashboard"
 import { habitHref } from "@/lib/paths"
@@ -38,11 +41,14 @@ const percent = (rate: number) => new Intl.NumberFormat(undefined, { style: "per
 
 /** The last four weeks of logs as a calendar, beside a header and a row of the overall numbers. */
 export function ActivityChart({ data }: { data: DashboardSummary }) {
+  const [selected, setSelected] = useState<string | null>(null)
   const days = data.daily ?? []
   const weeks = activityWeeks(days)
   const total = days.reduce((sum, day) => sum + day.count, 0)
   const activeDays = days.filter((day) => day.count > 0).length
   const today = days.at(-1)?.date
+  const selectedDay = days.find((day) => day.date === selected)
+  const describe = (date: string, count: number) => `${dayLabel(date)}${date === today ? " (today)" : ""}: ${logs(count)}`
   return (
     <section className="dashboard-card dashboard-activity" aria-labelledby="dashboard-activity">
       <div className="dashboard-activity__main">
@@ -84,15 +90,21 @@ export function ActivityChart({ data }: { data: DashboardSummary }) {
                     <td key={day.date}><span className="dashboard-activity__day dashboard-activity__day--future" aria-hidden="true" /></td>
                   ) : (
                     <td key={day.date}>
-                      <span className="dashboard-activity__day" data-level={activityLevel(day.count)}
-                        data-today={day.date === today || undefined} title={`${dayLabel(day.date)}: ${logs(day.count)}`} aria-hidden="true" />
-                      <span className="sr-only">{dayLabel(day.date)}{day.date === today ? " (today)" : ""}: {logs(day.count)}</span>
+                      <button type="button" className="dashboard-activity__day" data-level={activityLevel(day.count)}
+                        data-today={day.date === today || undefined} title={`${dayLabel(day.date)}: ${logs(day.count)}`}
+                        aria-pressed={day.date === selected}
+                        onClick={() => setSelected(day.date === selected ? null : day.date)}>
+                        <span className="sr-only">{describe(day.date, day.count)}</span>
+                      </button>
                     </td>
                   ))}
                 </tr>
               ))}
             </tbody>
           </table>
+          <p className="dashboard-activity__readout text-body-sm" aria-live="polite">
+            {selectedDay ? describe(selectedDay.date, selectedDay.count) : "Tap a day to see its logs."}
+          </p>
           <div className="dashboard-activity__legend text-caption" aria-hidden="true">
             <span>Less</span>
             {[0, 1, 2, 3, 4].map((level) => <span key={level} className="dashboard-activity__day" data-level={level} />)}

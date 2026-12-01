@@ -413,6 +413,29 @@ describe("Dashboard hero and activity chart", () => {
     expect(within(chart).getByText(`${daily.reduce((sum, day) => sum + day.count, 0)} logs on 16 of 24 days`)).toBeTruthy()
   })
 
+  it("reads a tapped day's logs in a live readout under the chart", async () => {
+    const daily = Array.from({ length: 24 }, (_, index) => ({
+      date: new Date(Date.UTC(2026, 10, 2 + index)).toISOString().slice(0, 10), count: index === 23 ? 2 : index % 3,
+    }))
+    fetchMock.mockResolvedValue(json({ ...summary, daily }))
+    render(<QueryProvider><DashboardPage /></QueryProvider>)
+    const chart = await screen.findByRole("region", { name: "Last 4 weeks" })
+    const readout = chart.querySelector(".dashboard-activity__readout")!
+    expect(readout.getAttribute("aria-live")).toBe("polite")
+    expect(readout.textContent).toBe("Tap a day to see its logs.")
+    const day = within(chart).getByRole("button", { name: /\(today\): 2 logs$/ })
+    expect(day.getAttribute("aria-pressed")).toBe("false")
+    fireEvent.click(day)
+    expect(day.getAttribute("aria-pressed")).toBe("true")
+    expect(readout.textContent).toMatch(/\(today\): 2 logs$/)
+    const other = within(chart).getByRole("button", { name: /Mon, Nov 2: 0 logs$/ })
+    fireEvent.click(other)
+    expect(readout.textContent).toMatch(/Nov 2: 0 logs$/)
+    expect(day.getAttribute("aria-pressed")).toBe("false")
+    fireEvent.click(other)
+    expect(readout.textContent).toBe("Tap a day to see its logs.")
+  })
+
   it("leaves the chart out for a backend that does not send days", async () => {
     fetchMock.mockResolvedValue(json(summary))
     render(<QueryProvider><DashboardPage /></QueryProvider>)
