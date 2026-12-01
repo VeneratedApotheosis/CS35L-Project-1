@@ -6,6 +6,7 @@ import { useAuth } from "@/auth/useAuth"
 import { RequestFeedback } from "@/components/RequestFeedback"
 import { Button } from "@/components/Button"
 import { Card } from "@/components/Card"
+import { Toast } from "@/components/Toast"
 import { ApiError } from "@/lib/api"
 import { habitKeys } from "@/lib/habits"
 import { isValidTimezone, profileKeys, profileWithToday, updateTimezone } from "@/lib/profile"
@@ -52,6 +53,7 @@ export default function Settings() {
     save.mutate(selected)
   }
 
+  const loadUnauthorized = profile.error instanceof ApiError && profile.error.status === 401
   const unauthorized = save.error instanceof ApiError && save.error.status === 401
   const saveError = save.error instanceof ApiError && save.error.status === 400
     ? "That timezone wasn't accepted. Choose another timezone and try again."
@@ -64,8 +66,10 @@ export default function Settings() {
         <p role="status" className="text-body text-secondary">Loading your settings…</p>
       ) : !profile.data ? (
         <div className="stack-md">
-          <p role="alert">Couldn&apos;t load your settings. Check your connection and try again.</p>
-          <Button className="self-start" onClick={() => void profile.refetch()} disabled={profile.isFetching}>Try again</Button>
+          <p role="alert">{loadUnauthorized ? "Your session has expired. Sign in again to continue." : "Couldn't load your settings. Check your connection and try again."}</p>
+          {loadUnauthorized
+            ? <Button className="self-start" onClick={() => void signOut()}>Sign in again</Button>
+            : <Button className="self-start" onClick={() => void profile.refetch()} disabled={profile.isFetching}>Try again</Button>}
         </div>
       ) : (
         <Card>
@@ -97,13 +101,13 @@ export default function Settings() {
               </div>
             )}
             <RequestFeedback pending={save.isPending} label="Saving your timezone…" />
-            {save.isSuccess && <p role="status" className="text-body">Timezone saved.</p>}
             <Button type="submit" className="self-start" disabled={save.isPending || unauthorized}>
               {save.isPending ? "Saving…" : save.isError && !unauthorized ? "Retry" : "Save timezone"}
             </Button>
           </form>
         </Card>
       )}
+      {save.isSuccess && <Toast message="Timezone saved." variant="success" onDismiss={() => save.reset()} />}
       <AppearanceSection />
       <AccountSection profile={profile.data} />
     </main>

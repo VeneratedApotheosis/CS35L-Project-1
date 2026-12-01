@@ -629,7 +629,7 @@ export default function CreateHabit() {
             ) : inviteEndedLocally || inviteUnavailable || (invitePreview.data && invitePreview.data.places_left <= 0) ? (
               <p role="status">This invitation is no longer available.</p>
             ) : invitePreview.isError ? (
-              <div role="alert"><p>Could not check the invite. Try again.</p><Button disabled={invitePreview.isFetching} onClick={() => void invitePreview.refetch()}>{invitePreview.isFetching ? "Checking…" : "Retry invite check"}</Button></div>
+              <div role="alert"><p>Couldn&apos;t check the invite. Try again.</p><Button disabled={invitePreview.isFetching} onClick={() => void invitePreview.refetch()}>{invitePreview.isFetching ? "Checking…" : "Retry invite check"}</Button></div>
             ) : (
               <p role="status">Checking invite availability…</p>
             )}

@@ -41,7 +41,7 @@ export function useActivityLog() {
       badges.push(result.new_badges)
       setNotice({ message: "Activity logged for today.", undo: () => { void undoLog(habitId, result.log.id) } })
     } catch (error) {
-      setNotice({ message: error instanceof ApiError && error.status === 401 ? "Your session expired. Sign in again to log activity." : "Couldn't log activity. Check your connection and try again.", error: true, retry: error instanceof ApiError && error.status === 401 ? undefined : () => { void logToday(habitId) } })
+      setNotice({ message: error instanceof ApiError && error.status === 401 ? "Your session has expired. Sign in again to log activity." : "Couldn't log activity. Check your connection and try again.", error: true, retry: error instanceof ApiError && error.status === 401 ? undefined : () => { void logToday(habitId) } })
     } finally { writing.current = false; setBusy(false) }
   }
 
@@ -69,7 +69,7 @@ export function useActivityLog() {
       refresh(user.id)
       setNotice({ message: "Activity removed." })
     } catch {
-      setNotice({ message: "Couldn't undo activity. Try deleting it from habit details.", error: true, retry: () => { void undoLog(habitId, logId) } })
+      setNotice({ message: "Couldn't undo activity. Try again in a moment.", error: true, retry: () => { void undoLog(habitId, logId) } })
     } finally { writing.current = false; setBusy(false) }
   }
 

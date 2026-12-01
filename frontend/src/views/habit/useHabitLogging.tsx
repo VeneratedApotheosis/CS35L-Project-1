@@ -132,7 +132,7 @@ export function useHabitLogging(habitId: string, today: string | undefined, shar
       setNoticeId((id) => id + 1)
       setNotice({
         message: error instanceof ApiError && error.status === 401
-          ? "Your session expired. Sign in again to log activity."
+          ? "Your session has expired. Sign in again to log activity."
           : "Couldn't log activity. Check your connection and try again.",
         error: true,
         retry: error instanceof ApiError && error.status === 401 ? undefined : () => { void logToday() },
@@ -162,7 +162,7 @@ export function useHabitLogging(habitId: string, today: string | undefined, shar
     } catch (error) {
       setNotice({
         message: error instanceof ApiError && error.status === 401
-          ? "Your session expired. Sign in again to change your activity."
+          ? "Your session has expired. Sign in again to change your activity."
           : "Couldn't remove the activity. Check your connection and try again.",
         error: true,
         retry: error instanceof ApiError && error.status === 401 ? undefined : () => { void removeLog(logId).catch(() => undefined) },

@@ -145,7 +145,7 @@ describe("create shared habit (#274)", () => {
     setup()
     review()
     create()
-    expect((await screen.findByRole("alert")).textContent).toContain("Could not check the invite")
+    expect((await screen.findByRole("alert")).textContent).toContain("Couldn't check the invite")
     expect(screen.queryByLabelText("Invite link")).toBeNull()
     available = true
     fireEvent.click(screen.getByRole("button", { name: "Retry invite check" }))

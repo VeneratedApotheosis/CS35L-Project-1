@@ -144,3 +144,20 @@ button:disabled {
 .rounded-md { border-radius: var(--radius-md); }
 .rounded-lg { border-radius: var(--radius-lg); }
 .rounded-xl { border-radius: var(--radius-xl); }
+
+/* Respect the reduced-motion preference everywhere: no transitions, no looping or one-shot animations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The hold-to-log progress is information, not decoration: keep it filling at the real hold speed. */
+@media (prefers-reduced-motion: reduce) {
+  .plant-card__hold[data-holding="true"] .plant-card__hold-track > span { transition-duration: 400ms !important; }
+}

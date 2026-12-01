@@ -46,11 +46,13 @@ export default function Garden({ title = "My Garden" }: { title?: string }) {
   const sharedError = sharedHabits.error
   const sharedUnauthorized = sharedError instanceof ApiError && sharedError.status === 401
   const sharedUnavailable = sharedUnauthorized || (sharedError instanceof ApiError && sharedError.status === 403)
-  const allEmpty = !error && !pending && !sharedError && !sharedHabits.isPending && !sharedHabits.hasNextPage && rows.length === 0 && sharedRows.length === 0
+  const allEmpty = !error && !pending && !sharedHabits.isPending && !sharedHabits.hasNextPage && rows.length === 0 && sharedRows.length === 0
   // Shared habits only get a section once there is something to show: habits, or an error to retry.
   const showPersonal = !unauthorized && !pending && rows.length > 0
   const showShared = Boolean(sharedError) || sharedRows.length > 0 || Boolean(sharedHabits.hasNextPage)
   const today = profile.data?.today ?? ""
+  // Until both lists have answered there is nothing to draw: shared habits would otherwise pop in after the page.
+  const loading = pending || (Boolean(user) && rows.length === 0 && sharedHabits.isPending)
 
   function retry() {
     void habits.refetch()
@@ -82,7 +84,7 @@ export default function Garden({ title = "My Garden" }: { title?: string }) {
         </Card>
       )}
 
-      {!error && pending && (
+      {!error && loading && (
         <section aria-label="Loading habits" aria-busy="true" className="stack-md">
           <p role="status" className="text-body text-secondary">Loading your habits…</p>
           <div aria-hidden="true" className="stack-md">

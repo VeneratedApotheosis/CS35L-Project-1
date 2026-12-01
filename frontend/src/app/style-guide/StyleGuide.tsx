@@ -200,7 +200,7 @@ function FeedbackExamples() {
       <div className="flex flex-wrap gap-3">
         <Button onClick={() => setModalOpen(true)}>Open confirmation</Button>
         <Button variant="secondary" onClick={logActivity}>Log demo activity</Button>
-        <Button variant="ghost" onClick={() => setNotification({ id: Date.now(), variant: "error", message: "Could not save your habit. Please try again." })}>Show error</Button>
+        <Button variant="ghost" onClick={() => setNotification({ id: Date.now(), variant: "error", message: "Couldn't save your habit. Please try again." })}>Show error</Button>
       </div>
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title="Create this habit?"
         description="This is a preview. Confirming only shows a notification.">

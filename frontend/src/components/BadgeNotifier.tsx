@@ -52,12 +52,14 @@ export function BadgeNotifierProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user || checkedFor.current === user.id) return
     checkedFor.current = user.id
+    // A background check: if it fails the badges are simply offered again on the next visit.
     getUnseenBadges().then((result) => push(result.badges)).catch(() => {})
   }, [user, push])
 
   const current = queue[0]
   // Marked seen when it is shown, not when it was queued.
   useEffect(() => {
+    // If this fails the badge is shown once more next visit, which is harmless.
     if (current) markBadgesSeen([current.id]).catch(() => {})
   }, [current])
 

@@ -19,9 +19,15 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: "Habit Garden",
+  title: { default: "Habit Garden", template: "%s | Habit Garden" },
   description: "A habit tracker where every habit is a plant.",
   icons: { icon: `${BASE_PATH}/favicon.svg` },
+  openGraph: {
+    title: "Habit Garden",
+    description: "A habit tracker where every habit is a plant.",
+    type: "website",
+    siteName: "Habit Garden",
+  },
 }
 
 export default function RootLayout({
