@@ -209,6 +209,7 @@ export function GardenPlant({ habit, userId, today, shared, x, shelfY, size, sca
     width: HOVER_CARD_WIDTH + extra,
     height: CARD_ABOVE_BOARD + BOARD.front * scale + CARD_BELOW_BOARD,
     "--card-w": `${HOVER_CARD_WIDTH}px`,
+    "--actions-w": `${ACTIONS_WIDTH}px`,
   } as CSSProperties
   const plantStyle = {
     left: frame.x,
