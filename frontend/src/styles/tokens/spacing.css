@@ -38,8 +38,8 @@
    */
   --phone-side: 1.25rem;
   --phone-page-top: 1rem;
-  /* The Garden has more room above its first title. */
-  --phone-page-top-garden: 3rem;
+  /* Garden shares the page-title alignment used by the other signed-in screens. */
+  --phone-page-top-garden: var(--phone-page-top);
   --phone-page-bottom: 3rem;
   /* The bottom navigation bar, and the space between it and a toast or the Garden's sheet. */
   --phone-nav-height: 5rem;

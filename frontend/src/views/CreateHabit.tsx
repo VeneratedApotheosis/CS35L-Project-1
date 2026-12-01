@@ -295,7 +295,7 @@ export default function CreateHabit() {
 
   return (
     <main className="create-page">
-      <header className="habit-head">
+      <header className="habit-head page-header">
         <Link href="/" className="habit-head__back"><ArrowLeft size={18} aria-hidden="true" />Garden</Link>
         <div><h1 className="habit-head__name">Create a habit</h1>
           <p className="create-page__intro">Choose a plant, set a rhythm, and give it room to grow.</p></div>

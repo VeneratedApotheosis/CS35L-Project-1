@@ -38,6 +38,8 @@ flowchart LR
 
 Every main screen links to the others through the navigation bar.
 
+**Phone navigation and headers (#383).** Below 52rem, the bottom navigation keeps five destinations: Garden, Dashboard, Badges, Settings and Add Habit. The compact labels retain full accessible names; the current destination is indicated visually and with `aria-current`. Profile information, sign-out and account actions remain in Settings. Screens own their page titles and contextual actions; the shell supplies the same safe-area-aware horizontal inset and top spacing. Garden, Dashboard, Badges, History, Settings, Create and habit details use the shared `page-header` class. Habit details and Create retain their Garden back links above their titles and their existing actions. The desktop top bar is unchanged. The navigation's active-state, safe-area and landscape checks, plus dialogs and toasts, were handled by #379; on-screen keyboard behavior still needs physical-device verification. Individual screen redesigns remain separate follow-ups.
+
 **Phone decision status (#371):** The phone decisions below reflect the user's choices and existing screen behavior. Team agreement is still required before treating the decisions as approved for the implementation issues. Items described as current behavior are already implemented; proposed changes remain follow-up work.
 
 ### 1 Login

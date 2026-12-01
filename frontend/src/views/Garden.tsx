@@ -59,7 +59,7 @@ export default function Garden({ title = "My Garden" }: { title?: string }) {
 
   return (
     <main className="stack-lg">
-      <header>
+      <header className="page-header">
         <h1 className="text-h1">{title}</h1>
       </header>
 
