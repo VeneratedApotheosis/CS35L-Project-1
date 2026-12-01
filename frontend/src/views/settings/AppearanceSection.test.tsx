@@ -63,6 +63,20 @@ describe("Appearance settings", () => {
     expect(localStorage.getItem("app-theme")).toBe("light");
   });
 
+  it("shows the Garden's name tags unless they are turned off, and remembers the choice", () => {
+    const view = showAppearance();
+    const group = () => within(screen.getByRole("group", { name: "Garden name tags" }));
+    expect(group().getByRole("button", { name: /Show name tags/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(group().getByRole("button", { name: /Hide name tags/ }));
+    expect(localStorage.getItem("garden-name-tags")).toBe("off");
+    expect(group().getByRole("button", { name: /Hide name tags/ }).getAttribute("aria-pressed")).toBe("true");
+    view.unmount();
+    showAppearance();
+    expect(group().getByRole("button", { name: /Hide name tags/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(group().getByRole("button", { name: /Show name tags/ }));
+    expect(localStorage.getItem("garden-name-tags")).toBe("on");
+  });
+
   it("uses the system preference without a saved choice", async () => {
     setTestViewport({
       width: 360,

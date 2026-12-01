@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render as testingRender, screen, waitFor, within } from "@testing-library/react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import type { ReactElement } from "react"
 import { ThemeProvider } from "@/styles/ThemeProvider"
 import { QueryProvider } from "@/lib/QueryProvider"
 import { ProfileSetup } from "@/auth/ProfileSetup"
 import Settings from "./Settings"
 import Garden from "./Garden"
+import { moveMouse } from "@/test/mouse"
+
+beforeAll(moveMouse)
 
 const auth = vi.hoisted(() => {
   vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.test")
