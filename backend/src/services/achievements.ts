@@ -201,14 +201,20 @@ function views(rows: readonly EarnedRow[]): BadgeView[] {
 export async function getBadgeBook(
   supabase: SupabaseClient,
   userId: string,
+  query = "",
 ): Promise<BadgeBook> {
   const { progress, rows } = await checkBadges(supabase, userId);
 
+  const search = query.toLowerCase();
   const chapters = CHAPTERS.map(({ id, title }) => ({
     id,
     title,
     badges: BADGES.filter(
-      (badge) => badge.chapter === id && (!badge.secret || rows.has(badge.id)),
+      (badge) =>
+        badge.chapter === id &&
+        (!badge.secret || rows.has(badge.id)) &&
+        (badge.name.toLowerCase().includes(search) ||
+          badge.description.toLowerCase().includes(search)),
     ).map((badge) => view(badge, progress.get(badge.id), rows.get(badge.id))),
   })).filter((chapter) => chapter.badges.length > 0);
 
@@ -219,7 +225,11 @@ export async function getBadgeBook(
     chapters,
     unseen: BADGES.filter((badge) => {
       const row = rows.get(badge.id);
-      return row !== undefined && row.seen_at === null;
+      return (
+        shown.some((visible) => visible.id === badge.id) &&
+        row !== undefined &&
+        row.seen_at === null
+      );
     }).map((badge) => badge.id),
   };
 }

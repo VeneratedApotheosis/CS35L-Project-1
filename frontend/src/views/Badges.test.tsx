@@ -62,6 +62,34 @@ describe("Badges page", () => {
     expect(within(screen.getByRole("list", { name: "Earned badges by tier" })).getAllByRole("listitem")).toHaveLength(4)
   })
 
+  it("submits badge searches to the server and restores the book when cleared", async () => {
+    await show()
+    const chapter = sampleBadgeBook.chapters[0]
+    fetchMock.mockResolvedValueOnce(json({
+      earned_count: 1,
+      visible_count: 1,
+      chapters: [{ ...chapter, badges: [chapter.badges[0]] }],
+      unseen: [],
+    }))
+    const input = screen.getByRole("searchbox", { name: "Search badges" })
+    fireEvent.change(input, { target: { value: " first habit. " } })
+    fireEvent.submit(screen.getByRole("search", { name: "Badge search" }))
+
+    await screen.findByText("1 matching badge")
+    expect(fetchMock).toHaveBeenCalledWith("http://api.test/me/badges?q=first+habit.", expect.objectContaining({ method: "GET" }))
+    expect(slot(/^Seed Money/)).toBeTruthy()
+    expect(screen.queryByRole("button", { name: /^Ten Taps/ })).toBeNull()
+    expect(screen.getByRole("heading", { name: `${earnedCount} of ${badges.length} earned` })).toBeTruthy()
+
+    fetchMock.mockResolvedValueOnce(json({ earned_count: 0, visible_count: 0, chapters: [], unseen: [] }))
+    fireEvent.change(input, { target: { value: "no match" } })
+    fireEvent.submit(screen.getByRole("search", { name: "Badge search" }))
+    await screen.findByText("No matching badges.")
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }))
+    expect(slot(/^Ten Taps/)).toBeTruthy()
+  })
+
   it("shows a loading line until the book arrives", () => {
     fetchMock.mockReturnValue(new Promise(() => {}))
     render(<QueryProvider><BadgesPage /></QueryProvider>)

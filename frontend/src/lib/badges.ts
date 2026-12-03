@@ -36,10 +36,12 @@ export interface BadgeBook {
 // a habit also refreshes the badges.
 export const badgeKeys = {
   book: (userId: string) => [...habitKeys.all(userId), "badges"] as const,
+  search: (userId: string, query: string) => [...badgeKeys.book(userId), query] as const,
 }
 
-export function getBadgeBook(): Promise<BadgeBook> {
-  return api.get<BadgeBook>("/me/badges")
+export function getBadgeBook(query = ""): Promise<BadgeBook> {
+  const suffix = query ? `?${new URLSearchParams({ q: query })}` : ""
+  return api.get<BadgeBook>(`/me/badges${suffix}`)
 }
 
 export function getUnseenBadges(): Promise<{ badges: ApiBadge[] }> {

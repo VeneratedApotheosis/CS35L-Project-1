@@ -17,11 +17,19 @@ export const seenBody = z.strictObject({
     .max(100),
 });
 
-// The whole badge book. Runs a check first, so this may store new badges.
-badgesRouter.get("/me/badges", requireAuth, async (_req, res) => {
-  const { user, supabase } = res.locals;
-  res.json(await getBadgeBook(supabase, user.id));
-});
+const badgeBookQuery = z.object({ q: z.string().trim().max(100).optional() });
+
+// The whole badge book, or the visible badges matching a search. Runs a check first, so this may store new badges.
+badgesRouter.get(
+  "/me/badges",
+  requireAuth,
+  validate({ query: badgeBookQuery }),
+  async (_req, res) => {
+    const { user, supabase, valid } = res.locals;
+    const { q } = valid.query as z.infer<typeof badgeBookQuery>;
+    res.json(await getBadgeBook(supabase, user.id, q));
+  },
+);
 
 // Earned badges not shown yet. The app calls this once on load.
 badgesRouter.get("/me/badges/unseen", requireAuth, async (_req, res) => {
