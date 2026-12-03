@@ -368,13 +368,14 @@ describe("create shared habit (#274)", () => {
 })
 
 
-describe("Create habit redesign (#356)", () => {
-  it("groups setup into named cards and starts the selected plant as a healthy sprout", () => {
+describe("Create habit redesign and mature preview (#356, #459)", () => {
+  it("groups setup into named cards and previews the selected plant fully grown and healthy", () => {
     setup(false)
     for (const name of ["1 Name your habit", "2 Set your rhythm", "3 Choose your company"]) expect(screen.getByRole("region", { name })).toBeTruthy()
     const preview = screen.getByTestId("create-plant")
-    expect(preview.getAttribute("data-stage")).toBe("1")
+    expect(preview.getAttribute("data-stage")).toBe("4")
     expect(preview.getAttribute("data-wilt")).toBe("0")
+    expect(screen.getByText("Fully grown preview. New habits start as sprouts, with their own shape and pot.")).toBeTruthy()
     expect(screen.getByRole("complementary", { name: "Plant" })).toBeTruthy()
     expect(document.querySelector(".create-grid")!.firstElementChild?.tagName).toBe("ASIDE")
   })
