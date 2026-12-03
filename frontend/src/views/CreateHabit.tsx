@@ -333,7 +333,7 @@ export default function CreateHabit() {
             {selected && (
               <div className="plant-hero">
                 <div className="plant-hero__art">
-                  <selected.Preview seed={seed} stage={1} wilt={0} />
+                  <selected.Preview seed={seed} stage={4} wilt={0} />
                 </div>
               </div>
             )}
@@ -347,7 +347,7 @@ export default function CreateHabit() {
                 Preview another shape
               </Button>
             </div>
-            <p className="field__hint">A healthy sprout to start with. Your garden uses this plant type, with its own shape and pot.</p>
+            <p className="field__hint">Fully grown preview. New habits start as sprouts, with their own shape and pot.</p>
           {sentence && (
             <Card variant="muted">
               <p className="goal-preview">{sentence}</p>
