@@ -64,7 +64,7 @@ Optional: one of `frontend`, `backend`, `database`, `auth`, `design`, `repo`. Do
 - Breaking change: add `!` before the colon (`feat(backend)!: remove status endpoint`) and describe it in the footer starting with `BREAKING CHANGE:`.
 - Reference the issue with `Closes #12` in the **PR description** (and the footer if you like).
 
-The usual mapping from issue `type:` label to commit type is in `project/github_ticketing_system.md`.
+The usual mapping from issue `type:` label to commit type is in the type labels table in [ISSUES_AND_PROJECTS.md](ISSUES_AND_PROJECTS.md#13-labels).
 
 ---
 
@@ -85,4 +85,4 @@ BREAKING CHANGE: /status no longer exists, use /health.
 
 ## 6. Enforcement
 
-A GitHub Action (`pr-title.yml`) checks the PR title and is a **required check**. A bad title turns the check red and **Squash and merge is blocked** until you fix the title (the check re-runs when you edit it). There is no commitlint or husky. 
+A GitHub Action (`pr-title.yml`) checks the PR title and is a **required check**. A bad title turns the check red and **Squash and merge is blocked** until you fix the title (the check re-runs when you edit it). There is no commitlint or husky. CI (`ci.yml`) is a separate workflow that checks the code, not the title, see [CONTRIBUTOR.md](CONTRIBUTOR.md).

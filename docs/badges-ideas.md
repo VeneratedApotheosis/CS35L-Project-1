@@ -2,6 +2,8 @@
 
 A working list, not a spec. **Decided:** earned badges are permanent, badges that need new tracking are dropped, and only self-earned badges are in scope for now. Most of it is built: see the status in [badges-plan.md](badges-plan.md#11-build-order-and-tickets).
 
+**Status (Dec 2).** Every badge in this list has a rule in `backend/src/domain/achievements/` and shows on the Badges page, except **Fashionably Late** (secret), which needs a shared habit and was left out of the catalog on purpose. Shared habit badges (section 7) are not built: shared logs do not count toward any badge. There is no leaderboard. This file is the original idea list and was not updated, so names and tiers in it may differ from `catalog.ts` and `rules/*.ts`, which are the source of truth.
+
 The badges the app has today are the per-habit **Bronze, Silver and Gold** results (see [backend design 8.9](backend/design.md#89-completion-and-badges)). This list is a second layer on top of them: **achievements** for the whole account, modelled on video game trophies. Some are easy and pop up in the first minutes, some take weeks, and some stay hidden until you earn them.
 
 ## Contents

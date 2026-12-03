@@ -4,6 +4,14 @@ How achievement badges go from a rule in [badges-ideas.md](badges-ideas.md) to a
 
 Issues: #250 (parent), #253 (Badges page), #252 and #254 (finished habits). Deadline Dec 1.
 
+**Status (Dec 2).** Steps 1 to 7 of section 11 are built, and the docs step is done (backend design 6.7 and 8.12). This file is the original plan, so where it differs from the code, the code wins. What changed:
+
+- The migration is `supabase/migrations/20261124_01_user_badges.sql` (the plan says `20261125_01`). It also uses `insert ... select distinct` in `award_badges`, and revokes `delete` as well as `update`.
+- The placeholders are gone. The icons are in `views/badges/badgeIcons.ts`, and the style guide and tests use `views/badges/sampleBadgeBook.ts`.
+- The Badges page is a compact grid in groups (see the status in [badges-book.md](frontend/badges-book.md)), not the book. The toast and dialog say "View badges" and go to `/badges`; there is no `/badges?page=N#badge-id` link.
+- The "Finished habits" chapter (K1) was not built. Finished habits are on the History tab (`/history`, `GET /me/history`; see [habit-history-plan.md](frontend/habit-history-plan.md)).
+- Fashionably Late is still left out of the catalog (section 9), and shared habit logs still do not count toward any badge.
+
 ## Contents
 
 - [1. Summary](#1-summary)

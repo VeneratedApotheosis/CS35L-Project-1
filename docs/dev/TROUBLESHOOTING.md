@@ -6,7 +6,7 @@ Part of the [Developer Guide](DEVELOPER.md). For undoing commits see [UNDOING.md
 
 ## Purpose
 
-Read this file to find the fix for common problems: merge conflicts, a committed secret, Windows and PowerShell quirks, and mistakes in the ticketing process.
+Read this file to find the fix for common problems: merge conflicts, a committed secret, Windows and PowerShell quirks, mistakes in the ticketing process, and the app not starting or signing in.
 
 ## What's in this file
 
@@ -14,6 +14,7 @@ Read this file to find the fix for common problems: merge conflicts, a committed
 - [2. I committed a secret](#2-i-committed-a-secret)
 - [3. Windows and PowerShell notes](#3-windows-and-powershell-notes)
 - [4. Fixing process mistakes (bodges)](#4-fixing-process-mistakes-bodges)
+- [5. The app won't run](#5-the-app-wont-run)
 
 ---
 
@@ -147,3 +148,19 @@ gh issue reopen 12
 In the browser: open the issue, use the **Close issue** dropdown at the bottom (**Close as completed** or **Close as not planned**), and write the comment in the box above it.
 
 Use **not planned** when the work was dropped or is a duplicate, and **completed** when it was done.
+
+---
+
+## 5. The app won't run
+
+Setup is in the root [README.md](../../README.md). Deploy problems are in [DEPLOY.md](DEPLOY.md).
+
+| Symptom | Likely cause and fix |
+|---|---|
+| Backend stops at start with `Invalid environment in backend/.env` | `SUPABASE_URL` or `SUPABASE_PUBLISHABLE_KEY` is missing or empty in `backend/.env`. The message names it. Copy `backend/.env.example` if you have no file |
+| The page says `Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `Missing NEXT_PUBLIC_API_URL` | Fill in `frontend/.env.local` (copy `frontend/.env.example`), then restart `npm run dev` |
+| Google sign-in is blocked | Your Google email is not a test user on the consent screen. Ask the project owner. Run the frontend on port 5173, the address configured in Google and Supabase |
+| "Sign in to continue", or `/me` keeps returning 401 | The token expired, or `backend/.env` points to a different Supabase project than `frontend/.env.local`. Sign in again |
+| Browser console shows a CORS error | `FRONTEND_ORIGIN` in `backend/.env` does not include the address in the browser's bar (`http://localhost:5173` by default). Fix it and restart the backend |
+| `npm run build` in `frontend/` fails with a missing variable | The build needs `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set. Any value works for a local check, as in CI |
+| The Garden shows no name under its plants | Name tags are off. Turn them on in **Settings > Appearance**. The choice is saved in this browser only |

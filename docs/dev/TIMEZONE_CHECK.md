@@ -15,8 +15,8 @@ Start the frontend and backend as described in the root README.
 3. **Validation:** try an empty field or `Mars/Olympus`. Expect an inline error,
    with no success message and no change to the saved timezone.
 4. **Save failure and retry:** load Settings, stop the backend, change the
-   timezone and save. Expect an error with your input preserved. Restart the
-   backend and save again. Expect confirmation. A failed initial profile setup
+   timezone and save. Expect an error with your input preserved and the button
+   reading "Retry". Restart the backend and save again. Expect confirmation. A failed initial profile setup
    similarly offers "Try again" before showing signed-in content.
 5. **Account isolation:** sign in with a second test account. Its timezone
    should be its own saved value, or its browser default if previously empty.
@@ -30,5 +30,8 @@ Start the frontend and backend as described in the root README.
 
 Automated tests in `frontend/src/views/Settings.test.tsx` use mocked HTTP
 responses to verify initialization, persistence, validation, failure/retry,
-signed-out requests, and the Garden's date-label update. They do not replace
-the real Supabase checks above.
+signed-out requests, and the Garden's date-label update. `frontend/src/auth/ProfileSetup.test.tsx`
+covers the retry of a failed first sign-in setup and the shared profile poll
+that keeps the timezone current. In the backend, `routes/me.test.ts` and
+`routes/me.http.test.ts` reject an invalid timezone with 400. They do not
+replace the real Supabase checks above.

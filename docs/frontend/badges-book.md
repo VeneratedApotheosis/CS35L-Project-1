@@ -1,6 +1,15 @@
 # Badges page: the badge book
 
-A design direction for the Badges page (#253), not a spec. Nothing here is built. It replaces the tabs and text-card layout currently on the branch `feat/253-badges-page`.
+A design direction for the Badges page (#253), not a spec. **The book itself was not built.** This file is kept as the design record.
+
+**Status (Dec 2).** The Badges page that shipped (`views/Badges.tsx`, `views/badges/`) took the compact-grid decisions from this direction and left out the book metaphor:
+
+- **Built:** a summary card (earned count and a count per tier), badges grouped by chapter in compact grids with no text under the medals (`BadgeCollection.tsx`, `BadgeSlot.tsx`), a hover and focus card, a details dialog with previous and next buttons (`BadgeDetails.tsx`), a **Hide locked** toggle, secret badges shown only once earned, the loading and error states, and the "Badge earned" toast and dialog (`BadgeNotifier`). It reads `GET /me/badges`; `sampleBadgeBook.ts` is used by the style guide and tests.
+- **Not built:** the cover, pages, page turning and its motion, ribbon tabs, the page address (`/badges?page=N`), the "Latest" strip and "Jump to newest" button, the `--book-*` tokens, and "View in book" links from the toast. Chapters are stacked sections in a normal scroll, which this file (H6) names as the fallback.
+- **K (finished habit badges) was dropped.** The per-habit Gold, Silver and Bronze results are on the History tab (`/history`) instead, as [habit-history-plan.md](habit-history-plan.md) recommended. The Badges page also ends with a **Habit finishes** section that links to it.
+- Badges are still self-earned only: shared habit logs do not count toward achievement badges. There is no leaderboard.
+
+The sections below are the original proposal and were not updated.
 
 The idea: the Badges page is a **book**. Each badge has a slot on a page, like a sticker album. You turn pages to go through the badges. Earned badges are stuck in their slots, and the rest are empty slots waiting to be filled.
 

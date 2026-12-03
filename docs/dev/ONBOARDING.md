@@ -43,8 +43,12 @@ Read this file to get from zero to your first issue: accept the invites, install
   cd CS35L-Project-1
   ```
 
+- [ ] **Run the app.** Install Node.js 24, ask the project owner for the Supabase
+  values and to add your Google email as a test user, then follow the root
+  [README.md](../../README.md) (env files, backend, frontend, tests).
+
 - [ ] **Read the docs:**
-  -  Go back to developer.md for more information
+  -  Go back to `DEVELOPER.md` for more information
   - `ISSUES_AND_PROJECTS.md`
   - `COMMITS.md`
   - `CONTRIBUTOR.md` (last)

@@ -1,5 +1,7 @@
 # Habit Garden: Badges steps 6 and 7
 
+**Status (Dec 2): built.** Both steps shipped (6a #403, 6b #404, and 7) and every badge in the catalog now has a rule. This file is the plan, kept as a record. Section 1 below describes the state before the work, and `rules/later.ts` no longer exists. Fashionably Late is still out of the catalog (decision 6). The timeline file is `backend/src/domain/achievements/timeline.ts`.
+
 Steps 6 and 7 of [badges-plan.md](badges-plan.md) section 11. Step 6 builds the rules still missing from chapters 4, 5, 6 and 8 (the ones that need history). Step 7 builds the secret chapter (9). The book, the API, the notifier and the meta pass already exist (#395), so this is almost all backend `domain/achievements/`.
 
 ## Contents

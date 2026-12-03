@@ -32,7 +32,7 @@ erDiagram
     PROFILES ||--o{ USER_BADGES : "earned"
 ```
 
-Deleting a user cascades: the profile, their habits and those habits' logs all go.
+Deleting a user cascades: the profile, their habits, those habits' logs and their badges all go. Shared habits are handled first by `delete_my_account()` ([section 8.5](#85-delete-account)).
 
 ---
 
@@ -73,7 +73,7 @@ One row per habit.
 - There is **no seed column** and no generator version. A plant's seed is made by hashing the habit's `id` in the frontend, so the same habit always draws the same plant. Growth stage and health are computed, not stored.
 - There is **no `end_date` column.** The end date is computed from the start date, interval and number of periods.
 - There is **no `timezone` column.** The timezone belongs to the profile.
-- The goal columns (`target_count` to `start_date`) will be locked after creation (#104). See section 3.2.
+- No column can be updated after creation. See section 3.2.
 
 ### 2.3 activity_logs
 
@@ -115,7 +115,7 @@ One row per achievement badge a user has earned. Added by `20261124_01_user_badg
 | Table | Read | Insert | Update | Delete |
 | --- | --- | --- | --- | --- |
 | `profiles` | Your own row | Trigger only | Your own row | Through account deletion only |
-| `habits` | Your own | As yourself (`owner_id` is you) | Your own | Your own |
+| `habits` | Your own | As yourself (`owner_id` is you) | Your own row, but no column can be updated (section 3.2) | Your own |
 | `activity_logs` | Logs of your habits | Logs of your habits | No one | Logs of your habits |
 | `user_badges` | Your own | As yourself | Your own, `seen_at` only | No one |
 
@@ -130,8 +130,8 @@ RLS can't restrict which columns change, so column-level grants do it. A grant i
 | Table | Users can update | Status |
 | --- | --- | --- |
 | `profiles` | `display_name`, `avatar_url`, `timezone` | Live |
-| `habits` | Nothing. A habit cannot be edited, only created and deleted | Planned (`20261111_01_lock_all_habit_columns.sql`). #104 had allowed `name`, `description` and `plant_type` |
-| `activity_logs` | Nothing. Revoke `update`, but never revoke `delete` | Planned (#104) |
+| `habits` | Nothing. A habit cannot be edited, only created and deleted | `20261111_01_lock_all_habit_columns.sql`. `20261104_03_lock_habit_goals.sql` (#104) had allowed `name`, `description` and `plant_type` |
+| `activity_logs` | Nothing. Revoke `update`, but never revoke `delete` | `20261104_03_lock_habit_goals.sql` (#104) |
 | `user_badges` | `seen_at` only. `delete` is revoked | `20261124_01_user_badges.sql` |
 
 Re-run the revokes whenever a new table is added.
@@ -143,7 +143,7 @@ Re-run the revokes whenever a new table is added.
 | Name | What it does |
 | --- | --- |
 | `handle_new_user()` and trigger `on_auth_user_created` | Creates the profile row when a user signs up. `security definer`, because `profiles` has no insert policy. Name falls back from full name, to name, to the email prefix, to `user` |
-| `delete_my_account()` | Deletes the calling user from `auth.users`, which cascades to everything they own. Takes no id, so it can only delete the caller. Only `authenticated` can run it |
+| `delete_my_account()` | Deletes the calling user from `auth.users`, which cascades to everything they own. First it transfers or deletes the shared habits the caller owns ([section 8.5](#85-delete-account)). `security definer`. Takes no id, so it can only delete the caller. Only `authenticated` can run it |
 | `validate_profile_timezone()` and trigger `validate_profile_timezone_trigger` | Rejects a timezone that is not in `pg_timezone_names` |
 | `award_badges(text[])` | Inserts the given badges for the caller and returns only the rows that were new (`on conflict do nothing ... returning`). Two requests at the same time never both report the same badge as new. `security invoker`, so RLS applies. Only `authenticated` can run it |
 
@@ -157,9 +157,10 @@ The implemented functions for shared habits are in [section 8.4](#84-functions-a
 
 - **Every piece of SQL run on Supabase is saved in `supabase/migrations/`.** Tables, policies, grants, triggers and functions. The repo shows what the database does.
 - Run the SQL in the Supabase SQL Editor and commit the same file in a PR. The Supabase CLI is not used.
-- Files named `<date>_<number>_<name>.sql` run in order. `20261104_01_initial_schema.sql` is a snapshot of the first schema and should not be re-run on the live database. `20261104_02_profile_timezone.sql` adds the profile timezone and drops `habits.timezone` and `end_date`. `user_signup_deletion_functions.sql` is older and has no date prefix.
+- Files named `<date>_<number>_<name>.sql` run in order. `20261104_01_initial_schema.sql` is a snapshot of the first schema and should not be re-run on the live database. `20261104_02_profile_timezone.sql` adds the profile timezone and drops `habits.timezone` and `end_date`. `20261111_01_lock_all_habit_columns.sql` revokes all updates on `habits`. `20261124_01_user_badges.sql` adds `user_badges` and `award_badges`. The shared habit files are listed in [section 8.6](#86-implemented-migrations). `user_signup_deletion_functions.sql` is older and has no date prefix: run it right after the initial snapshot.
 - Write new migrations so they can be re-run: `if not exists`, `drop ... if exists`, `create or replace`. Some existing ones are not fully re-runnable, so do not run them twice.
-- `user_signup_deletion_functions.sql` is the source of truth for `handle_new_user` and `delete_my_account`. The copy of `handle_new_user` in the initial snapshot is older.
+- `user_signup_deletion_functions.sql` is the source of truth for `handle_new_user`. The copy in the initial snapshot is older. `delete_my_account` now lives in `20261117_04_delete_account_shared_habits.sql`, replaced by the version in `20261119_01_serialize_shared_membership.sql`, which is the latest.
+- `supabase/checks/migrations_applied.sql` reads the live database and reports which migrations are applied. See [DATABASE_MIGRATIONS.md](../dev/DATABASE_MIGRATIONS.md).
 - Test policy and grant changes with two throwaway users. Never use real teammate accounts.
 
 ---
@@ -187,9 +188,8 @@ The implemented functions for shared habits are in [section 8.4](#84-functions-a
 
 ## 7. Open items
 
-- Column grants for `habits` and `activity_logs` (#104).
 - What happens to existing `occurred_on` dates if a user changes their timezone.
-- The shared habit questions in [section 8.7](#87-open-items).
+- The shared habit limits in [section 8.7](#87-current-decisions-and-limits).
 
 ---
 
@@ -229,7 +229,7 @@ The goal columns copy `habits`, with the same limits, so the backend's calculati
 | `owner_id` | uuid | References `profiles(id)`, **on delete restrict**, so an owner is never lost silently (section 8.5). Defaults to the signed-in user |
 | `name` | text | Required, 1 to 100 characters after trimming |
 | `description` | text | Optional, up to 500 characters |
-| `plant_type` | text | Required. No database check on the values. The backend validates them |
+| `plant_type` | text | Required. No check constraint. The backend validates it on create, and the edit trigger checks it against the list of plant types on update |
 | `target_count` | int | 1 to 50 |
 | `interval_count` | int | 1 to 365 |
 | `interval_unit` | text | `day`, `week` or `month` |
@@ -237,7 +237,7 @@ The goal columns copy `habits`, with the same limits, so the backend's calculati
 | `start_date` | date | Required |
 | `join_by` | date | Required. Must be on or before `start_date` |
 | `max_members` | int | Required. At least 2 and at most 50 |
-| `join_code` | text | Unique. Defaults to 32 random hexadecimal characters. **Null means joining is closed.** The owner regenerates it by setting a new value |
+| `join_code` | text | Unique. Defaults to 32 random hexadecimal characters. **Null means joining is closed.** The owner regenerates it by setting a new value, which must be 32 lowercase hexadecimal characters |
 | `management_locked` | boolean | Set by the membership deletion trigger when a member who has reached the start departs; not directly editable by authenticated users |
 | `created_at` | timestamptz | Defaults to now |
 
@@ -297,30 +297,37 @@ Migration `20261120_01_shared_habit_management.sql` enforces edit state in datab
 | Name | Who can call it | What it does |
 | --- | --- | --- |
 | `is_shared_habit_member(shared_habit_id)` | Authenticated | Returns true when the caller has a member row. `stable`. Used by the policies |
-| `shared_habit_preview(code)` | Authenticated | Returns invite details only for an available code before the caller deadline and before any current member reaches the start; otherwise returns nothing |
-| `join_shared_habit(code)` | Authenticated | Locks the habit row, then checks that the code matches and is not null, the caller is not already a member (if so, it returns the id and does nothing), the caller's **own local date** is on or before `join_by`, no current member has reached the start, and the member count is below `max_members`. Then inserts the member row with the timezone copy and returns the habit id. Raises a named error for each failure |
+| `shared_habit_preview(code)` | Authenticated | Returns invite details only for an available code, when the habit is not `management_locked`, before the caller's `join_by` deadline and before any current member reaches the start; otherwise returns nothing |
+| `join_shared_habit(code)` | Authenticated | Locks the habit row, then checks that the code matches and is not null, the caller is not already a member (if so, it returns the id and does nothing), no current member has reached the start and the habit is not `management_locked`, the caller's **own local date** is on or before `join_by`, and the member count is below `max_members`. Then inserts the member row with the timezone copy and returns the habit id. Raises a named error for each failure |
 | `shared_habit_members_info(shared_habit_id)` | Members | Returns `user_id`, `display_name`, `avatar_url`, `joined_at`, `timezone` and `is_owner` for the current members |
 | `shared_habit_member_logs(shared_habit_id)` | Members | Returns `(user_id, occurred_on, count)` per day, only for current members. It counts per day, not one row per log, to keep the result small. It can still exceed the API's row limit (1000 by default), so the backend pages through it |
 | `transfer_shared_habit_ownership(shared_habit_id, new_owner)` | The owner | The new owner must be a member. Sets `owner_id` |
 | `delete_shared_habit_member(shared_habit_id, user_id, leave)` | A member leaving or the owner removing | Locks the habit, checks authorization and membership, and deletes the member; direct table deletion is revoked |
 | Trigger `add_shared_habit_owner` | Runs after an insert on `shared_habits` | Inserts the owner's member row with their timezone copy. `security definer`, because the members table has no insert policy |
 | Trigger `check_member_cap` | Runs before an insert on the members table | A backstop. Locks the habit row and refuses an insert past `max_members` |
+| Trigger `remember_shared_habit_start` | Runs before a delete on the members table | Sets `management_locked` on the habit when the departing member has reached the start in their saved timezone. `security definer` |
 | Trigger `check_max_members` | Runs before `max_members` is updated on `shared_habits` | Refuses a `max_members` below the current member count |
-| Triggers `guard_shared_habit_edit` and `guard_shared_habit_code` | Run before owner updates | Lock edits and code management when any member reaches start, guard goal changes with multiple members, validate dates and plant, and preserve cap checks |
+| Trigger `guard_shared_habit_edit` | Runs before an update of `name`, `description`, `plant_type`, the goal columns, `start_date`, `join_by` or `max_members` | Refuses the edit once the habit is `management_locked` or any member has reached the start. Also checks `plant_type` against the list of plant types, refuses a goal or `start_date` change when there is more than one member, and validates the dates. It replaces the older `lock_started_shared_habit` trigger, which is dropped |
+| Trigger `guard_shared_habit_code` | Runs before an update of `join_code` | Refuses the change under the same start lock, and requires a new code to be null or 32 lowercase hexadecimal characters |
 
 The functions raise errors with stable messages so the backend can map them:
 
 | Message | Status | When |
 | --- | --- | --- |
-| `shared_habit_not_found` | 404 | The code is wrong or closed, or the habit is not yours (transfer) |
+| `shared_habit_not_found` | 404 | The code is wrong or closed, or the caller is not in the habit (transfer, member deletion) |
 | `shared_habit_full` | 409 | The member cap is reached |
-| `shared_habit_join_ended` | 400 | The caller is past `join_by` or a current member has reached the start |
-| `shared_habit_not_owner` | 403 | Transfer, by someone who is not the owner |
+| `shared_habit_join_ended` | 400 | The caller is past `join_by`, the habit is `management_locked`, or a current member has reached the start |
+| `shared_habit_not_owner` | 403 | Transfer or removing a member, by someone who is not the owner |
 | `shared_habit_not_member` | 400 | Transfer, to someone who is not a member |
 | `shared_habit_started` | 400 | An edit or invite-code change once any member reaches the start |
 | `shared_habit_goal_locked` | 400 | A goal or start date change with multiple members |
-| `shared_habit_invalid_dates` | 400 | New dates are before the latest member-local date or join_by exceeds start |
+| `shared_habit_invalid_dates` | 400 | New `start_date` or `join_by` is before the latest member-local date, or `join_by` is after `start_date` |
 | `shared_habit_cap_below_members` | 400 | `max_members` set below the member count |
+| `shared_habit_invalid_plant` | 400 | An edit with a `plant_type` that is not in the list |
+| `shared_habit_invalid_code` | Not mapped | A new join code that is not 32 lowercase hexadecimal characters |
+| `shared_habit_owner_cannot_leave` | 400 | The owner tries to leave or be removed |
+| `shared_habit_member_not_found` | 404 | The member to delete has no row |
+| `shared_habit_invalid_request` | 400 | Missing arguments, or leaving as someone else |
 
 The owner cannot leave: the membership deletion RPC rejects it. Migration `20261119_01_serialize_shared_membership.sql` revokes direct authenticated deletion and adds `delete_shared_habit_member(habit_id, user_id, leave)`. It and the transfer RPC lock the habit row first, then recheck authorization and membership inside the same transaction. Account deletion locks the caller's existing shared habits in id order before choosing successors and cascading; a habit deletion still cascades normally. Apply the migration before using the updated backend. Controlled tests against a disposable local database confirmed the lock waits for both leave/removal orderings and both account-deletion/transfer orderings, as well as direct deletion denial and habit cascade deletion.
 

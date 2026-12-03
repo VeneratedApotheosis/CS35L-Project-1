@@ -2,7 +2,7 @@
 
 Seeded, procedurally drawn plants in pots. The same seed always gives the same plant, so a habit stores one integer and its plant is rebuilt anywhere.
 
-This page is a guide to the folder and a record of what was built in it. For the full algorithm and every rule, read [docs/frontend/plant-generation.md](../../../docs/frontend/plant-generation.md). To add a plant, follow the step-by-step [docs/frontend/creating-a-plant.md](../../../docs/frontend/creating-a-plant.md). A live page is at `/plants` (`src/app/plants/PlantLab.tsx`). Run the tests with `npm test` in `frontend/`.
+This page is a guide to the folder and a record of what was built in it. For the full algorithm and every rule, read [docs/frontend/plant-generation.md](../../../docs/frontend/plant-generation.md). To add a plant, follow the step-by-step [docs/frontend/creating-a-plant.md](../../../docs/frontend/creating-a-plant.md). A live page is at `/plants` (`src/app/plants/PlantLab.tsx`, with its wilt, stage-up and dark-theme sections in `LabSections.tsx`). Run the tests with `npm test` in `frontend/`.
 
 The folder has two halves that are drawn and styled separately: `plants/` (every plant, one folder per species, on a shared engine) and `pots/` (the pot and its finishes). `PottedPlant.tsx` puts one of each together, and the files at this level are shared by both. On this page, plant paths such as `pothos/pothosConfig.ts` are relative to `plants/`, and pot paths start with `pots/`.
 
@@ -15,15 +15,15 @@ The folder has two halves that are drawn and styled separately: `plants/` (every
 | `plants/peaceLily/` | The peace lily: wide pointed leaves, fanned outer leaves, and flowers that bud and bloom |
 | `plants/snakePlant/` | The snake plant: tall, upright sword blades with pale-yellow margins and cross-banding (no flowers) |
 | `plants/kimberlyQueen/` | The Kimberly Queen fern: an upright crown of tall, gently arching sword fronds, each a slim lance of small rounded pinnae alternating up a central rachis (no flowers) |
-| `plants/spiderPlant/` | The spider plant: a full mound of up to 22 long, thin, grass-like blades on visible stems of different lengths rooted across the pot, arching in every direction (some back across the middle), with short outer blades drooping over the pot rim (the engine's opt-in `hang`), green with a cream stripe down the middle (no flowers) |
+| `plants/spiderPlant/` | The spider plant (shown only on `/plants`, not offered by the app): a full mound of up to 22 long, thin, grass-like blades on visible stems of different lengths rooted across the pot, arching in every direction (some back across the middle), with short outer blades drooping over the pot rim (the engine's opt-in `hang`), green with a cream stripe down the middle (no flowers) |
 | `plants/lily/` | The lily: lance leaves that fan, with six-petalled stargazer flowers that bud and bloom |
 | `plants/rose/` | The rose: rounded veined leaves with layered red blooms (rings of petals) that bud and bloom |
 | `plants/monstera/` | The Monstera deliciosa: a few large, broad, glossy heart leaves with fenestrations (holes near the midrib and splits cut in from the edge; no flowers) |
 | `plants/philodendron/` | The Philodendron 'Sun Red' / Rojo Congo: broad, rounded paddle leaves in an upright crown on thick reddish-maroon petioles; the newest, most upright leaves are deep burgundy-red, the older outer ones glossy green and arching (no flowers) |
 | `plants/pilea/` | The pilea (Pilea peperomioides): round, flat coin leaves on thin stalks that radiate from the base, with baby "pups" beside the main plant (no flowers) |
-| `plants/calathea/` | The calathea (a prayer plant): broad oval leaves on stems, dark green with lighter herringbone stripes from a pale midrib and a muted purple rim, in three layers (tall upright leaves, a ring angled out and a low skirt of small leaves that stay at or above level, up to 11 leaves, using the engine's `layerAngle` and `layerScale`) (no flowers) |
+| `plants/calathea/` | The calathea (a prayer plant; shown only on `/plants`, not offered by the app): broad oval leaves on stems, dark green with lighter herringbone stripes from a pale midrib and a muted purple rim, in three layers (tall upright leaves, a ring angled out and a low skirt of small leaves that stay at or above level, up to 11 leaves, using the engine's `layerAngle` and `layerScale`) (no flowers) |
 | `plants/lotus/` | The lotus: a water plant with lily pads floating on the pot's water, and round leaves and pink flowers held above on thin stems |
-| `plants/plantTypes.tsx` | The list of plant types the app offers, with each one's component |
+| `plants/plantTypes.tsx` | The list of the ten plant types the app offers (mirrored by the backend's `PLANT_TYPES`), with each one's preview component. The spider plant and calathea are not in it |
 | `pots/` | The pot, separate from the plants: palettes, shape, the pot's look (`potLookFromSeed`) and the finish registry |
 | `PottedPlant.tsx` | The picture of a potted plant: the shared canvas, the pot, then a plant drawn on top |
 | `genome.ts`, `geometry.ts`, `rng.ts`, `habitSeed.ts` | Shared helpers: canvas and soil point, geometry, seeded random numbers, and the seed made from a habit's id |
@@ -68,18 +68,14 @@ A config is checked by `validateConfig` when a plant is built, and it lists ever
 - **Pups** (`pileaPups` in `pileaStages.ts`): 1 to 2 baby clusters of small coins beside the main plant. They appear from stage 2 and scale with each stage, drawn through the engine's `renderBehindLeaves` slot, from their own seed streams so they never move the main coins.
 - It replaced the older `Pilea.tsx` and `pileaGenome.ts`, which were removed along with the now-unused continuous-growth helpers (`SIZE_MIN`, `SIZE_MAX`, `VinePoint`, `pointAt`) in `genome.ts`.
 
-### Dracaena 'Golden Heart' (`dracaena/`)
-
-- Built on the stage engine like the snake plant, so it follows the same rules: four stages, scaled copies, containment, and `scale` never moves anything.
-- Leaves are long, strappy swords (`dracaenaLeaf.ts`, `DracaenaLeafShape.tsx`), up to 6 per plant, that radiate from a central base.
-- **Every leaf arches outward.** It uses the engine's `fan` section with `outerThreshold` 0, so all leaves bend away from the middle and droop at the tips, showing their inner (lighter) face.
-- Each blade is deep green with a tapering golden-yellow stripe drawn up its midrib (the "golden heart"), plus the lighter half and one soft white highlight. No flowers.
-
 ### The engine (`staged/`)
 
 - `StemmedPlant` draws the plant only, with no pot and no `svg`. It has two optional drawing slots, `renderBehindLeaves` and `renderAboveLeaves`, so a plant can add its own parts. The peace lily uses them for flower stalks and heads.
 - The config has an optional `fan` section, and each placed leaf carries a `fan` value from -1 to 1. A species can use it to bend its outer leaves.
-- The leaf outline function takes an optional `fan` argument. The pothos ignores it.
+- The leaf outline function takes an optional `fan` argument. The pothos ignores it, and an optional `angle` argument that the spider plant reads.
+- Other opt-in config sections: `hang` (leaves may fall past the soil, used by the spider plant), `layerAngle` and `layerScale` (leaf direction and size by height, used by the calathea) and `stems.leafLean`.
+- **Wilt.** A plant takes a `wilt` amount from 0 to 1, or gets it from a `WiltProvider` (`staged/WiltContext.tsx`). Stems bend, leaves droop and about half of them brown (`staged/wilt.ts`). The pot never changes. Every stage-engine plant wilts; the lotus does not.
+- **Moving up a stage** animates: leaves spring to their new places with bursts around the plant (`staged/growth.ts`, `accents.ts`, `GrowthAccents.tsx`). `ShrinkProvider` and `EmergeProvider` add a move down a stage and a plant that grows in when first drawn.
 
 ### Pots (`pots/`)
 
@@ -90,10 +86,10 @@ A config is checked by `validateConfig` when a plant is built, and it lists ever
 
 ### The `/plants` page
 
-- One four-stages section with a plant picker (pothos, peace lily, pilea, snake plant, Kimberly Queen, spider plant, lily, rose, monstera, philodendron, calathea and lotus) and a Grow another button that regrows the chosen plant. Each plant keeps its own seed, and arrows and a number box step through seeds.
+- One four-stages section with a plant picker (pothos, peace lily, pilea, lotus, snake plant, Kimberly Queen, spider plant, lily, rose, monstera, philodendron and calathea) and a Grow another button that regrows the chosen plant. Each plant keeps its own seed, and arrows and a number box step through seeds.
 - A pot finish picker that overrides the finish of every pot on the page, and a row of consecutive seeds' pots to compare.
-- Galleries of eight seeds for the snake plant, lily, rose and pilea at the last stage.
-- Galleries of eight seeds for the pothos and the peace lily.
+- Galleries of eight seeds for the pothos, peace lily, snake plant, lily, rose and pilea at the last stage.
+- A Wilted look section (one plant in its three health states, or every plant fully wilted), a Stage-up animation section and a Dark theme section (`LabSections.tsx`).
 
 ## Tests
 
@@ -111,6 +107,8 @@ A config is checked by `validateConfig` when a plant is built, and it lists ever
 | `pilea/pilea.test.tsx` | The stage rules for the pilea: stage counts, containment, coverage, roots, leaf identity, scaling, scale-invariance, and that pups appear from stage 2 |
 | `philodendron/philodendron.test.tsx` | The stage rules for the philodendron: stage counts, containment, coverage, roots, leaf identity, scaling, scale-invariance, red stems, and that the newest upright leaves are burgundy |
 | `calathea/calathea.test.tsx` | The stage rules for the calathea (stage counts, containment, coverage, roots, leaf identity, scaling, scale-invariance), and that every stripe stays inside the leaf outline |
+| `staged/wilt.test.tsx`, `staged/growth.test.ts`, `staged/accents.test.tsx`, `staged/shrink.test.tsx`, `staged/emerge.test.tsx` | The wilted look, the stage-up spring, its accents, and the opt-in shrink and emerge motions |
+| `peaceLily/flowerLook.test.tsx` | How open and how big the flowers are during a move between stages |
 | `pots/pot.test.tsx` | Pot geometry, `potLookFromSeed`, palettes, bands (including that no dots are drawn), and the band odds |
 | `pots/finishes/finishes.test.tsx` | The finish registry, its weights, the weighted pick and the solid finish |
 | `pots/finishes/addingAFinish.test.tsx` | A finish that exists only in the test is drawn inside the pot's clip |
@@ -118,6 +116,7 @@ A config is checked by `validateConfig` when a plant is built, and it lists ever
 
 ## Known gaps
 
-- The backend counts five growth stages, but the plants default to four.
-- No plant has a wilted look yet.
+- The lotus is not on the stage engine, so it does not wilt or animate between stages.
+- The spider plant and calathea are drawn only on `/plants`. They are not in `plantTypes.tsx` or the backend's plant list.
+- A seed check test (a fingerprint of a few fixed seeds per plant) is planned in [plant-generation.md](../../../docs/frontend/plant-generation.md) but not written.
 - Flower settings are not covered by `validateConfig`, only by the tests.

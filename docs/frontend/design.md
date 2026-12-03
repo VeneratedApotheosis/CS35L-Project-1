@@ -19,6 +19,8 @@ How the frontend looks and how it is built. For what each screen does, see [scre
 - [11. Quality floor](#11-quality-floor)
 - [12. Code structure](#12-code-structure)
 - [13. Status and open items](#13-status-and-open-items)
+- [14. Waiting for an action (#358)](#14-waiting-for-an-action-358)
+- [15. Data freshness and deferred calendar (#348)](#15-data-freshness-and-deferred-calendar-348)
 
 ---
 
@@ -66,7 +68,9 @@ Defined in `frontend/src/styles/tokens/colors.css`. Always use the tokens, never
 
 **Semantic names** (`--success`, `--danger`, `--warning`, `--info`) point at the tokens above. Components use the semantic names so a status color can change in one place.
 
-**Themes.** `themes/light.css` and `themes/dark.css` map the palette to surfaces and text. The dark surfaces are an extension of the ink/oat/cream palette, not values from the original Figma Make source. The theme is stored in `localStorage` under `app-theme` and applied before first paint in `app/layout.tsx` to avoid a flash.
+**Themes.** `themes/light.css` and `themes/dark.css` map the palette to surfaces and text. The dark surfaces are an extension of the ink/oat/cream palette, not values from the original Figma Make source. The theme is stored in `localStorage` under `app-theme` and applied before first paint by `ThemeScript`, rendered in `app/layout.tsx`, to avoid a flash. `--color-border-soft` (the border colour at 70%) is the border of lifted cards such as the Garden's.
+
+**Shelves.** The login wall and the Garden's shelves use `--sage-plaster`, `--birch` and `--cherry` (with `-top` and `-deep` variants), which the themes map to `--color-wall`, `--color-shelf` and `--color-shelf-shared` (and their `-top` and `-edge` values). Shared habits stand on the cherry (red) shelves.
 
 **Rule.** Do not rely on color alone to show plant health or status. Pair it with an icon, a label or a change in the plant's drawing.
 
@@ -97,10 +101,10 @@ Defined in `tokens/spacing.css` and `tokens/effects.css`.
 
 - **Spacing:** a 4px-based scale, `--space-1` (0.25rem) to `--space-16` (4rem). Page, section and card padding use `clamp()` so they shrink on small screens.
 - **Radius:** `--radius-sm` 0.5rem, `-md` 1rem, `-lg` 2rem, `-xl` 3.5rem, `-pill` fully round. Use bigger radii for bigger containers: pills for buttons and chips, `-md` for inputs, `-lg` for cards, `-xl` for hero panels. Do not use one radius for everything.
-- **Shadows:** `--shadow-card`, `--shadow-popover`, `--shadow-button`, all warm brown tinted rather than grey. Use them only to lift things that float or can be pressed.
-- **Layers:** use the `--z-*` tokens, never raw z-index numbers.
+- **Shadows:** `--shadow-card`, `--shadow-popover`, `--shadow-button`, all warm brown tinted rather than grey. Use them only to lift things that float or can be pressed. The `--shadow-overlay*` tokens (black at 20% to 70%) are for backdrops, dark-mode shadows and drop-shadows.
+- **Layers:** use the `--z-*` tokens, never raw z-index numbers: `--z-base` 0, `-dropdown` 100, `-sticky` 200, `-overlay` 300, `-modal` 400, `-tooltip` 500. The one exception is inside the Garden's wall, where the plant, name tag and card stack against each other with small local numbers (1 to 6) in `garden.css`.
 - **Line weights:** `--line-thin` 1px for borders and dividers, `--line-medium` 2px for focus rings and lines that must be seen, `--line-thick` 4px for accents (a status stripe, an input's focus glow), `--focus-offset` 2px for the gap to a focus ring, and `--icon-stroke` 2 for icon strokes. Never write a raw width on a border or outline (a test fails on it). Gauges such as the progress rings are drawn in their own units and are not lines.
-- **Transitions:** `--transition-fast` 120ms for hover and press, `-normal` 160ms, `-slow` 240ms.
+- **Transitions:** `--transition-fast` 120ms for hover and press, `-normal` 160ms, `-slow` 240ms. Each is `ease`.
 
 ## 6. Illustration: plants and pots
 
@@ -170,6 +174,8 @@ starting point and preserve the accessible labels and focus behavior.
 
 `AppShell` is shared by routes in `app/(signed-in)/`, behind the layout's auth guard. It supplies centered content, a skip link and space for the mobile bar and safe area. `NavBar` marks the current route with `aria-current`, a selected background without an outline or underline. Hover gently lifts available links; reduced-motion settings disable the animation. Keyboard focus has a separate visible outline. My Garden (`/`), Dashboard (`/dashboard`), Badges (`/badges`), Settings (`/settings`) and Add Habit (`/create`) are available. Navigation switches to a top bar at 52rem; compact labels (Garden and Add) give the mobile items more room, with full accessible names. The style guide includes contained desktop and phone previews.
 
+**Page titles and icons.** The root layout sets the title template `%s | Habit Garden` (the Garden itself is just "Habit Garden"), the description and Open Graph tags. Each route sets its own title: Sign in, Join a habit, Dashboard, Badges, History, Settings, New habit, Habit, Shared habit, and the development pages Style guide and Plant prototypes, which are also marked `noindex`. The favicon (`public/favicon.svg`) is the Lucide Sprout icon in white on a rounded square in the action green (`#83c17d`); `public/apple-touch-icon.png` is its 180px version. The login screen uses the same Sprout icon beside the app name.
+
 **Page width and margin.** Every page, and the top bar, has the same space on each side of its content, `--page-side` (`styles/tokens/spacing.css`), so the content is the same width, and the top bar lines up with the page below it, on the Garden, Habit details, Dashboard, Settings and every other page, at any window size. The space is two thirds of what a 72rem column (`--content-width`) would leave: the centring beside the column on a wide window, plus the page margin (`--page-margin`, `clamp(1rem, 4vw, 3rem)`). A page never sets its own side space or `max-width`. `AppShell` (`pageWidth()`) only picks the vertical padding from the route: wide pages (Habit details, shared habit, Create habit) have less above and below so the cards fit a laptop screen, and the Garden has more above. `--page-padding` is the default vertical padding.
 
 Below 52rem (the phone breakpoint, below) the top bar is a bottom bar, and the bar's content only follows the margin from 52rem, where it moves to the top.
@@ -190,7 +196,7 @@ On phones the body and app shell use `100dvh` over a `100vh` fallback so browser
 
 **Alignment.** Page content is left aligned in a centered column (see Page width and margin). Only empty states are center aligned, because they hold a single message. The login screen is the exception to the column: its words are left aligned in the left third, beside a picture (see [login-wall.md](login-wall.md)).
 
-**Garden.** Plants on shelves, like the login wall but 1.5 times as big and with no card behind them: a pot and its plant per habit with nothing else showing, a solid card with the name, streak and progress pills on hover, the same card growing sideways to hold the buttons on click, and hold to log. The progress bar is rounded pills everywhere (one per activity for a goal of ten or fewer, one smooth bar for more). Finished habits are on shelves beneath. The behavior is in [screens.md](screens.md#2-garden-home). The sketch below is the old card grid.
+**Garden.** Plants on shelves, like the login wall but 1.1 times as big on a laptop and with no card behind them: a pot and its plant per habit, with a flat name tag under it (on by default; Settings > Appearance turns the tags off) and nothing else showing, a solid card with the name, streak and progress pills on hover (once the mouse has really moved), the same card animating its size and position to make room for the buttons on click, and hold to log. The Garden has three sections in this order: My habits, Shared habits (on red shelves) and Completed garden. The progress bar is rounded pills everywhere (one per activity for a goal of ten or fewer, one smooth bar for more). The behavior is in [screens.md](screens.md#2-garden-home). The sketch below is the old card grid, now drawn only by `PlantCard` on the style guide.
 
 ```
 +--------------------------------------------------+
@@ -209,9 +215,9 @@ On phones the body and app shell use `100dvh` over a `100vh` fallback so browser
 +--------------------------------------------------+
 ```
 
-- Columns: 1 on narrow phones, 2 from about 480px, then as many as fit with a minimum card width.
-- Press and hold on a plant logs an activity today. Because this gesture can't be discovered, the options menu also has a visible Log activity button, and the keyboard can use it.
-- An empty garden shows one large empty pot and a single action to create the first habit.
+- On the Garden itself, at most four pots stand on a shelf, fewer on a narrow screen (one per shelf on a phone); more habits add shelves.
+- Press and hold on a plant logs an activity today (400ms). Because this gesture can't be discovered, the open card also has a visible **Log today** button, and the keyboard can use it. Touch screens show a hint above the shelves.
+- The last pot of My habits is empty and opens Create Habit. An account with no habits at all gets a card with a **Create your first habit** link.
 
 **Habit Details.** A header and five soft cards: the plant, how this period is going (with the logging buttons), the activity calendar, and, beside it, the overall run with the activity log under it. Numbers carry the hierarchy and the labels are small.
 
@@ -242,7 +248,7 @@ The cards share one corner rule: a card's radius is its padding plus the radius 
 
 ## 8. Components
 
-Built in `frontend/src/components/`, styled by the CSS in `frontend/src/styles/components/`, and shown on the style guide page at `/style-guide` in both themes.
+Built in `frontend/src/components/`, styled by the CSS in `frontend/src/styles/components/`, and shown on the style guide page at `/style-guide` in both themes (palette, typography, buttons, cards, inputs, icons, navigation, progress bars, plant cards, badge medals, the Badges page, earning a badge, the Dashboard, modal and toast, line weights).
 
 | Component | Options |
 | --- | --- |
@@ -250,11 +256,15 @@ Built in `frontend/src/components/`, styled by the CSS in `frontend/src/styles/c
 | `Card` | variant (`default` and others), padding from `--card-padding` |
 | `Icon` | lucide icons with a size and a tone, always `currentColor` |
 | `NavBar` / `AppShell` | responsive navigation, current route, disabled future destinations, shared signed-in layout and skip link |
-| `ProgressBar` | accessible label, activity count and target (1–50); segmented steps for targets up to 10, smooth fill above 10, capped fill and uncapped count |
-| `PlantCard` | habit name, plant type, seed, stage (1–4), health, period progress and callbacks for logging and details |
+| `ProgressBar` | accessible label, activity count and target (1–50); segmented steps for targets up to 10, smooth fill above 10 (its width eases in over `--transition-normal`), capped fill and uncapped count |
+| `ProgressRing` | a ring with a number in the middle; the Dashboard has its own `DashboardRing` in the same style, whose fill animates in on mount |
+| `Modal` | native `<dialog>` with a title, optional description and close button; it fades and scales out when closed (skipped with reduced motion) |
+| `Toast` | success or error message with an optional action (such as Undo), in one shared stack; it slides down and fades out when dismissed (skipped with reduced motion) |
+| `RequestFeedback` | the static status line for a slow action (section 14) |
+| `LoadingSkeleton` | a page's loading state: a status line and grey placeholder cards; used by the Dashboard and Badges |
+| `MedalIcon` / `AchievementBadge` | the medals on finished plants and the Badges page |
+| `PlantCard` | habit name, plant type, seed, stage (1–4), health, period progress and callbacks for logging and details; shown on the style guide only (the Garden draws its plants on shelves, see `views/garden/`) |
 | Inputs | CSS classes in `inputs.css`; a React wrapper is not built yet |
-
-Still to build: Modal, toast (for the undo after logging).
 
 `PlantCard` uses the shared plant registry, `Card`, `Icon`, `Button` and `ProgressBar`. Its native options disclosure opens with Enter or Space; Tab reaches the action buttons, Escape closes it and restores trigger focus, and clicking outside dismisses it. Clicking the plant or habit name calls View details. Health has an icon and label plus a muted-color illustration cue; dedicated drooping leaf drawings remain tracked by #152. The style guide's Plant cards section previews all three supported plants at every stage and health state using local demo actions. The card does not fetch data or compute habit statistics.
 
@@ -274,10 +284,12 @@ Still to build: Modal, toast (for the undo after logging).
 
 ## 10. Motion
 
-- Motion answers a person's action: logging an activity, a plant moving up a stage, a menu opening, a toast appearing.
+- Motion answers a person's action: logging an activity, a plant moving up a stage, a card or dialog opening, a toast appearing or leaving.
 - **One orchestrated moment:** when a log moves a plant to the next stage, each leaf springs from its old place to its new one, new leaves grow out of the soil, and lines, pops and (on the last stage) stars burst around the plant. The pot and soil do not move. This is the one place where motion is the main event. Details are in [plant-generation.md section 3.10](plant-generation.md#310-moving-up-a-stage).
 - No entrance animation on every section, no hover animation on every card.
-- Respect `prefers-reduced-motion`: replace movement with an instant change.
+- **Small feedback** (#441), all quick: buttons press down to `scale(0.98)` on `:active`; a progress bar's fill eases in; the Dashboard ring fills in on mount (`--transition-slow`); a dialog fades and scales out on close and a toast slides down and fades out (`--transition-fast`); the selected day in the log-date calendar pulses once (200ms); a sign-in error on the login screen shakes once (300ms). Holding a plant to log takes 400ms, and a press longer than 250ms is a hold, never a click.
+- **The Garden card** fades in (160ms) and, when opened by a click, animates its width and left edge (110ms) to make room for the buttons' column, which fades in after it. A hovered plant lifts 3px.
+- **Reduced motion is one global rule** (`globalStyles.css`): every animation and transition is cut to 0.01ms, with no looping. The one exception is the hold-to-log progress bar on `PlantCard` (`.plant-card__hold`), which keeps filling at the real 400ms hold speed because it shows progress, not decoration. The Garden's hold ring has its own rule and shows a steady full ring instead. `Modal` and `Toast` skip their exit animation in that mode.
 
 ## 11. Quality floor
 
@@ -295,37 +307,42 @@ Every screen meets these before it is merged.
 
 ```
 frontend/src/
-  app/             routes (Next.js App Router): login, style-guide, plants, home
-  views/           full screens used by routes: Garden, Login (its shelf wall is in views/login/wall/, see login-wall.md)
-  components/      shared UI: Button, Card, Icon
+  app/             routes (Next.js App Router): login, join, style-guide, plants, and (signed-in)/ for home, dashboard, badges, history, create, habit, shared-habit, settings
+  views/           full screens used by routes: Garden, Dashboard, HabitDetails, SharedHabitDetails, CreateHabit, JoinHabit, Badges, History, Settings, Login (its shelf wall is in views/login/wall/, see login-wall.md); their parts are in the folders beside them (garden/, dashboard/, habit/, badges/, history/, settings/)
+  components/      shared UI: Button, Card, Icon, Modal, Toast, NavBar, AppShell, ProgressBar, MedalIcon, RequestFeedback, and shelf/ (shared by the login wall and the Garden)
   pottedPlant/     plants in pots (see plant-generation.md)
     plants/        every plant, one folder per species, built on the stage engine
       staged/      the stage engine
       pothos/      the pothos: config, leaf, component
     pots/          the pot and its finishes, shared by all plants
-  auth/            Supabase auth context and protected routes
-  lib/             Supabase client
+  auth/            Supabase auth context, protected routes and profile setup
+  lib/             Supabase client, the backend API client, TanStack Query setup and the per-screen data modules (habits, sharedHabits, dashboard, badges, history, profile), useActivityLog, useNameTags
   styles/          tokens, themes, component CSS, ThemeProvider
+  test/            shared test helpers and the layout and CSS rule tests
 ```
 
 - **Styling:** Tailwind v4 for layout and utilities, the CSS tokens for color, type, spacing and effects. Prefer a token over a Tailwind arbitrary value.
 - **Specificity:** keep component selectors to one class (`.button--primary`). Avoid element selectors that can fight with them, especially for padding and margin between sections.
 - **No hard-coded values in components.** Colors, sizes and plant limits come from tokens or config objects.
+- **Data:** server state is fetched and cached with TanStack Query (`@tanstack/react-query`), through the providers in `app/providers.tsx`.
+- **Tests:** Vitest with Testing Library (`npm test`); lint, typecheck and build run in CI.
 - **Fonts and icons:** M PLUS Rounded 1c through `next/font`, lucide-react for icons.
 
 ## 13. Status and open items
 
 **Done**
-- Design tokens, light and dark themes, base components (`Button`, `Card`, `Icon`) and the style guide page.
+- Design tokens, light and dark themes, base components (`Button`, `Card`, `Icon`, `Modal`, `Toast`) and the style guide page.
 - Supabase auth with protected routes.
-- Procedural plants and pots (ten plant types on the shared stage engine, plus the water lotus), and the `/plants` prototype page.
+- Every screen in [screens.md](screens.md): Login, Garden (shelves, name tags, hover and click card), Dashboard, Habit Details, Create Habit, Badges and History, Settings and shared habits.
+- Polish and animations (#441); a global reduced-motion rule and per-route page titles (#455); the sprout favicon and apple-touch-icon (#456); Garden name tags, with hover cards waiting for real mouse movement (#457).
+- Procedural plants and pots (ten plant types: nine on the shared stage engine, plus the water lotus), and the `/plants` prototype page.
 - Create-habit form with the full plant picker and a live, seeded preview.
 - Wilted look for every plant on the stage engine, and the stage-up animation (see [plant-generation.md](plant-generation.md#39-health-the-wilted-look)). Both can be tried on `/plants`.
 - Plants checked on the dark theme; the pot's shadow is a theme token.
 
 **Open**
-- **Garden page** is not yet fully on the design system. The login screen is: see [login-wall.md](login-wall.md).
-- **Missing components:** Modal, toast, input wrappers.
+- **Input wrappers:** inputs are CSS classes only; there is no React component yet.
+- **Phone decisions** that [screens.md](screens.md) marks "not yet implemented" (the Habit Details header refinements and collapsible badge groups) are still follow-up work.
 - **Lotus** is not on the stage engine, so it does not wilt or animate yet.
 
 

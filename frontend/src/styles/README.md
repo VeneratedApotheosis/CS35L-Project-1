@@ -1,23 +1,21 @@
 # Figma Make design system
 
-This is a React + Vite + TypeScript starter design system based on the supplied Figma Make CSS.
+This is the design system of the Next.js + React + TypeScript frontend, based on the supplied Figma Make CSS. The design rules are in [docs/frontend/design.md](../../../docs/frontend/design.md).
 
-## Install
+## Structure
 
-Copy the `styles/` folder into `src/styles/`, and copy `ThemeProvider.tsx` into `src/styles/ThemeProvider.tsx` (or adjust its import path).
-
-Import the stylesheet once in `main.tsx`:
-
-```tsx
-import "./styles/globalStyles.css";
-```
-
-Wrap the app in `ThemeProvider` as shown in `main.tsx.example`.
+- `globalStyles.css` imports the tokens, the two themes and every file in `components/`. `app/layout.tsx` imports it once.
+- `tokens/` holds the palette (`colors.css`), type (`typography.css`), spacing (`spacing.css`) and effects (`effects.css`: line weights, shadows, transitions, z-index).
+- `themes/light.css` and `themes/dark.css` map the palette to surface and text tokens. `ThemeScript` (in `app/`) sets `data-theme` before first paint, and `ThemeProvider` keeps the choice in `localStorage` under `app-theme`.
+- `components/` holds the CSS of each component or screen, one file per area.
+- `breakpoints.json` holds the phone breakpoint (52rem). Write it as `(--phone)` or `(--not-phone)` in a media or container query; `frontend/phone-breakpoint.mjs` expands it at build time.
+- `ThemeProvider` is already wrapped around the app in `app/providers.tsx`.
+- A global `prefers-reduced-motion` rule at the end of `globalStyles.css` cuts every animation and transition. Only the hold-to-log progress bar on `PlantCard` is exempt.
 
 ## Theme usage
 
 ```tsx
-import { useTheme } from "./styles/ThemeProvider";
+import { useTheme } from "@/styles/ThemeProvider";
 
 function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
@@ -39,19 +37,16 @@ function ThemeToggle() {
 
 ## Lucide usage
 
-Install `lucide-react`:
-
-```bash
-npm install lucide-react
-```
+`lucide-react` is installed. Use the `Icon` component (`components/Icon.tsx`), which adds the `.icon` classes:
 
 ```tsx
 import { Calendar } from "lucide-react";
+import { Icon } from "@/components/Icon";
 
-<Calendar className="icon icon--md" aria-hidden="true" />
+<Icon icon={Calendar} size="md" aria-hidden="true" />
 ```
 
-Lucide uses `currentColor` by default, so the icon inherits the surrounding text color.
+Lucide uses `currentColor` by default, so the icon inherits the surrounding text color. Sizes are `xs`, `sm`, `md`, `lg` and `xl`.
 
 ## Source fidelity notes
 

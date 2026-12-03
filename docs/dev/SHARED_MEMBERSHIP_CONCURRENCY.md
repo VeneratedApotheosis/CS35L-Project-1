@@ -1,6 +1,8 @@
 # Verifying shared membership serialization
 
-Use a disposable Supabase database after applying the new migration. Never run
+Use a disposable Supabase database after applying
+`supabase/migrations/20261119_01_serialize_shared_membership.sql` (and the
+migrations before it). Never run
 these destructive checks against real user data. Create a temporary shared habit
 with distinct members A (owner) and B using the application, and record their
 UUIDs and the habit UUID. Use two independent SQL sessions connected to that
@@ -37,8 +39,10 @@ Use these RPC calls, substituting actual UUIDs:
 | A transfers to B | A removes B | `shared_habit_not_owner` |
 
 Also attempt a direct `delete from public.shared_habit_members` as A and B:
-both must fail with permission denied. Verify normal habit deletion still
-cascades, and exercise account deletion with disposable accounts, including a
-concurrent transfer to the departing account. Never delete the supplied test
+both must fail with permission denied (the migration revokes `delete` on that
+table). Verify normal habit deletion still cascades, and exercise account
+deletion (`delete_my_account()`, which locks the caller's shared habits in id
+order) with disposable accounts, including a concurrent transfer to the
+departing account. Never delete the supplied test
 accounts from a shared project. The application's live script tests sequential
 behavior and both RPC launch orders, but its delays do not establish lock waiting.

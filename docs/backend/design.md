@@ -29,17 +29,20 @@ How the Node backend is built: what it does, how a request flows, the routes it 
 | `GET`, `PATCH` and `DELETE /me` | Built (#131, #257) |
 | `POST /habits` | Built (#129) |
 | `GET /habits` and `GET /habits/:id`, with `stats` | Built (#130, #199, #200) |
+| `DELETE /habits/:id` | Built (#255) |
 | Calculations in `domain/` (periods, progress, streak, growth, health, badges) | Built (#191 to #194) |
 | Logging rules in `domain/logging.ts`, and the stats and dashboard shapes in `domain/stats.ts` and `domain/dashboard.ts` | Built, see sections 6.3 to 6.5 |
 | `POST` and `DELETE` for logs | Built (#196, #197) |
 | `GET /dashboard` | Built (#201) |
+| Achievement badges: `GET /me/badges`, `GET /me/badges/unseen`, `POST /me/badges/seen` and `new_badges` | Built (#250), see sections 6.7 and 8.12 |
+| `GET /me/history` | Built (#254), see section 6.8 |
 | Shared habits: create, list and detail | Built (#268), using group calculations (#267) |
 | Shared habits: preview and join | Built (#269), see section 6.6 |
 | Shared habits: logging | Built (#270), see section 6.6 |
 | Shared habits: leave, remove and transfer | Built (#271), see section 6.6 |
 | Shared habits: edit, invite code and delete | Built (#272), see section 6.6 |
-| Tests (vitest) | Built, see section 10 |
-| Deployment | Open (section 11) |
+| Tests (vitest) and CI | Built, see section 10 |
+| Deployment | Test deploy on Render, final hosting open (sections 11 and 12) |
 
 The code follows the layout in section 4. Spots that are still provisional are marked `[PLACEHOLDER]` in the code.
 
@@ -67,11 +70,12 @@ A rule lives in one place: business rules are here, not copied into the frontend
 ## 3. Auth and Supabase access
 
 - **Auth flow.** The frontend signs in with Supabase and gets a token. It sends `Authorization: Bearer <token>`. The backend verifies the token on every route except `/health`.
-- **No valid token gets 401.** The request is never served with an elevated key.
+- **No valid token gets 401.** The token is checked with `supabase.auth.getUser`. The request is never served with an elevated key.
 - **Client.** A per-request Supabase client built with the publishable key and the user's token, so RLS applies.
 - **No admin client.** The secret key is not used. One would be added only for a real job with no user, such as a scheduled task, and each use would need a comment saying why RLS can't be used.
 - **Delete account** is a database function (`delete_my_account`), called as the user.
-- **Shared habits** need a few `security definer` database functions (join, member names, member log dates), because a non-member cannot read a habit and a member cannot read other members' logs under RLS. The backend still calls them as the user. See [the database design](../database/design.md#8-shared-habits).
+- **Shared habits** need a few `security definer` database functions (invite preview, join, member names, member log counts, leave or remove, ownership transfer), because a non-member cannot read a habit and a member cannot read other members' logs under RLS. The backend still calls them as the user. See [the database design](../database/design.md#8-shared-habits).
+- **Achievement badges** are stored through the `award_badges` database function, which the backend also calls as the user.
 - **Edge functions** are on hold.
 - **Only `lib/supabase.ts` creates clients.**
 
@@ -79,19 +83,25 @@ A rule lives in one place: business rules are here, not copied into the frontend
 
 ## 4. Folder layout
 
-Anything not listed here is decided when it is implemented.
-
 ```
 backend/src/
   server.ts            starts the app
   app.ts               builds the Express app: middleware and routes
   config/env.ts        reads and validates env vars in one place
-  lib/                 supabase.ts (the only createClient), logger, errors
-  middleware/          requireAuth, validate, errorHandler
-  routes/              one file per resource: habits, me, logs, dashboard
-  services/            the logic for each route, talks to Supabase
-  domain/              pure rules: periods, logging, streaks, growth, stats, dashboard
+  lib/                 supabase.ts (the only createClient), logger, errors, pagination, logPrivacy
+  middleware/          requireAuth, validate, errorHandler, inviteRateLimit
+  routes/              one file per resource: health, me, habits, logs, sharedHabits,
+                       dashboard, badges, history
+  services/            the logic for each route, talks to Supabase: habits, habitLogs, logs,
+                       profile, dashboard, history, achievements, sharedHabits,
+                       sharedHabitJoin, sharedHabitMembers, sharedHabitManagement
+  domain/              pure rules: dates, periods, logging, progress, growth, badges, plants,
+                       stats, dashboard, history, sharedHabits, and achievements/
+  test/                fakeSupabase.ts and shared test helpers
+backend/scripts/       live and local checks that need a real Supabase project (see backend/README.md)
 ```
+
+Test files sit next to the code they test: `*.test.ts`, and `*.http.test.ts` for route tests.
 
 - `domain/` has no Express or Supabase imports. Plain input, plain output, so it is easy to test.
 - There is no separate `controllers/` layer. A route file reads the request and calls a service.
@@ -100,38 +110,38 @@ backend/src/
 
 ## 5. Request flow
 
-1. The request arrives and is logged (method, path, status, time). The `authorization` header is never logged.
-2. `requireAuth` verifies the token and attaches the user and their token to the request. No valid token gets 401.
+1. The request arrives and is logged (method, path, status, time). The `authorization` header is never logged. CORS and JSON body parsing run next.
+2. `requireAuth`, applied by each route except `/health`, verifies the token and attaches the user and a Supabase client for them to `res.locals`. No valid token gets 401. It runs before `validate`, so a bad token gets 401 even when the body is also bad.
 3. `validate` checks the body, params and query with zod. Bad input gets 400.
 4. The route calls a service.
 5. The service builds the per-request Supabase client, reads or writes, and uses `domain/` for any calculation.
-6. The result is sent as JSON. Any thrown error goes to `errorHandler`, which returns the error shape in section 7.
+6. The result is sent as JSON (or as 204 with no body). Any thrown error goes to `errorHandler`, which returns the error shape in section 7. A path that matches no route gets 404 `not_found`.
 
 ---
 
 ## 6. Endpoints
 
-All routes except `/health` need a valid token. The list grows as endpoints are built, and each new one gets its own issue.
+All routes except `/health` need a valid token. Each new endpoint gets its own issue.
 
 | Route | Purpose | Issue |
 | --- | --- | --- |
 | `GET /health` | Liveness check | Built |
-| `GET /me` | Signed-in user, display name and timezone | Built (#131) |
+| `GET /me` | Signed-in user: `id`, `email`, `display_name`, `avatar_url` and `timezone` | Built (#131) |
 | `PATCH /me` | Update display name and timezone | Built (#131) |
 | `DELETE /me` | Delete the signed-in user's account and everything they own. Returns 204 | Built (#257) |
 | `POST /habits` | Create a habit | Built (#129) |
 | `GET /habits` | List own habits, each with short `stats` | Built (#130, #199) |
 | `GET /habits/:id` | Get one habit with full `stats` | Built (#130, #200) |
-| `DELETE /habits/:id` | Delete a habit | Built (#255) |
+| `DELETE /habits/:id` | Delete a habit and its logs. Returns 204 | Built (#255) |
 | `POST /habits/:id/logs` | Add a log, current period only | Built (#196) |
 | `DELETE /habits/:id/logs/:logId` | Delete a log | Built (#197) |
-| `GET /dashboard` | Overall view across all habits | Built (#201) |
+| `GET /dashboard` | Overall view across all personal habits | Built (#201) |
 | Delete account | `DELETE /me` calls `delete_my_account` | Built (#257) |
 | `GET /me/badges`, `GET /me/badges/unseen`, `POST /me/badges/seen` | Achievement badges, see section 6.7 | Built (#250) |
 | `GET /me/history` | Finished habits for the History tab, see section 6.8 | Built (#254) |
-| Shared habit routes | Create/list/detail, preview/join, logging and management built; see section 6.6 | Built (#268–#272) |
+| Shared habit routes | Create, list, detail, preview, join, logging, leave, remove, transfer, edit, invite code and delete; see section 6.6 | Built (#268–#272) |
 
-Routes have no version prefix. There is no route to edit a personal habit, because personal habits cannot be edited after creation (see [design.md](../design.md#3-rules-that-cut-across-layers)).
+Routes have no version prefix. A path parameter that is not a UUID gets 400. There is no route to edit a personal habit, because personal habits cannot be edited after creation (see [design.md](../design.md#3-rules-that-cut-across-layers)).
 
 ### 6.1 Create a habit
 
@@ -140,17 +150,20 @@ Routes have no version prefix. There is no route to edit a personal habit, becau
 | Field | Rule |
 | --- | --- |
 | `name` | Required, 1 to 100 characters |
-| `description` | Optional, up to 500 characters |
-| `plant_type` | One of `pothos`, `peace_lily`, `pilea`, `snake_plant`, `kimberly_queen`, `lily`, `rose`, `monstera`, `philodendron`, `lotus` (the plants the app draws; issue #155). Only the backend checks it, and the list must match the frontend's |
+| `description` | Optional, up to 500 characters. `null` counts as left out |
+| `plant_type` | One of `pothos`, `peace_lily`, `pilea`, `snake_plant`, `kimberly_queen`, `lily`, `rose`, `monstera`, `philodendron`, `lotus` (the plants the app draws; issue #155). The backend checks it, and the list must match the frontend's |
 | `target_count` | 1 to 50 |
 | `interval_count` | 1 to 365 |
 | `interval_unit` | `day`, `week` or `month` |
 | `num_periods` | 1 to 52, required. Indefinite habits are out of scope |
 | `start_date` | Optional. Today or later. Defaults to today in the user's timezone |
 
+- The body accepts only these fields. Any other field gets 400.
 - A start date in the past gets 400.
 - `owner_id` is the signed-in user. It is never read from the body.
-- The limits match the database constraints, except `plant_type`, which has no database constraint.
+- The response is 201 with the saved habit (`id`, `owner_id`, `name`, `description`, `plant_type`, `target_count`, `interval_count`, `interval_unit`, `num_periods`, `start_date`, `created_at`) and `new_badges` (section 6.7).
+- The limits match the database constraints, except `plant_type`, which has no database constraint on personal habits (editing a shared habit does check it in the database).
+- A database error on insert is returned as a generic 500, not mapped to a 400 yet.
 
 Deleting a habit: `DELETE /habits/:id` permanently removes the caller's habit
 and its logs through the existing database cascade. Returns 204 with no body.
@@ -160,7 +173,7 @@ or expiry state. The request uses the user's token and the existing delete polic
 
 ### 6.2 Profile
 
-`PATCH /me` takes `display_name` (1 to 50 characters) and `timezone`, an IANA name such as `America/Los_Angeles`. Invalid names get 400, and the database trigger also rejects them. While the timezone is unset, the backend uses UTC.
+`GET /me` returns `{ id, email, display_name, avatar_url, timezone }`. `PATCH /me` takes `display_name` (1 to 50 characters, trimmed) and `timezone`, an IANA name such as `America/Los_Angeles`, or `null` to clear it. At least one of the two is required, and no other field is accepted. Invalid names get 400, and the database trigger also rejects them. While the timezone is unset, the backend uses UTC. The response is 200 with the same shape as `GET /me` plus `new_badges` (section 6.7). A missing profile gets 404.
 
 ### 6.3 Logs
 
@@ -176,7 +189,7 @@ or expiry state. The request uses the user's token and the existing delete polic
 | A habit that has not started, for any other day | 400 |
 | Another user's habit, or no such habit | 404 |
 
-The response is `{ "log": { id, habit_id, occurred_on }, "stats": <short stats> }`. The stats come with it so the app can move the bar and grow the plant from one response.
+The response is `{ "log": { id, habit_id, occurred_on }, "stats": <short stats>, "new_badges": [...] }`. The stats come with it so the app can move the bar and grow the plant from one response. `new_badges` is described in section 6.7.
 
 `DELETE /habits/:id/logs/:logId` deletes a log in the current period and returns `{ "stats": <short stats> }` with 200. Before the start, the current period is the first one, so a log added early can be deleted. A log in an earlier period, or on an expired habit, gets 400, because those periods are locked. A missing log, or a log on another user's habit, gets 404.
 
@@ -217,7 +230,8 @@ The list reads the logs of the whole page in one query, not one per habit.
 | `log_days` | One entry per day that has logs, oldest first, as `{ date, count }`, for the calendar |
 | `current_period_logs` | The logs that can still be deleted, as `{ id, occurred_on }`. Empty once the habit has expired |
 
-`GET /habits?status=active|finished|both` filters by the caller's local date;
+`GET /habits` returns `{ habits, total, limit, offset }`, newest first (by `created_at`, then `id`). It takes `limit` (1 to 100, default 50), `offset` (default 0) and `status`; any other query parameter gets 400.
+`status=active|finished|both` filters by the caller's local date;
 the default is `both`. Active includes not-yet-started habits.
 Filtering happens before offset/limit pagination, and `total` counts matches.
 Because end dates are calculated rather than stored, the backend scans habit
@@ -258,7 +272,7 @@ Create, list and detail (#268), invite preview and joining (#269), logging (#270
 | `POST /shared-habits/:id/code` and `DELETE /shared-habits/:id/code` | The owner regenerates the join code, or closes joining |
 
 **Implemented response contract (#268).** Create returns the saved habit with
-HTTP 201. List accepts `limit`, `offset`, and `status` (`active`, `finished`, or `both`, the default) and returns
+HTTP 201. List accepts `limit` (1 to 100, default 50), `offset`, and `status` (`active`, `finished`, or `both`, the default) and returns
 `{ habits, total, limit, offset }`; each habit includes group `stats`. Since #279 the list is ordered by `created_at`, then `id`, ascending, so older cards stay first as pages load. It also returns `member_count`, caller-only short `own_stats`, and membership-local `own_today`, computed from the same member/log snapshot. Garden cards need no per-habit detail requests. No member names or exact log dates are added to the list. The status filter uses the group state (including not-yet-started habits as active), filters before pagination, and reports the filtered total. Calculating filtered results currently scans accessible habits and their current member statistics.
 Detail returns the habit, group `stats`, `members`, `own_stats`, and `own_today` (#277). `own_today` is the server date in the caller's saved membership timezone, so the logging form never substitutes the group date or a later profile timezone change.
 Group stats include `today`, `state`, `overall_progress`, `stage`,
@@ -291,13 +305,12 @@ failures still fail the request. `total` reflects the initial list query, so a
 concurrent departure can produce a short page.
 
 **Frontend integration.** Group `current_period.count` may be fractional.
-The existing personal-habit ProgressBar requires integer counts and must not
-receive this value unchanged. Shared UI work must support fractional averages
-explicitly; rounding the API value would discard information.
+The frontend ProgressBar accepts a fractional count and fills the last pill by
+the fraction. Rounding the API value would discard information.
 
-**Creating.** The body has the same goal fields as a personal habit (section 6.1) plus `join_by` and `max_members`. `start_date` must be today or later. `join_by` must be between today and `start_date`. `max_members` is at least 2 and at most the system maximum. The calling user's timezone is copied to their member row.
+**Creating.** The body has the same goal fields as a personal habit (section 6.1) plus `join_by` (a `YYYY-MM-DD` date, required) and `max_members`. `start_date` must be today or later. `join_by` must be between today and `start_date`. `max_members` is from 2 to 50. The calling user's timezone is copied to their member row. Unlike `POST /habits`, the response has no `new_badges`.
 
-**Editing (owner only).** Edits and invite code management lock as soon as any current member reaches the start date in their saved membership timezone. This uses the latest member-local date; group stats and completion still use the earliest member-local date, and personal logging uses the member's own date. PATCH takes any nonempty subset of the editable fields. A missing or non-owner habit returns 404; invalid fields and state restrictions return 400. Description may be set to null.
+**Editing (owner only).** Edits and invite code management lock as soon as any current member reaches the start date in their saved membership timezone. This uses the latest member-local date; group stats and completion still use the earliest member-local date, and personal logging uses the member's own date. PATCH takes any nonempty subset of the editable fields (`name`, `description`, `plant_type`, `target_count`, `interval_count`, `interval_unit`, `num_periods`, `start_date`, `join_by`, `max_members`) and returns the updated habit with 200. A missing or non-owner habit returns 404; invalid fields and state restrictions return 400. Description may be set to null.
 
 | State | What can change |
 | --- | --- |
@@ -309,8 +322,8 @@ explicitly; rounding the API value would discard information.
 
 Migration `20261120_01_shared_habit_management.sql` enforces these restrictions for direct Supabase updates as well as Express. Updates lock the habit row before the trigger checks membership, so a simultaneous join, leave or transfer cannot invalidate its state check. If a member who has reached the start leaves, is removed, or deletes their account, a membership deletion trigger permanently records that start before removing their timezone snapshot. The lock cannot be cleared through authenticated table updates. On first application, existing habits whose start date has arrived anywhere in the world are conservatively locked because prior departed members have no retained timezone history; this can lock an existing habit before its current members reach the start. Apply the migration before running these endpoints.
 
-**Invite endpoints (#269).** Preview returns the database preview fields plus
-`places_left`. Unknown, malformed, closed, and expired previews return the same
+**Invite endpoints (#269).** Preview returns the database preview fields (`name`, `description`, `plant_type`, `target_count`, `interval_count`, `interval_unit`, `num_periods`, `start_date`, `join_by`, `owner_display_name`, `member_count`, `max_members`) plus
+`places_left`. A code is 32 hexadecimal characters, accepted in any letter case. Unknown, malformed, closed, and expired previews return the same
 404. Dates use the caller's profile timezone. POST returns `{ id }` with 200,
 including repeat joins. The database row lock enforces the member cap atomically;
 Express maps not-found/closed to 404, full to 409, and joining ended to 400.
@@ -318,7 +331,7 @@ Unexpected failures return a generic 500.
 
 Both routes share a fixed-window budget of 20 requests per minute per verified
 user, including successful and malformed attempts. Excess requests return 429
-and `Retry-After`. [PLACEHOLDER] This limiter is process-local and resets on
+(code `rate_limited`) and `Retry-After`. The limiter also returns 429 for new users while it already tracks 10,000 of them. [PLACEHOLDER] This limiter is process-local and resets on
 restart; shared storage is required for multiple replicas. Direct Supabase RPC
 calls bypass this Express limiter, so it is not database-wide guessing protection.
 Tests simulate cap-race RPC outcomes; actual locking requires a live database check.
@@ -332,11 +345,11 @@ The leave and removal DELETE routes return 204. A non-member or missing habit re
 **Membership concurrency:** Once migration `20261119_01_serialize_shared_membership.sql` is applied, leave/removal and ownership transfer both lock the shared habit row before checking authorization and membership. Direct authenticated table deletion is revoked. Account deletion also locks the caller's existing shared habits in id order before choosing successors and cascading. The live script exercises both launch orders, but scheduling delays alone do not prove that requests waited concurrently. Controlled two-session checks on a disposable local database confirmed lock waits for both orderings of leave and removal versus transfer, as well as both orderings of account deletion versus transfer.
 
 
-**Logging.** The same rules as section 8.1, with two differences: nobody can log before the start date, and a member only ever adds or deletes their own logs. The optional POST body and date validation match personal logging. The caller's saved membership timezone determines today, the current period, and expiry; group stats use the earliest member date. POST returns `{ log, stats, own_stats, own_today }` (201); DELETE returns `{ stats, own_stats, own_today }` (200). `stats` is the group block and `own_stats` is the caller's short stats plus their current `streak` (#277), so the member row can update immediately. These extra response fields are additive. Missing habits, memberships, and other members' logs return 404.
+**Logging.** The same rules as section 8.1, with two differences: nobody can log before the start date, and a member only ever adds or deletes their own logs. The optional POST body and date validation match personal logging. The caller's saved membership timezone determines today, the current period, and expiry; group stats use the earliest member date. POST returns `{ log, stats, own_stats, own_today }` (201), where `log` is `{ id, shared_habit_id, user_id, occurred_on }`; DELETE returns `{ stats, own_stats, own_today }` (200). `stats` is the group block and `own_stats` is the caller's short stats plus their current `streak` (#277), so the member row can update immediately. These extra response fields are additive. Missing habits, memberships, and other members' logs return 404. Shared logs do not count toward achievement badges (section 8.12), so these responses have no `new_badges`.
 
 The database policies enforce ownership and membership for inserts, but do not enforce date windows on direct database calls. The checks and write are separate requests, so a concurrent membership change or period boundary can affect a request, and a successful write followed by a failed stats read can return 500 despite the write. Transactional enforcement would require a database follow-up. Live database verification of RLS and concurrency is still needed.
 
-**Stats.** The list gives each shared habit the short block from 6.4 with the group values. The detail adds the group `stats` block, a `members` list with each member's summary (`display_name`, `is_owner`, overall progress, current period count, streak and health) and the caller's own full stats. Other members' exact log dates are excluded from Express responses; see the direct-RPC privacy limitation above.
+**Stats.** The list gives each shared habit the group `stats` block, `member_count`, and the caller's short `own_stats` (the short block from 6.4). The detail gives the group `stats` block, a `members` list with each member's summary (`display_name`, `is_owner`, overall progress, current period count, streak and health, each on that member's own date) and the caller's own full stats. Other members' exact log dates are excluded from Express responses; see the direct-RPC privacy limitation above.
 
 ### 6.7 Achievement badges
 
@@ -354,10 +367,10 @@ The account-wide badges from [badges-ideas.md](../badges-ideas.md). The rules ar
 | --- | --- |
 | `id`, `name`, `description`, `tier`, `secret` | From the catalog. `tier` is `bronze`, `silver`, `gold` or `platinum` |
 | `state` | `earned` (stored in `user_badges`), `in_progress` (a count badge with some progress) or `locked` |
-| `progress` | `{ count, target }`, with the count capped at the target. `null` for a badge whose rule is not built yet |
+| `progress` | `{ count, target }`, with the count capped at the target (an earned badge shows `count` equal to `target`). `null` in `new_badges` and in `GET /me/badges/unseen`, which are built from the stored rows alone |
 | `earned_at` | When it was stored, or `null` |
 
-`POST /habits/:id/logs`, `POST /habits` and `PATCH /me` also return `new_badges`: the badges that request earned, in the same shape with `state: "earned"`. The app shows them right away.
+`POST /habits/:id/logs`, `POST /habits` and `PATCH /me` also return `new_badges`: the badges that request earned, in the same shape with `state: "earned"`. The app shows them right away. `POST /me/badges/seen` accepts only a body of `{ ids }`; each id is lowercase letters, digits and hyphens, up to 64 characters.
 
 Secret badges are left out until earned, and the `secret` chapter is missing until then. So `visible_count` never gives away how many exist. Icons are not sent: the frontend maps each id to an icon.
 
@@ -367,7 +380,7 @@ Secret badges are left out until earned, and the `secret` chapter is missing unt
 
 `GET /me/history` returns the caller's finished personal and currently joined shared habits for the History tab and Badges' Habit finishes section (#342) ([habit-history-plan.md](../frontend/habit-history-plan.md)). Like the Dashboard it reads every habit and log, because the level filter, the sort and the summary all need each result before a page is cut. Personal and shared rows are combined before filtering, sorting and pagination. Shared completion waits until the group's earliest member-local date reaches the end; the caller's membership timezone is used for their result. A departed member loses access and is omitted even if membership disappears during the read. Shared rows have `shared: true`, the caller's finishing level and final numbers, and the group's stage/health. Other members' log dates are never returned by this endpoint. Reading shared results currently pages through accessible habits and uses bounded batches of member/count RPC reads; this is not a constant-cost aggregate query.
 
-Query: `limit` (1 to 100, default 20), `offset`, `level` (`gold`, `silver`, `bronze` or `none`, optional) and `sort` (`newest`, the default, `oldest` or `best`). Newest and oldest order by end date, then name. Best orders by level, then final progress, then newest.
+Query: `limit` (1 to 100, default 20), `offset` (default 0), `level` (`gold`, `silver`, `bronze` or `none`, optional) and `sort` (`newest`, the default, `oldest` or `best`). Any other query parameter gets 400. Newest and oldest order by end date, then name. Best orders by level, then final progress, then newest.
 
 It returns `{ summary, habits, total, limit, offset }`. `total` counts the habits that match the filter. The `summary` always covers every finished habit: `finished`, `by_level` (a count per level), `total_logs`, `average_final_progress` (null with none) and `next_end_date` (the soonest end among running habits, for the empty state). Each habit has its fields plus:
 
@@ -384,10 +397,10 @@ It returns `{ summary, habits, total, limit, offset }`. `total` counts the habit
 
 ## 7. Validation, errors and logging
 
-- **Validation.** zod schemas, one per request, applied by the `validate` middleware.
-- **Error shape.** Every error is `{ "error": { "code": "...", "message": "..." } }`. Codes are short strings such as `unauthorized`, `validation_failed`, `not_found`.
-- **Status codes.** 400 bad input, 401 no valid token, 404 not found or not yours, 500 unexpected. Another user's habit returns 404, the same as a missing one.
-- **Logging.** Invite codes in request paths are redacted, URL query strings are omitted, and Referer headers are redacted. Unexpected invite RPC failures log only the operation and a valid SQLSTATE; raw error text and payloads are omitted because they can echo codes. Unhandled invite errors also omit raw exceptions. Each request is logged. The `authorization` header and tokens are never logged. The logger is pino.
+- **Validation.** zod schemas, one per request, applied by the `validate` middleware. Bodies and query strings are strict: an unknown field gets 400. The message lists each problem as `part.field: reason`.
+- **Error shape.** Every error is `{ "error": { "code": "...", "message": "..." } }`. Codes are short strings such as `unauthorized`, `validation_failed`, `not_found`, `forbidden`, `rate_limited`, `shared_habit_full`, `shared_habit_join_ended`, `bad_request` (a malformed JSON body or another client error raised by Express) and `internal_error`.
+- **Status codes.** 400 bad input, 401 no valid token, 403 not allowed (a shared-habit member who is not the owner), 404 not found or not yours (including a path that matches no route), 409 shared habit full, 429 too many invite requests, 500 unexpected. Another user's habit returns 404, the same as a missing one.
+- **Logging.** Invite codes in request paths are redacted, URL query strings are omitted, and Referer and cookie headers are redacted. Unexpected invite RPC failures log only the operation and a valid SQLSTATE; raw error text and payloads are omitted because they can echo codes. Unhandled invite errors also omit raw exceptions. Each request is logged. The `authorization` header and tokens are never logged. The logger is pino, and `LOG_LEVEL` sets its level (default `info`).
 
 ---
 
@@ -518,11 +531,12 @@ Account-wide badges on top of the per-habit results in 8.9. The list is [badges-
 | --- | --- |
 | `SUPABASE_URL` | Project URL |
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable key. Safe to expose |
-| `PORT` | Defaults to 3000 |
+| `PORT` | Positive integer. Defaults to 3000 |
 | `FRONTEND_ORIGIN` | Allowed CORS origins, separated by commas, for example `http://localhost:5173,https://name.github.io`. The local frontend runs on port 5173. A trailing slash is removed from each, because a browser's origin never has one, and an origin has no path |
 
+- `LOG_LEVEL` is optional and is not validated by `config/env.ts`. `lib/logger.ts` reads it directly, and the default is `info`.
 - The file is `backend/.env`, loaded by `dotenv/config`.
-- `config/env.ts` validates these at startup, so a missing one fails with a clear message.
+- `config/env.ts` validates the four variables above at startup, so a missing `SUPABASE_URL` or `SUPABASE_PUBLISHABLE_KEY` fails with a clear message (`Invalid environment in backend/.env: ...`).
 - The secret key is not used and is not in `.env.example`.
 
 ---
@@ -530,16 +544,16 @@ Account-wide badges on top of the per-habit results in 8.9. The list is [badges-
 ## 10. Testing
 
 - Tests use vitest and supertest. Run them with `npm test` in `backend/`.
-- They use a fake Supabase client (`src/test/fakeSupabase.ts`) and never touch the network or the real database.
-- Pure rules in `domain/` are tested directly.
-- RLS, column grants and the timezone trigger are not covered by these tests. They need a live database and are checked by hand.
-- There is no CI, so run `npm test` before opening a PR.
+- They use a fake Supabase client (`src/test/fakeSupabase.ts`) and never touch the network or the real database. `vitest.config.ts` sets dummy Supabase variables, so no `.env` is needed.
+- Pure rules in `domain/` are tested directly, and the routes have HTTP tests (`*.http.test.ts`).
+- RLS, column grants, the timezone trigger and the shared-habit database functions are not covered by these tests. They need a live database. The scripts in `backend/scripts/` and `supabase/tests/` check them against an isolated local Supabase project, as described in `backend/README.md`, and the rest is checked by hand.
+- CI (`.github/workflows/ci.yml`) runs `typecheck`, `lint`, `format:check`, `test` and `build` for the backend on every pull request and on pushes to `main`. Run them locally before opening a PR.
 
 ---
 
 ## 11. Deployment
 
-The backend is a normal Node service: `npm run build`, then `npm start`. Set the variables from section 9 on the host. The test deploy runs on Render, described by `render.yaml` at the repo root. The steps are in [DEPLOY.md](../dev/DEPLOY.md), and the hosting decision is in [design.md](../design.md#4-deployment).
+The backend is a normal Node service: `npm run build`, then `npm start`. Set the variables from section 9 on the host. The test deploy runs on Render as a web service created by hand in the dashboard. `render.yaml` at the repo root records the same settings (Node 24, build `npm ci --include=dev && npm run build`, start `npm start`, health check `/health`, redeploy on each push to `main`). The build needs the dev dependencies, because `tsc` is one of them. Render sets `PORT`. The steps are in [DEPLOY.md](../dev/DEPLOY.md), and the hosting decision is in [design.md](../design.md#4-deployment).
 
 ---
 
@@ -549,9 +563,9 @@ The backend is a normal Node service: `npm run build`, then `npm start`. Set the
 | --- | --- |
 | Hosting for the backend | Test deploy on Render (section 11). The final choice is still open |
 | Changing timezone mid-habit | Past `occurred_on` dates stay as stored. Not decided otherwise. For shared habits the member timezone copy is fixed when they join |
-| Shared habits: member cap maximum | The owner chooses the cap. A system maximum is proposed (50), and whether the owner can change it after the start |
-| Shared habits: join code | Whether the owner can regenerate or close it (proposed: yes to both), and rate limiting of wrong guesses |
-| Shared habits: owner deletes their account | Proposed: ownership goes to the longest-standing member, and the habit is deleted only if nobody else is in it |
+| Shared habits: join code guessing | The Express limiter on preview and join is process-local and does not cover direct database calls (section 6.6) |
+| Shared habits: privacy of other members' log dates | Express hides them, but `shared_habit_member_logs` can still be called directly by a member (section 6.6) |
+| Shared habits: cost of the list, detail and history | Per-habit database calls and expanded log counts, so cost grows with habits and logs (section 6.6) |
 | Shared habits: group badges, group streak | Not decided |
 | Shared habits: removing members | The owner can remove a member. They could remove weak members to raise the plant. Accepted for now |
 

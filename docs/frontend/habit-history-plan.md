@@ -16,7 +16,14 @@ Issues: #254 (history of finished habits), the history part of #253, and #342 la
 - [10. Build order](#10-build-order)
 - [11. Decisions to confirm](#11-decisions-to-confirm)
 
-**Status (Nov 24).** Steps 1 to 5 are built on `feat/254-habit-history`, with two changes from the plan below. The data comes from one endpoint, `GET /me/history` (backend design 6.8), not the list endpoint plus the Dashboard: the level filter, the sort and the summary all need every result before paging, so one read of every habit does it all. And each tab keeps its own title ("Badges", "History") above the shared switch. Still to do: step 6 (Dashboard, Garden and Habit Details links) and the phone check in #381.
+**Status (Dec 2).** This plan is mostly built. It stays as the design record, so the sections below still describe the plan, not always the code.
+
+- **Built (steps 1 to 5, #401).** The `/history` page (`views/History.tsx`), the **Badges | History** switch (`views/badges/LookBackTabs.tsx`, with the Badges nav item current on both), the summary card, level filters, sort, month headings, **Show more** (20 at a time), and the empty, loading and error states. The filter and sort are in the URL (`level`, `sort`).
+- **Changed from the plan.** The data comes from one endpoint, `GET /me/history` (backend design 6.8), not the list endpoint plus the Dashboard: the level filter, the sort and the summary all need every result before paging, so one read of every habit does it all. Its sorts are `newest`, `oldest` and `best`, not `ended_desc|ended_asc|result`, and the summary is on that endpoint, not on `GET /dashboard`. Each tab keeps its own title ("Badges", "History") above the switch, not "Badges and history". The Badges page also ends with a **Habit finishes** section (`views/badges/HabitFinishes.tsx`: the latest rows and a "View all habit history" link). The K chapter of the badge book was not built; the History tab replaced it.
+- **Step 6, part built.** Dashboard: done (#425). "Recently finished" shows 3 habits (`FINISHED_ROWS`) with a "See all in History" link. Garden: the level marker on finished plants is built (#423), but there is no "View history" link by the **Completed garden** heading and the shelves are not capped. Habit Details: no finished banner and no "← History" back link yet; it still says "Back to Garden". The "Badge earned" link to History is not built.
+- **Shared finished habits (#342): built.** History also lists finished shared habits, with a **Shared** pill. The plant is the group's and the level is the member's own (#427, #429).
+- **Phone layout (#381): done** (#440).
+- **Step 7 (docs).** Backend design 6.8 and screens.md section 6 describe what is built. The K chapter in badges-book.md was not closed there; its status line now says it was dropped for this tab.
 
 ## 1. Summary
 

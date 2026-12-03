@@ -6,7 +6,7 @@ Part of the [Developer Guide](DEVELOPER.md). How the backend runs on Render and 
 
 ## Purpose
 
-Read this file to set up, redeploy or debug the Render test deploy of the backend.
+Read this file to set up, redeploy or debug the test deploy: the backend on Render and the frontend on GitHub Pages.
 
 ## What's in this file
 
