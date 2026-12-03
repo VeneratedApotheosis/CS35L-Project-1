@@ -1,6 +1,6 @@
 # Habit Garden: Design
 
-Habit Garden is a habit tracker where every habit is a plant. Logging activities makes the plant grow, and meeting recurring goals keeps it healthy. When a habit ends, the user earns a badge based on how well they did.
+Habit Garden is a habit tracker where every habit is a plant. Logging activities makes the plant grow, and meeting recurring goals keeps it healthy. When a habit ends, the user earns a badge based on how well they did. Achievement badges for the whole account are collected on the Badges page.
 
 This page is the map. The detail lives in the documents below.
 
@@ -27,7 +27,8 @@ This page is the map. The detail lives in the documents below.
 | [database/design.md](database/design.md) | Tables, access control, migrations |
 | [frontend/plant-generation.md](frontend/plant-generation.md) | How plants are drawn |
 | [frontend/login-wall.md](frontend/login-wall.md) | The login screen's shelf wall, and how to change its plants |
-| [dev/](dev) | How we work: branches, PRs, issues |
+| [badges-plan.md](badges-plan.md), [badges-ideas.md](badges-ideas.md) | How achievement badges are built, and the badge list |
+| [dev/](dev) | How we work: branches, PRs, issues, deploying, test cases |
 
 ---
 

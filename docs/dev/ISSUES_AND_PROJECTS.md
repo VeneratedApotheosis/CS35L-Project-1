@@ -2,7 +2,7 @@
 
 How we track work. Part of the [Developer Guide](DEVELOPER.md).
 
-The full GitHub setup (settings, rules, Actions) is in `project/github_ticketing_system.md`. This file is the practical guide for using it.
+The full GitHub setup (settings, rules, Actions) is in `project/github_ticketing_system.md`, which is not in the repo. This file is the practical guide for using it.
 
 ---
 
@@ -140,18 +140,18 @@ Epic        "Epic: Week 1 - Setup"
 - Open a parent issue to see its children as a nested list with a progress bar.
 - Search with the parent filter (see section 3).
 
-**Stretch goals.** Epic #386 "Epic: Stretch goals" is the one epic outside the weekly cycle. It holds work that is parked on purpose or waits on a design decision nobody has made, such as the spider plant and calathea (#286).
+**Stretch goals.** Epic #386 "Epic: Stretch goals" is the one epic outside the weekly cycle. It holds work that is parked on purpose or waits on a design decision nobody has made, such as the spider plant and calathea (#286). Epic #386 was closed as not planned on 2026-12-01, and every issue under it is closed too. The rules below describe how it was used.
 - It has no week and no due date. It sits in the milestone `Stretch goals (no date)` (see 1.5) and its board Status is Backlog.
 - Its children keep the usual three levels (epic, task, sub-task) and use the normal `type:` and `area:` labels.
 - Don't schedule its issues in a weekly cycle. To start one, first move it out: give it a real week, milestone and parent, then assign it.
 - When you move an issue in, comment why. The epic is never closed.
 
-**Right now:** epic #39 "Epic: Week 1 - Setup" has six tasks: Repo and team workflow (#40), Frontend foundation (#46), Backend foundation (#50), Supabase and authentication (#53), Database and edge functions (#60) and Design and planning (#64). Each has its sub-tasks. Setup work for GitHub itself goes under "Repo and team workflow".
+**Right now:** epic #39 "Epic: Week 1 - Setup" has six tasks: Repo and team workflow (#40), Frontend foundation (#46), Backend foundation (#50), Supabase and authentication (#53), Database and edge functions (#60) and Design and planning (#64). Each has its sub-tasks. All of them are now closed. Setup work for GitHub itself goes under "Repo and team workflow".
 
 
 ### 1.5 Milestones
 
-Milestones answer: **which phase of the timeline is this for?** They match the schedule in `project/plan.md`.
+Milestones answer: **which phase of the timeline is this for?** They match the schedule in `project/plan.md` (not in the repo).
 
 - `Setup (Oct 22-30)`
 - `Milestone 1 (Oct 30-Nov 6)`
@@ -203,7 +203,7 @@ Project > ... > **Workflows** has simple if-this-then-that rules that update the
 - **Item added to project:** sets Status to Todo (we changed this from the default).
 - **Item closed** and **Pull request merged:** set Status to Done.
 
-The repo rules (squash only, branch protection, auto-delete branches, Actions) are in `project/github_ticketing_system.md`.
+The repo rules (squash only, branch protection, auto-delete branches, Actions) are in `project/github_ticketing_system.md` (not in the repo).
 
 
 ### 1.9 PRs on the board

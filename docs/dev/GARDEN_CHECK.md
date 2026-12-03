@@ -9,10 +9,13 @@ the automated frontend tests use mocked HTTP responses instead.
 1. **Empty:** sign in with a test account that has no habits. The Garden shows
    "No habits yet" and a "Create your first habit" link to `/create`.
 2. **Create and return:** create a habit such as "Read", 3 times every week for
-   4 weeks. Saving a personal habit returns to the Garden (`/`). Find its plant,
-   hover or keyboard-focus it for the name and goal, refresh, and confirm it
-   remains. Dashboard shows the personal counts and statistics; shared habits
-   have their own Garden section and Details page.
+   4 weeks. Saving a personal habit returns to the Garden (`/`). Find its plant;
+   its name is on the name tag under the pot. Move the mouse over the plant (the
+   hover card waits for a real mouse movement, so a cursor resting there after a
+   refresh opens nothing) or keyboard-focus it for the name, what is left and
+   the progress, refresh, and confirm it remains. Dashboard shows the personal
+   counts and statistics; shared habits have their own Garden section and
+   Details page.
 3. **Future start:** create a habit starting tomorrow in the saved profile
    timezone. Its card shows its start date. First sign-in initializes the profile
    timezone from the browser, falling back to UTC when detection is unavailable.
@@ -29,8 +32,14 @@ the automated frontend tests use mocked HTTP responses instead.
    to see additional saved habits. A failed next-page request keeps already loaded habits
    visible alongside the error message.
 8. **Layout:** check a narrow window, keyboard navigation, and light/dark themes.
-   Long names should wrap; the current Garden displays plants on shelves.
-9. **Habit details:** open a plant's card and choose View details. The personal
+   Long names are cut with an ellipsis on their tag; the current Garden displays
+   plants on shelves. In Settings > Appearance choose "Hide name tags": the tags
+   leave the Garden and stay off after a refresh (the choice is kept in this
+   browser as `garden-name-tags`). "Show name tags" brings them back.
+9. **Habit details:** click a plant: its hover card grows sideways into the open
+   card with Log today, Choose date, View details, Delete habit and Close, and
+   it shrinks closed again on Close, Escape or a press outside it (the open and
+   close transitions were restored in PR #458). Choose View details. The personal
    URL is `/habit?id=<id>` and shared URLs use `/shared-habit?id=<id>`. Details
    show the name, plant, progress, calendar and activity log. Hard refresh works.
 10. **Inaccessible detail:** copy a test account's habit URL, then sign in with
@@ -46,13 +55,18 @@ Automated checks from `frontend/`:
 ```sh
 npm test
 npm run lint
-npx tsc --noEmit
+npm run typecheck
 npm run build
 ```
 
-The Garden tests cover loading, emptiness, fetch failure and recovery, next-page
-success/failure, profile timezone boundaries, account changes, authorization
-headers, and cache refresh after creating a habit through the form.
+The Garden tests (`views/Garden.test.tsx`, `GardenShared.test.tsx`) cover
+loading, emptiness, fetch failure and recovery, next-page success/failure,
+profile timezone boundaries, account changes, authorization headers, cache
+refresh after creating a habit through the form, and the name tags turned off
+in Settings. `views/garden/GardenShelves.test.tsx` covers the shelves, the hover
+card (shown only after a real mouse movement, `@/test/mouse`), hold to log,
+touch, the open card and its Escape and outside-press closing, and logging
+another day.
 
 
 ## Keyboard and contrast audit — #347 (November 29, 2026)

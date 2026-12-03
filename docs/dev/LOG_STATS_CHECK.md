@@ -24,29 +24,34 @@ which parts are already covered by tests; they do not replace the live check.
 ## Cases for user A
 
 1. **New habit, no logs.**
-   Expected: the Garden shows "Read" at 0/3 this period. Habit Details shows
-   0/3, overall progress 0%, consistency "—" (available after the first
-   completed period), streak 0. The Dashboard lists 2 active habits
-   ("Includes habits that haven't started yet").
+   Expected: the Garden shows "Read" at 0 of 3 this period (in the plant's
+   label and its hover card). Habit Details shows 0/3, overall progress 0%,
+   consistency "—" (available after the first completed period), streak 0. The
+   Dashboard shows 2 active habits.
    Automated: `backend/src/domain/stats.test.ts` ("describes a new habit with
    no logs"), `backend/src/routes/dashboard.http.test.ts`,
    `frontend/src/views/Dashboard.test.tsx`.
 
 2. **Log today (Garden).** Hold the "Read" plant until the ring fills, or click
-   it and use "Log today" in the panel.
+   it and use "Log today" in its open card.
    Expected: the count becomes 1/3 without a refresh and the plant may grow.
    Refresh the browser: still 1/3.
    Automated: `backend/src/routes/logs.http.test.ts` (POST returns the new log
-   and updated stats), `frontend/src/components/HabitActivity.test.tsx`,
+   and updated stats), `frontend/src/views/Garden.test.tsx` (logs from the card
+   and undoes only that log; hold-to-log feedback),
+   `frontend/src/views/garden/GardenShelves.test.tsx`,
    `frontend/src/components/useHoldToLog.test.tsx`.
 
 3. **Log today and another date (Details).** Open "Read", click "Log today",
-   then "Log date" and choose an earlier day of this week.
+   then "Log date" and choose an earlier day of this week. (The Garden's open
+   card has the same choice as "Choose date".)
    Expected: a toast "Activity logged for today." / "Activity logged for
    <date>.", the bar moves, and the calendar and activity list show the day.
    The date choices are only days from the start of this period up to today.
    Automated: `logs.http.test.ts` ("logs an earlier day in the current
-   period"), `frontend/src/views/habit/ActivityCalendar.test.tsx`.
+   period"), `frontend/src/views/HabitDetails.test.tsx` ("logs another day from
+   the Log date dialog"), `frontend/src/views/garden/LogDayDialog.test.tsx`,
+   `frontend/src/views/habit/ActivityCalendar.test.tsx`.
 
 4. **Delete a log.** On Details use "Remove one activity on <date>" (activity
    list) or a calendar day's "Remove activity", or "Undo" in the toast.
@@ -55,7 +60,8 @@ which parts are already covered by tests; they do not replace the live check.
    Automated: `logs.http.test.ts` (DELETE returns updated stats, 404 for a
    missing log, refused for a locked period),
    `frontend/src/views/habit/ActivityLog.test.tsx`,
-   `ActivityCalendar.test.tsx`, `HabitActivity.test.tsx`.
+   `ActivityCalendar.test.tsx`, `frontend/src/views/HabitDetails.test.tsx`,
+   `frontend/src/views/Garden.test.tsx`.
 
 5. **Log past the target (4/3).** Log "Read" four times in the same week.
    Expected: the 4th log is accepted. The bar shows "4/3" and stays at 100%
@@ -65,23 +71,30 @@ which parts are already covered by tests; they do not replace the live check.
    Automated: `logs.http.test.ts` ("accepts a log past the period's target
    and reports it as 4/3"), `backend/src/domain/progress.test.ts` (bar capped
    at 100%), `frontend/src/components/ProgressBar.test.tsx`,
-   `HabitProgress.test.tsx`, `PlantCard.test.tsx`, `Garden.test.tsx`.
+   `views/habit/ThisPeriodCard.test.tsx`, `HabitDetails.test.tsx`,
+   `components/PlantCard.test.tsx`, `views/Garden.test.tsx`.
 
 6. **Habit that has not started.** Look at "Run" in the Garden and on Details.
-   Expected: "Not started yet" with its start date; the Dashboard counts it
-   as active and lists it as "Not started yet". Logging **today** is allowed
+   Expected: the Garden card says "Starts <date>" and Details has "Not started
+   yet"; the Dashboard counts it as active and lists it as "Not started yet". Logging **today** is allowed
    and counts toward the first period (state stays not started, 1/1). Logging
    any other date is rejected (see case 8). The streak is 0.
    Automated: `logs.http.test.ts` ("allows logging today on a habit that has
    not started", "rejects a past day on a habit that has not started"),
    `stats.test.ts`, `progress.test.ts` ("is 0 before the start"),
+   `frontend/src/views/HabitDetails.test.tsx` ("lets a habit that has not
+   started log today toward its first period"),
    `frontend/src/views/Dashboard.test.tsx`.
 
 7. **Dashboard totals.** Open the Dashboard.
-   Expected: active habit count, overall consistency (— until a period has
-   ended), best current streak, "A little attention" (wilted or slightly
-   wilted plants), and "Current streaks". The numbers match Details. They
-   refresh without a reload after you log or remove an activity.
+   Expected: "Goals met this period" (a ring and the logs done), "Garden
+   health" (healthy, slightly wilted and wilted counts), a "Last 4 weeks"
+   calendar with Active habits, Best current streak and Overall consistency
+   (— until a period has ended), "This period" (habits still short of their
+   goal, each with a Log button; log today from here too), "A little
+   attention" (wilted or slightly wilted plants), "Current streaks" (the top
+   six) and "Recently finished". The numbers match Details. They refresh
+   without a reload after you log or remove an activity.
    Automated: `backend/src/domain/dashboard.test.ts`,
    `backend/src/routes/dashboard.http.test.ts`, `frontend/src/views/Dashboard.test.tsx`.
 
@@ -115,7 +128,9 @@ which parts are already covered by tests; they do not replace the live check.
 9. **Failure handling.** Stop the backend and click "Log today".
    Expected: an error toast ("Couldn't log activity…"), the count does not
    change. Restart the backend and retry.
-   Automated: `frontend/src/components/HabitActivity.test.tsx`.
+   Automated: `frontend/src/views/HabitDetails.test.tsx` ("says so when a log
+   fails"), `frontend/src/views/Garden.test.tsx` ("replaces the pending toast
+   with the existing error and Retry on failure").
 
 ## Cases with two users (A and B)
 
@@ -179,10 +194,10 @@ From `frontend/`:
 ```sh
 npm test
 npm run lint
-npx tsc --noEmit
+npm run typecheck
 npm run build
 ```
 
-Run the frontend plant drawing tests on an idle machine: under load some of the
-`src/pottedPlant` tests exceed the 5 second default and time out. They do not
+The frontend Vitest timeout is 20 seconds (`frontend/vitest.config.mts`), so the
+slower `src/pottedPlant` drawing tests pass on a normal machine; they do not
 involve logging.

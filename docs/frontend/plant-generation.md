@@ -88,6 +88,8 @@ pottedPlant/
       growth.ts            the spring that moves each leaf from its old place to its new one
       accents.ts           the lines, pops and stars that burst around a plant moving up a stage
       GrowthAccents.tsx    draws those accents
+      ShrinkContext.tsx    opt-in: animates a move down a stage
+      EmergeContext.tsx    opt-in: a newly drawn plant grows out of the soil
     pothos/
       pothosConfig.ts          every number behind the pothos
       pothosStages.ts          the pothos species: config + heart leaf, and the names tests use

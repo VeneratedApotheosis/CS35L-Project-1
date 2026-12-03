@@ -1,6 +1,6 @@
 # Backend
 
-Express + TypeScript server.
+Express + TypeScript server. How it works, every endpoint and the calculation rules are in [the backend design](../docs/backend/design.md).
 
 ## Setup
 
@@ -13,7 +13,8 @@ cp .env.example .env
 
 The `.env` file configures:
 - `PORT`: backend port, default 3000.
-- `FRONTEND_ORIGIN`: allowed frontend origin, default http://localhost:5173.
+- `FRONTEND_ORIGIN`: allowed frontend origin, default http://localhost:5173. Several origins can be separated by commas.
+- `LOG_LEVEL`: optional log level, default `info`. It is not in `.env.example`.
 - `SUPABASE_URL`: your Supabase project URL (required).
 - `SUPABASE_PUBLISHABLE_KEY`: your Supabase publishable key (required). Never use the secret key here.
 
@@ -54,12 +55,15 @@ npm run test:watch
 
 Tests use vitest and a fake Supabase client. They need no `.env` and make no network calls.
 
+CI (`.github/workflows/ci.yml`) runs `typecheck`, `lint`, `format:check`, `test` and `build` on every pull request and on pushes to `main`.
+
 ## Dependency audit
 
-At setup, `npm audit --omit=dev` reported no vulnerabilities.
-The full audit reported moderate minimatch-related findings in the
-development tooling. These remain unresolved; the suggested forced
-fix would install an incompatible ESLint version.
+`npm audit --omit=dev` reports no vulnerabilities.
+The full audit reports findings only in development tooling: minimatch
+(through ESLint and typescript-eslint) and cross-spawn. They remain
+unresolved here, and `npm audit fix` has not been applied.
+
 ### Live shared-habit logging check
 
 The Vitest suite uses a fake database. To exercise issue #270 against an

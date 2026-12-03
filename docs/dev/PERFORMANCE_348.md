@@ -44,6 +44,6 @@ The measurements use a new browser context for each version. The final scenario 
 
 Regression coverage includes caller-only past periods before/during/after a shared habit, profile deduplication for several consumers, the single minute timer across midnight, explicit invalidation, and lazy date logging/Undo. A focused browser smoke check opens personal/shared date dialogs at phone and laptop widths in both themes, checks focus trapping and Escape, and reports axe results.
 
-Final validation: all 909 frontend tests, TypeScript, lint and the production build pass. The focused browser check passed eight screen states and 16 modal checks, with no reported axe violations or focus-trapping/Escape/restoration failures. The wider #346 matrix is recorded separately in [GARDEN_CHECK.md](GARDEN_CHECK.md).
+Final validation (at the time of #348; the suite has grown since): all 909 frontend tests, TypeScript, lint and the production build pass. The focused browser check passed eight screen states and 16 modal checks, with no reported axe violations or focus-trapping/Escape/restoration failures. The wider #346 matrix is recorded separately in [GARDEN_CHECK.md](GARDEN_CHECK.md).
 
 PR summary: Garden initial API calls **5 → 4**; finished-plant hover requests **1 → 0**; Garden initial gzip JS **330,440 → 311,865 bytes**; personal Details **328,925 → 310,159 bytes**; shared Details **331,403 → 312,774 bytes**. Shared minute refreshes remain **2 → 2** for a reason. Real Render latency is outside these mock-response measurements.

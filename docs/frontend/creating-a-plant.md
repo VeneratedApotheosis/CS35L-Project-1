@@ -18,7 +18,7 @@ planted-in-soil — are at the end.
 
 ## What you will create
 
-A new folder `src/pottedPlant/plants/foo/` with six files, plus edits to three shared files:
+A new folder `src/pottedPlant/plants/foo/` with seven files, plus edits to three shared files:
 
 ```
 src/pottedPlant/plants/foo/
@@ -185,7 +185,11 @@ export const stageScales = (stages: number) => scaleLadder(stages, FOO_CONFIG.st
 ## Step 5 — The component (`Foo.tsx`)
 
 Wire `createFoo` into `StemmedPlant`. Give it a stem color/width, and a
-`renderLeaf` that draws one leaf. Props are seed / stage / stages / scale / pot.
+`renderLeaf` that draws one leaf. Export two components, as `Pothos.tsx` does: a
+bare `FooDrawing` (shapes only, no pot and no `svg`) and a `Foo` that puts the
+drawing in a `PottedPlant` with a pot look. `pot` is an optional `PotLook` and
+defaults to `potLookFromSeed(seed)`. Wilt and the stage-up animation need nothing
+here: `StemmedPlant` handles both.
 
 ```tsx
 "use client"
@@ -193,18 +197,29 @@ import { useMemo } from "react"
 import { FooLeafShape } from "./FooLeafShape"
 import { FOO_CONFIG } from "./fooConfig"
 import { createFoo, type PlacedLeaf } from "./fooStages"
+import { potLookFromSeed, type PotLook } from "../../pots"
+import { PottedPlant } from "../../PottedPlant"
 import { StemmedPlant, type StemStyle } from "../staged/StemmedPlant"
 
 const FOO_STEM: StemStyle = { color: "hsl(104 40% 40%)", width: 2.6 }
 
-export function Foo({ seed, stages = FOO_CONFIG.stages.default, stage = stages, scale, pot, className, title = "Foo plant in a pot" }: {
-  seed: number; stage?: number; stages?: number; scale?: number; pot?: number; className?: string; title?: string
-}) {
+export interface FooDrawingProps { seed: number; stage?: number; stages?: number }
+
+export function FooDrawing({ seed, stages = FOO_CONFIG.stages.default, stage = stages }: FooDrawingProps) {
   const plant = useMemo(() => createFoo(seed, { stages }), [seed, stages])
   return (
-    <StemmedPlant plant={plant} stage={stage} scale={scale} pot={pot} stemStyle={FOO_STEM}
-      renderLeaf={(leaf: PlacedLeaf, clipId) => <FooLeafShape spec={leaf.spec} length={leaf.length} clipId={clipId} />}
-      className={className} title={title} />
+    <StemmedPlant plant={plant} stage={stage} stemStyle={FOO_STEM}
+      renderLeaf={(leaf: PlacedLeaf, clipId) => <FooLeafShape spec={leaf.spec} length={leaf.length} clipId={clipId} />} />
+  )
+}
+
+export interface FooProps extends FooDrawingProps { scale?: number; pot?: PotLook; className?: string; title?: string }
+
+export function Foo({ seed, stages, stage, scale, pot, className, title = "Foo plant in a pot" }: FooProps) {
+  return (
+    <PottedPlant look={pot ?? potLookFromSeed(seed)} scale={scale} className={className} title={title}>
+      <FooDrawing seed={seed} stages={stages} stage={stage} />
+    </PottedPlant>
   )
 }
 ```
@@ -212,7 +227,7 @@ export function Foo({ seed, stages = FOO_CONFIG.stages.default, stage = stages, 
 ## Step 6 — Exports (`index.ts`)
 
 ```ts
-export { Foo } from "./Foo"
+export { Foo, FooDrawing, type FooDrawingProps, type FooProps } from "./Foo"
 export { FOO_CONFIG } from "./fooConfig"
 export { createFoo, type FooPlant } from "./fooStages"
 ```
@@ -230,7 +245,7 @@ so all four must agree or the file won't compile):
 3. **`seeds` state** — add the key so the `Record<PlantId, number>` is complete:
    `foo: FIRST_SEED,`
 4. **`renderChosen`** — add a branch:
-   `if (chosen === "foo") return <Foo seed={seeds.foo} stage={stage} scale={scale} />`
+   `if (chosen === "foo") return <Foo seed={seeds.foo} stage={stage} scale={scale} pot={potFor(seeds.foo)} />`
 
 Open `/plants`, pick your plant, and click **Grow another** to eyeball many
 seeds at every stage, in light and dark mode.
@@ -238,6 +253,10 @@ seeds at every stage, in light and dark mode.
 A plant that is only registered in the lab is not offered in the app: it is not in
 the create-habit picker or the backend's plant list. The spider plant and calathea
 are in this state on purpose. They are permanent stretch goals (issue #286).
+To offer a plant in the app, add it to `PLANT_TYPES` in
+`src/pottedPlant/plants/plantTypes.tsx` and to `PLANT_TYPES` in
+`backend/src/domain/plants.ts`. The two lists must match, because the backend
+validates `plant_type` against its list.
 
 ## Step 8 — The tests (`foo.test.tsx`)
 

@@ -1,6 +1,6 @@
 # Habit Garden
 
-Next.js (React + TypeScript) frontend (`frontend/`), Express backend (`backend/`), Supabase for authentication and the database (`supabase/`).
+A habit tracker where every habit is a plant. Next.js (React + TypeScript) frontend (`frontend/`), Express backend (`backend/`), Supabase for authentication and the database (`supabase/`).
 
 Contributing? Start with [docs/dev/DEVELOPER.md](docs/dev/DEVELOPER.md). For how the project fits together (screens, backend, database), read [docs/design.md](docs/design.md).
 
@@ -53,7 +53,7 @@ Both suites use fakes, so they need no `.env`, no database and no network. Run `
 cd backend && npm test
 cd frontend && npm test
 ```
-What each test covers: [docs/dev/TEST_CASES.md](docs/dev/TEST_CASES.md).
+CI (`.github/workflows/ci.yml`) also runs typecheck, lint, tests and build for both on every pull request. What each test covers: [docs/dev/TEST_CASES.md](docs/dev/TEST_CASES.md).
 
 ### How it fits together
 | Part                              | Where                                    | Does                                                                                                    |
@@ -73,4 +73,4 @@ Protected routes only hide pages in the browser. The real protection is row-leve
 ## More documentation
 - [docs/design.md](docs/design.md): the map of the design, with links to the frontend, backend and database documents.
 - [backend/README.md](backend/README.md): backend setup, checks and tests.
-- [docs/dev/](docs/dev): how we work, plus [deploying](docs/dev/DEPLOY.md).
+- [docs/dev/](docs/dev): how we work, plus [deploying](docs/dev/DEPLOY.md) (backend on Render, frontend on GitHub Pages).
