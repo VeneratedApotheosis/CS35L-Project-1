@@ -1,7 +1,7 @@
 "use client"
 
 import { LoadingSkeleton } from "@/components/LoadingSkeleton"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useAuth } from "@/auth/useAuth"
 import { Button } from "@/components/Button"
@@ -20,13 +20,22 @@ import { HabitFinishes } from "./badges/HabitFinishes"
  */
 export default function Badges() {
   const { user, signOut } = useAuth()
+  const [searchInput, setSearchInput] = useState("")
+  const [searchTerm, setSearchTerm] = useState("")
   const query = useQuery({
     queryKey: badgeKeys.book(user?.id ?? "signed-out"),
-    queryFn: getBadgeBook,
+    queryFn: () => getBadgeBook(),
     enabled: Boolean(user),
     retry: false,
   })
   const groups = useMemo(() => (query.data ? buildGroups(query.data) : null), [query.data])
+  const search = useQuery({
+    queryKey: badgeKeys.search(user?.id ?? "signed-out", searchTerm),
+    queryFn: () => getBadgeBook(searchTerm),
+    enabled: Boolean(user && query.data && searchTerm),
+    retry: false,
+  })
+  const matches = search.data ? buildGroups(search.data) : undefined
   const unauthorized = query.error instanceof ApiError && query.error.status === 401
 
   return (
@@ -62,7 +71,37 @@ export default function Badges() {
 
       {query.isPending && !query.isError && <LoadingSkeleton label="Loading your badges…" />}
 
-      {groups && !unauthorized && <BadgeCollection groups={groups} />}
+      {groups && !unauthorized && (
+        <>
+          <form role="search" aria-label="Badge search" className="stack-sm" onSubmit={(event) => {
+            event.preventDefault()
+            const term = searchInput.trim()
+            if (term && term === searchTerm) void search.refetch()
+            setSearchTerm(term)
+          }}>
+            <div className="field">
+              <label className="field__label" htmlFor="badge-search">Search badges</label>
+              <input id="badge-search" className="input" type="search" maxLength={100}
+                placeholder="Badge name or description" value={searchInput} onChange={(event) => {
+                  setSearchInput(event.target.value)
+                  if (!event.target.value.trim()) setSearchTerm("")
+                }} />
+            </div>
+            <div className="badge-toolbar">
+              <Button size="sm" type="submit">Search</Button>
+              {(searchInput || searchTerm) && (
+                <Button size="sm" variant="secondary" onClick={() => {
+                  setSearchInput("")
+                  setSearchTerm("")
+                }}>Clear search</Button>
+              )}
+            </div>
+          </form>
+          {searchTerm && search.isFetching && <p role="status" className="text-body">Searching badges…</p>}
+          {searchTerm && search.isError && <p role="alert" className="text-body">Couldn&apos;t search badges. Try again.</p>}
+          <BadgeCollection groups={groups} matches={searchTerm ? matches : undefined} />
+        </>
+      )}
       {groups && !unauthorized && <HabitFinishes />}
     </main>
   )

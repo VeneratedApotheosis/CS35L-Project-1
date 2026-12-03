@@ -103,6 +103,34 @@ describe("GET /me/badges", () => {
     expect(fakeSupabase.callsFor("award_badges", "select")).toHaveLength(0);
   });
 
+  it("searches visible badge names and descriptions case-insensitively", async () => {
+    given({});
+
+    for (const q of ["  SEED MONEY ", "FIRST HABIT."]) {
+      const res = await request(app)
+        .get("/me/badges")
+        .query({ q })
+        .set("Authorization", auth);
+
+      expect(res.status).toBe(200);
+      expect(res.body.visible_count).toBe(1);
+      expect(res.body.chapters[0].badges[0].id).toBe("seed-money");
+    }
+  });
+
+  it("returns no search matches for an unearned secret badge", async () => {
+    given({});
+
+    const res = await request(app)
+      .get("/me/badges")
+      .query({ q: "Night Owl" })
+      .set("Authorization", auth);
+
+    expect(res.status).toBe(200);
+    expect(res.body.chapters).toEqual([]);
+    expect(res.body.visible_count).toBe(0);
+  });
+
   it("leaves out the secret chapter until a secret badge is earned", async () => {
     given({});
 

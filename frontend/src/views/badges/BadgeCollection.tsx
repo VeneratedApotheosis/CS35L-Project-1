@@ -36,7 +36,7 @@ function Group({ group, hideLocked, onOpen }: { group: BadgeGroup; hideLocked: b
  * focus shows a small card, and click or tap opens the details. See
  * docs/frontend/screens.md.
  */
-export function BadgeCollection({ groups }: { groups: BadgeGroup[] }) {
+export function BadgeCollection({ groups, matches }: { groups: BadgeGroup[]; matches?: BadgeGroup[] }) {
   const [hideLocked, setHideLocked] = useState(false)
   const [detail, setDetail] = useState<{ id: string; open: boolean }>({ id: "", open: false })
 
@@ -44,7 +44,9 @@ export function BadgeCollection({ groups }: { groups: BadgeGroup[] }) {
   const earned = all.filter(isEarned)
 
   // The dialog steps through what is on screen, in page order.
-  const shown = hideLocked ? all.filter((item) => !isLocked(item)) : all
+  const displayedGroups = matches ?? groups
+  const displayedItems = displayedGroups.flatMap((group) => group.items)
+  const shown = hideLocked ? displayedItems.filter((item) => !isLocked(item)) : displayedItems
   const index = Math.max(0, shown.findIndex((item) => item.id === detail.id))
   const open = (id: string) => setDetail({ id, open: true })
 
@@ -73,7 +75,12 @@ export function BadgeCollection({ groups }: { groups: BadgeGroup[] }) {
         </Button>
       </div>
 
-      {groups.map((group) => <Group key={group.id} group={group} hideLocked={hideLocked} onOpen={open} />)}
+      {matches && (
+        <p role="status" className="text-body text-secondary">
+          {shown.length === 0 ? "No matching badges." : `${shown.length} matching ${shown.length === 1 ? "badge" : "badges"}`}
+        </p>
+      )}
+      {displayedGroups.map((group) => <Group key={group.id} group={group} hideLocked={hideLocked} onOpen={open} />)}
 
       <BadgeDetails items={shown} index={index} open={detail.open} onClose={() => setDetail((value) => ({ ...value, open: false }))}
         onStep={(delta) => setDetail({ id: shown[Math.min(Math.max(index + delta, 0), shown.length - 1)]?.id ?? "", open: true })} />
